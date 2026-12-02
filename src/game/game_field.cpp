@@ -38,7 +38,6 @@ constexpr u8 kOverlaysFirst = 0x80;
 constexpr int kSceneFadeLength = 0xF;  // the fade of the scene music when the map changes it
 constexpr int kLoadingAction = 0x4F;
 constexpr int kLoadingBarWidth = 0x18A;
-constexpr std::size_t kScreenBytes = sizeof(Pixel) * Display::Pixels;
 constexpr u16 kPartyLeader = 1;
 constexpr u16 kSpecialItem = 0x192;
 
@@ -98,7 +97,6 @@ constexpr int kSetPairs = 4;
 constexpr std::size_t kPairWords = 2;
 constexpr u32 kPercent = 100;
 constexpr int kForcedEncounter = 1;  // RollEncounter `force`: the thresholds and the chance are skipped
-constexpr i32 kTileMask = 0xF;       // ReleaseRole: the pixels within a tile
 
 }  // namespace
 
@@ -128,7 +126,7 @@ void Game::ShowLoading(int percent)
         this->drawSurface = this->painter.LockSurface(*this->offscreen);
         this->painter.SetTarget(this->drawSurface);
         this->painter.UnlockSurface(*this->offscreen);
-        std::memset(this->drawSurface, 0, kScreenBytes);
+        std::memset(this->drawSurface, 0, Display::FrameBytes);
         const int length = kLoadingBarWidth * shown / kLoadingDone;
         const int pitch = this->offscreen->Width();
         int red = 0;
@@ -1267,7 +1265,7 @@ void Game::ReleaseRole(int index)
             continue;
         }
 
-        if ((role.x & kTileMask) != 0 || (role.y & kTileMask) != 0)
+        if ((role.x & MapHeader::TileFraction) != 0 || (role.y & MapHeader::TileFraction) != 0)
         {
             this->field.ClearRoleCells(role, this->partyLeaderId);
 

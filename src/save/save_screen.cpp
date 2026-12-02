@@ -90,11 +90,9 @@ constexpr u16 kEmptySlotSound = 0xB8;
 constexpr std::string_view kSaveDateFormat = "%04d%02d%02d%02d%02d";
 constexpr std::size_t kFirstBlockAt =
     SaveSlots::HeaderBytes + sizeof(u16) * SaveSlots::ThumbnailPixels + SaveSlots::LocationBytes;
-constexpr std::size_t kBlockHeaderBytes = 2 * sizeof(u32);  // a packed block: its packed and its unpacked size
-constexpr u32 kMapsHeaderBytes = 0x200;                     // maps.dat before GameDatabases::mapsData
-constexpr int kTileShift = 4;                               // map pixels to tiles
-constexpr std::size_t kRoleRecordBytes = 0x16;              // a record of maps.dat's role table
-constexpr std::size_t kRecordMap = 0;                       // its words
+constexpr u32 kMapsHeaderBytes = 0x200;         // maps.dat before GameDatabases::mapsData
+constexpr std::size_t kRoleRecordBytes = 0x16;  // a record of maps.dat's role table
+constexpr std::size_t kRecordMap = 0;           // its words
 constexpr std::size_t kRecordId = 1;
 constexpr std::size_t kRecordAct = 2;
 constexpr std::size_t kRecordAction = 3;
@@ -159,7 +157,6 @@ constexpr int kPlaceShade = -12;
 constexpr int kPlaceCharWidth = 3;
 constexpr int kPlaceChars = 0x20;
 constexpr std::size_t kPlaceColor = 5;  // swd32.exe 0x0049E0DC: the low word of the converted primary text colour 5
-constexpr u16 kAbsentRole = 0xFFFF;     // SavePreviewRole::maxHitPoints of a role not in the party
 constexpr int kFaceStep = 0x48;
 constexpr int kFaceX = 0xE0;
 constexpr int kFaceTop = 0x88;
@@ -830,8 +827,8 @@ void Game::SaveGame()
     this->slotPrompt = kBrowsing;
     const Role& leader = this->state.roles[static_cast<std::size_t>(this->state.playerRole)];
     this->SaveRoleStates(
-        static_cast<i16>(static_cast<u32>(leader.x) >> kTileShift),
-        static_cast<i16>(static_cast<u32>(leader.y) >> kTileShift)
+        static_cast<i16>(static_cast<u32>(leader.x) >> MapHeader::TileShift),
+        static_cast<i16>(static_cast<u32>(leader.y) >> MapHeader::TileShift)
     );
     this->audioDevice.Serve();
     File file;
@@ -906,8 +903,8 @@ void Game::WriteSave(File& file)
     const Role& leader = this->state.roles[static_cast<std::size_t>(this->state.playerRole)];
     file.WriteDword(static_cast<u32>(this->partyLeaderId));
     file.WriteDword(static_cast<u32>(this->currentMap));
-    file.WriteDword(static_cast<u32>(leader.x) >> kTileShift);
-    file.WriteDword(static_cast<u32>(leader.y) >> kTileShift);
+    file.WriteDword(static_cast<u32>(leader.x) >> MapHeader::TileShift);
+    file.WriteDword(static_cast<u32>(leader.y) >> MapHeader::TileShift);
     file.WriteDword(static_cast<u32>(leader.act.id));
     file.WriteDword(static_cast<u32>(leader.act.action));
     file.WriteDword(static_cast<u32>(leader.act.direction));
@@ -1109,12 +1106,12 @@ void Game::ReadSave(File& file)
     {
         const u32 packed = ReadDword(save, from);
 
-        if (from + kBlockHeaderBytes + packed <= save.size())
+        if (from + SaveSlots::BlockHeaderBytes + packed <= save.size())
         {
-            MapCache::Unpack(save.subspan(from + kBlockHeaderBytes, packed), output);
+            MapCache::Unpack(save.subspan(from + SaveSlots::BlockHeaderBytes, packed), output);
         }
 
-        return from + kBlockHeaderBytes + packed;
+        return from + SaveSlots::BlockHeaderBytes + packed;
     };
 
     std::size_t used = kFirstBlockAt;
@@ -1203,8 +1200,8 @@ void Game::ReadSave(File& file)
             {
                 this->scene.warpLeaderAct = 0;
                 this->scene.returnMap = this->currentMap;
-                this->scene.returnColumn = static_cast<i32>(static_cast<u32>(leader.x) >> kTileShift);
-                this->scene.returnRow = static_cast<i32>(static_cast<u32>(leader.y) >> kTileShift);
+                this->scene.returnColumn = static_cast<i32>(static_cast<u32>(leader.x) >> MapHeader::TileShift);
+                this->scene.returnRow = static_cast<i32>(static_cast<u32>(leader.y) >> MapHeader::TileShift);
             }
 
             at = back + kReturnBytes;
@@ -1529,7 +1526,7 @@ void Game::DrawSlotsPage()
             {
                 const SavePreviewRole& entry = preview.roles[static_cast<std::size_t>(role)];
 
-                if (entry.maxHitPoints == kAbsentRole)
+                if (entry.maxHitPoints == SavePreviewRole::Absent)
                 {
                     continue;
                 }

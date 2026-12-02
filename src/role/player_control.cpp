@@ -19,7 +19,6 @@ namespace swd3
 namespace
 {
 
-constexpr u32 kNone = 0xFFFFFFFF;
 constexpr int kHalfTile = MapHeader::TileSize / 2;
 constexpr std::size_t kDirectionMask = RolePath::Directions - 1;
 constexpr i32 kRepeatMask = 7;       // a held arrow moves the choice every 8 frames
@@ -37,7 +36,6 @@ constexpr u16 kFirstSkippedKind = 0xA;  // object kinds given besides those belo
 constexpr std::array<u16, 8> kDebugKinds = {0x12, 0x13, 0x11, 0x10, 0xF, 0x14, 0x15, 0x18};
 constexpr i32 kCounterFade = 2;
 constexpr i32 kCounterDelay = 0x64;  // standing frames before the counter fades in
-constexpr i32 kCounterOpaque = 0x10;
 // The camera follows the controlled role past the middle of the view (a tile before it across: 0x130 and 0xF0 on
 // 640x480); the role steps alone up to this far before the right and bottom edges (0x258 and 0x1C2).
 constexpr i32 kStepRightMargin = 0x28;
@@ -495,8 +493,8 @@ void RoleControl::ControlPlayer()
         this->Slide(player, stepX, stepY);
     }
 
-    u32 found = kNone;
-    u32 target = kNone;
+    u32 found = GameState::NotFound;
+    u32 target = GameState::NotFound;
     u32 event = 0;
 
     if (stepX != 0 || stepY != 0)
@@ -511,7 +509,7 @@ void RoleControl::ControlPlayer()
         target = found;
     }
 
-    if (target != kNone && target < GameState::Roles)
+    if (target != GameState::NotFound && target < GameState::Roles)
     {
         event = state.roles[target].event;
     }
@@ -520,7 +518,7 @@ void RoleControl::ControlPlayer()
     {
         const MapRegion* region = nullptr;
 
-        if (target == kNone)
+        if (target == GameState::NotFound)
         {
             region = owner.field.FindRegion(static_cast<int>(event));
 
@@ -539,7 +537,7 @@ void RoleControl::ControlPlayer()
 
         if (leader.id == Role::NoId)
         {
-            if (target == kNone)
+            if (target == GameState::NotFound)
             {
                 if (region != nullptr)
                 {
@@ -711,10 +709,10 @@ void RoleControl::ControlPlayer()
             player.act.action = Role::IdleAction;
         }
 
-        if ((++owner.counterWait > kCounterDelay || (owner.counterAlpha & (kCounterOpaque - 1)) != 0) &&
-            ++owner.counterAlpha > kCounterOpaque)
+        if ((++owner.counterWait > kCounterDelay || (owner.counterAlpha & (Game::CounterOpaque - 1)) != 0) &&
+            ++owner.counterAlpha > Game::CounterOpaque)
         {
-            owner.counterAlpha = kCounterOpaque;
+            owner.counterAlpha = Game::CounterOpaque;
         }
     }
 

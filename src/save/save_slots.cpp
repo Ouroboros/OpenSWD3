@@ -24,12 +24,10 @@ namespace
 constexpr u32 kSecondsPerHour = 0xE10;
 constexpr u32 kSecondsPerMinute = 0x3C;
 constexpr std::size_t kRoleRecords = 0x104;
-constexpr u16 kAbsentRole = 0xFFFF;  // maxHitPoints of a role not in the party
 constexpr int kUnk24Flag = 0x53;
 constexpr i32 kUnk24Base = 2;
-constexpr char kDigitPlace = '_';                           // a place of DateTemplate the next header digit fills
-constexpr std::size_t kBlockHeaderBytes = 2 * sizeof(u32);  // a packed block: its packed size and its word count
-constexpr std::size_t kUnk20At = 0xC;                       // after the second table
+constexpr char kDigitPlace = '_';      // a place of DateTemplate the next header digit fills
+constexpr std::size_t kUnk20At = 0xC;  // after the second table
 constexpr std::size_t kDataBlockAt = 0x24;
 constexpr std::size_t kUnk28At = 4;  // in the unpacked data
 constexpr i32 kLitAction = 8;        // the preview frame of the newest slot
@@ -52,9 +50,9 @@ std::vector<u8> Unpack(std::span<const u8> view, std::size_t at)
     const u32 words = Dword(view, at + sizeof(u32));
     std::vector<u8> output(sizeof(u16) * static_cast<std::size_t>(words), 0);
 
-    if (at + kBlockHeaderBytes + packed <= view.size())
+    if (at + SaveSlots::BlockHeaderBytes + packed <= view.size())
     {
-        LzoDecoder(view.subspan(at + kBlockHeaderBytes, packed), output).Run();
+        LzoDecoder(view.subspan(at + SaveSlots::BlockHeaderBytes, packed), output).Run();
     }
 
     return output;
@@ -130,12 +128,12 @@ void SaveSlots::LoadPreview(SavePreview& preview, int slot, const std::u8string&
     {
         if (!flag(Party::FirstRoleFlag + static_cast<int>(role)))
         {
-            preview.roles[role].maxHitPoints = kAbsentRole;
+            preview.roles[role].maxHitPoints = SavePreviewRole::Absent;
         }
     }
 
     preview.unk24 = (flag(kUnk24Flag) ? 1 : 0) + kUnk24Base;
-    const std::size_t table = at + Dword(view, at) + kBlockHeaderBytes;
+    const std::size_t table = at + Dword(view, at) + SaveSlots::BlockHeaderBytes;
     const std::size_t after = table + Dword(view, table);
     preview.unk20 = static_cast<i32>(Dword(view, after + kUnk20At));
     const std::size_t block = after + kDataBlockAt;
@@ -146,7 +144,7 @@ void SaveSlots::LoadPreview(SavePreview& preview, int slot, const std::u8string&
     {
         SavePreviewRole& entry = preview.roles[role];
 
-        if (entry.maxHitPoints != kAbsentRole)
+        if (entry.maxHitPoints != SavePreviewRole::Absent)
         {
             const std::size_t record = kRoleRecords + sizeof(RoleRecord) * role;
             entry.maxHitPoints = Word(data, record + offsetof(RoleRecord, maxHitPoints));
@@ -157,7 +155,7 @@ void SaveSlots::LoadPreview(SavePreview& preview, int slot, const std::u8string&
         }
     }
 
-    const std::size_t names = block + Dword(view, block) + kBlockHeaderBytes;
+    const std::size_t names = block + Dword(view, block) + SaveSlots::BlockHeaderBytes;
 
     for (std::size_t index = 0; index < preview.names.size() && names + index < view.size(); ++index)
     {

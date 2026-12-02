@@ -52,8 +52,6 @@ constexpr int kHomeBlocked = GameState::Unk17;
 constexpr int kNoWarpMap = 0x16;
 constexpr u16 kHomeEvent = 0x51;
 constexpr i32 kTownsShown = 8;
-constexpr u32 kTileMask = 0xF;
-constexpr int kTileShift = 4;
 
 // The objects (ObjectData).
 constexpr u16 kUseMask = 0xF;  // the low bits of usableBy: 0 not usable, 1 (red), 2 and up on a role
@@ -1255,8 +1253,8 @@ void Menu::ItemsUse(ItemNode& node)
             leader.event = kHomeEvent;
             leader.id = Menu::WarpLeader;
             leader.x = player.x;
-            owner.scene.returnColumn = static_cast<i32>(static_cast<u32>(player.x) >> kTileShift);
-            owner.scene.returnRow = static_cast<i32>(static_cast<u32>(player.y) >> kTileShift);
+            owner.scene.returnColumn = static_cast<i32>(static_cast<u32>(player.x) >> MapHeader::TileShift);
+            owner.scene.returnRow = static_cast<i32>(static_cast<u32>(player.y) >> MapHeader::TileShift);
             owner.scene.returnMap = owner.currentMap;
             owner.scene.warpLeaderAct = player.act.id;
             leader.flags = player.flags;
@@ -2339,9 +2337,9 @@ bool Menu::ItemsCallFollower()
     {
         role.act.action = 0;
         role.act.direction = 0;
-        role.x = static_cast<i32>(static_cast<u32>(player.x) & ~kTileMask);
+        role.x = static_cast<i32>(static_cast<u32>(player.x) & ~static_cast<u32>(MapHeader::TileFraction));
         role.flags |= Role::Visible;
-        role.y = static_cast<i32>(static_cast<u32>(player.y) & ~kTileMask);
+        role.y = static_cast<i32>(static_cast<u32>(player.y) & ~static_cast<u32>(MapHeader::TileFraction));
         owner.UpdateRoleRecord(
             role.id,
             static_cast<i16>(role.act.id),
@@ -2374,9 +2372,9 @@ bool Menu::ItemsCallFollower()
 
     role.act.action = kFollowerActionStep * page.followerRow + kFollowerActionStep;
     role.act.direction = player.act.direction & kDirectionMask;
-    role.x = static_cast<i32>(static_cast<u32>(player.x) & ~kTileMask);
+    role.x = static_cast<i32>(static_cast<u32>(player.x) & ~static_cast<u32>(MapHeader::TileFraction));
     role.flags |= Role::Visible;
-    role.y = static_cast<i32>(static_cast<u32>(player.y) & ~kTileMask);
+    role.y = static_cast<i32>(static_cast<u32>(player.y) & ~static_cast<u32>(MapHeader::TileFraction));
     owner.UpdateRoleRecord(
         role.id,
         static_cast<i16>(role.act.id),

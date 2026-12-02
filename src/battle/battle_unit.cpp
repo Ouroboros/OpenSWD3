@@ -1063,12 +1063,6 @@ constexpr u32 kThirdAilment = 2;
 constexpr u8 kStrongTurns = 3;
 constexpr u8 kStrongPose = 1;
 
-// FlyAct: the steps per frame of a speeding flight double up to kFlightDoubling, then grow by kFlightGrowth.
-
-// DrawAction.
-
-// DrawTrail.
-
 // RunQueuedActions and TrailLastQueuedAction.
 constexpr i8 kQueuedTrailImages = 3;
 
@@ -1105,8 +1099,6 @@ constexpr int kFarAbove = 10;
 constexpr int kNearAbove = 5;
 constexpr u16 kFarCatch = 8;
 constexpr u16 kNearCatch = 5;
-
-// HurtFrame.
 
 // IdleFrame.
 constexpr u16 kShaking = 1;  // drawAtSaved: the unit shakes while nudge lasts
@@ -1148,12 +1140,8 @@ constexpr u16 kFanStep = 5;
 constexpr u16 kFanShare = 0x14;  // the spirit fan guards more by each 20% of proficiency
 constexpr std::array<u16, 5> kFanGuards = {0x1080, 0x10C8, 0x10E9, 0x10EF, 0x12EF};
 
-// RunAway.
-
 // StepOrbCounters.
 constexpr u16 kOrbStep = 0xC;  // the proficiency an element orb gains from a hit of its element
-
-// DrawDamageNumbers.
 
 // RollDrop.
 constexpr u32 kDropRoll = 20;
@@ -1168,8 +1156,6 @@ constexpr u32 kRefineRoll = 100;
 constexpr u16 kRefineChance = 0x3C;
 constexpr u16 kSureRefine = 0x5A;
 constexpr u32 kRefinedKind = 0x8000000;
-
-// FadeInvisible and StepAccessoryCounters.
 
 // StepGauge.
 constexpr std::size_t kAgilityShare = 2;  // the gauge fills by a quarter of the agility a tick

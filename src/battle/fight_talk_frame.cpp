@@ -121,7 +121,6 @@ constexpr u32 kWindowFlagsA0 = TalkWindow::Overlay | TalkWindow::Skippable;  // 
 constexpr std::u8string_view kErrorTitle = u8"錯誤";                         // 0x004A60B0
 constexpr std::u8string_view kWrongButtons = u8"按鈕個數不對!!";             // 0x004A7BAC
 constexpr u16 kEffectNumbers = 0x100;                                        // ScriptEffect numbers
-constexpr u16 kEvenPixels = 0xFFFE;
 constexpr u16 kRisingLines = 1;
 constexpr u16 kStillLines = 2;
 constexpr i16 kLineStart = 2;
@@ -1483,10 +1482,10 @@ int Game::FightTalkLines()
             auto effect = std::make_unique<ScriptEffect>();
             effect->mode = number;
             effect->color = talk.Word(2);
-            effect->x = static_cast<i16>(talk.UnsignedWord(4) & kEvenPixels);
-            effect->y = static_cast<i16>(talk.UnsignedWord(5) & kEvenPixels);
-            effect->limit = static_cast<i16>(talk.UnsignedWord(6) & kEvenPixels);
-            effect->count = static_cast<i16>(talk.UnsignedWord(7) & kEvenPixels);
+            effect->x = static_cast<i16>(talk.UnsignedWord(4) & ScriptEffect::EvenPixels);
+            effect->y = static_cast<i16>(talk.UnsignedWord(5) & ScriptEffect::EvenPixels);
+            effect->limit = static_cast<i16>(talk.UnsignedWord(6) & ScriptEffect::EvenPixels);
+            effect->count = static_cast<i16>(talk.UnsignedWord(7) & ScriptEffect::EvenPixels);
 
             if (effect->x >= 0 && effect->y >= 0 && effect->x + effect->limit <= Display::Width &&
                 effect->count + effect->y <= Display::Height)

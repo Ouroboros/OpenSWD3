@@ -23,17 +23,14 @@ constexpr u32 kBlue5 = 0x1F;
 constexpr u32 kRed565 = 0xF800;
 constexpr u32 kGreen565 = 0x7E0;
 constexpr u32 kGreenAt6 = 0x7C0;  // a 5-bit green at bits 6..10
-constexpr u32 kBlue6 = 0x3F;
-constexpr u32 kBlueAt1 = 0x3E;  // a 5-bit blue at bits 1..5
-constexpr u32 kRed6 = 0xFC00;
+constexpr u32 kBlueAt1 = 0x3E;    // a 5-bit blue at bits 1..5
 constexpr int kRed555Shift = 10;
 constexpr int kGreen555Shift = 5;
 constexpr int kRed565Shift = 11;
 constexpr int kGreenAt6Shift = 6;
 constexpr int kBlueAt1Shift = 1;
 constexpr std::size_t kChannels = 3;
-constexpr int kChannelBits = 5;
-constexpr u32 kChannelMask = (1u << kChannelBits) - 1;
+constexpr u32 kChannelMask = (1u << Painter::ChannelBits) - 1;
 constexpr int kDitherOffset = Display::Height;  // the dither phase counts from the screen height
 
 // swd32.exe 0x004238F0: RGB555 to R5 G5 B5 A1
@@ -238,7 +235,7 @@ bool Painter::InitPixelFormat(const Surface* screen)
     {
         if (greenMask == kGreenAt6)
         {
-            if (blueMask == kBlue6)
+            if (blueMask == Painter::Blue6Mask)
             {
                 blueMask = kBlueAt1;
                 this->conversion = Conversion::To5551;
@@ -257,7 +254,7 @@ bool Painter::InitPixelFormat(const Surface* screen)
             this->blue.shift = 0;
         }
     }
-    else if (redMask == kRed6 && greenMask == kGreen555 && blueMask == kBlue5)
+    else if (redMask == Painter::Red6Mask && greenMask == kGreen555 && blueMask == kBlue5)
     {
         redMask = kRed565;
         this->conversion = Conversion::To6551;
@@ -347,7 +344,8 @@ void Painter::ConvertPixelsBack(std::span<u16> pixels) const
 u32 Painter::MakeColor(u32 red, u32 green, u32 blue) const
 {
     const auto color = static_cast<u16>(
-        (((red & kChannelMask) << kChannelBits | (green & kChannelMask)) << kChannelBits) | (blue & kChannelMask)
+        (((red & kChannelMask) << Painter::ChannelBits | (green & kChannelMask)) << Painter::ChannelBits) |
+        (blue & kChannelMask)
     );
     std::array<u16, 2> halves = {color, color};
     this->ConvertPixels(halves);

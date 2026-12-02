@@ -65,7 +65,6 @@ constexpr u32 kMegabyte = 1u << kMegabyteShift;
 constexpr int kStartPointerX = 0x1E0;
 constexpr int kStartPointerY = 0x168;
 constexpr u32 kInputFailed = 2;  // Game::deviceFlags
-constexpr int kDisplayBits = 16;
 
 // The fonts: MingLiU at three sizes; the advances on the map and in the menus.
 constexpr int kLargeFontSize = 20;
@@ -131,7 +130,6 @@ constexpr u32 kButtonBottom = 0x18;
 constexpr int kButtonX = 0x282;        // StepPointer: where the system button lies in
 constexpr u16 kLeaderCursorLimit = 8;  // the leader's event this far along hides the system button and pointer
 constexpr i32 kCounterHidden = 0x400;
-constexpr i32 kCounterOpaque = 0x10;
 
 constexpr int kStreamVolume = 0x80;
 constexpr int kPlayOnce = 1;
@@ -882,7 +880,7 @@ bool Game::InitDevices()
     this->audio.Midi().Open(this->audio.Effects().HasDriver() ? 1 : 0);
     this->audio.Streams().Open();
 
-    if (!this->graphics.Init(Graphics::FullScreen, Display::Width, Display::Height, kDisplayBits))
+    if (!this->graphics.Init(Graphics::FullScreen, Display::Width, Display::Height, Display::BitsPerPixel))
     {
         this->systemFlags |= Game::QuitRequested;
         this->errors.ShowError(kDirectDrawFailed, kErrorTitle);
@@ -2003,7 +2001,7 @@ void Game::MainFrame()
     if (this->storyState != Game::StoryRunning)
     {
         this->counterWait = kCounterHidden;
-        this->counterAlpha = kCounterOpaque;
+        this->counterAlpha = Game::CounterOpaque;
         this->SaveScreenFrame();
         this->EndMainFrame();
         return;
@@ -2033,7 +2031,7 @@ void Game::MainFrame()
     if (this->menuState != Game::NoMenu)
     {
         this->counterWait = kCounterHidden;
-        this->counterAlpha = kCounterOpaque;
+        this->counterAlpha = Game::CounterOpaque;
         this->AudioPump();
         this->largeFont.SetAdvance(kMapLargeAdvance);
         this->mediumFont.SetAdvance(kMediumFontAdvance);

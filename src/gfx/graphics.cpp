@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <climits>
 
+#include "draw/painter.h"
 #include "platform/display.h"
 #include "platform/message_box.h"
 #include "platform/surface.h"
@@ -18,11 +19,8 @@ constexpr u32 kGenericError = 0x80004005u;
 constexpr u32 kUnsupportedMode = 0x8876024Eu;
 // The video memory the device reports (the original asks the driver for texture memory).
 constexpr u32 kVideoMemory = 64u << 20;
-constexpr int kDisplayBits = 16;
 constexpr u32 kGreen6 = 0x7E0;  // the channel masks with six bits: green, blue, red
-constexpr u32 kBlue6 = 0x3F;
-constexpr u32 kRed6 = 0xFC00;
-constexpr int kFormat556 = 1;  // pixelFormat: the channel with six bits
+constexpr int kFormat556 = 1;   // pixelFormat: the channel with six bits
 constexpr int kFormat565 = 2;
 constexpr int kFormat655 = 3;
 
@@ -200,7 +198,7 @@ bool Graphics::SetCooperativeLevel(u32 flags)
 // swd32.exe 0x004376D0: the game window shows 16-bit pixels only; any other depth fails like an unsupported mode
 bool Graphics::SetDisplayMode(int width, int height, int bitsPerPixel)
 {
-    if (bitsPerPixel != kDisplayBits)
+    if (bitsPerPixel != Display::BitsPerPixel)
     {
         ShowDeviceError(this->errors, u8"DirectDraw SetDisplayMode Error!!", kUnsupportedMode);
         this->device = false;
@@ -329,7 +327,7 @@ void Graphics::SetClearColor(u32 color)
 // swd32.exe 0x00437D80: the depth of the display mode
 u32 Graphics::BitDepth() const
 {
-    return kDisplayBits;
+    return Display::BitsPerPixel;
 }
 
 // swd32.exe 0x00437DC0
@@ -380,12 +378,12 @@ u32 Graphics::DetectPixelFormat()
         this->pixelFormat = kFormat565;
     }
 
-    if (Surface::BlueMask == kBlue6)
+    if (Surface::BlueMask == Painter::Blue6Mask)
     {
         this->pixelFormat = kFormat556;
     }
 
-    if (Surface::RedMask == kRed6)
+    if (Surface::RedMask == Painter::Red6Mask)
     {
         this->pixelFormat = kFormat655;
     }

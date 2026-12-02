@@ -85,8 +85,6 @@ constexpr i16 kStatLimit = 0x270F;
 
 constexpr u16 kStruckEvasion = 8;
 
-// AttackFrame.
-
 // StartAbsorb: the particles fly into a point beside the role; a picture of kTallPicture rows or more bursts in half
 // its height, a shorter one in its height less kShortBurstCut.
 constexpr u16 kAbsorbLife = 0x14;
@@ -99,27 +97,11 @@ constexpr u16 kAbsorbDivisor = 0x28;
 
 constexpr u16 kAbsorbFlags = ParticleEffect::WithinRange | ParticleEffect::Mixed;
 
-// ThrowAct.
-
-// GlowAct.
-
-// PoseAtTarget.
-
 // Steal and AttackPose.
 constexpr u16 kNothingToSteal = 25000;  // Steal: the target has no item
 constexpr u16 kStealRoll = 10;          // the roll is 0..9 less one per kStealShare percent of proficiency
 constexpr u16 kStealShare = 25;
 constexpr u16 kSureSteal = 100;  // a proficiency of 100 or more always steals
-
-// BeamSpellFrame: the stages in stage.
-
-// ChargeAttackFrame.
-
-// SwarmSpellFrame.
-
-// BoomerangFrame: the stages in stage.
-
-// LeapSpellFrame: the stages in stage.
 
 // UseSelectedItem: bits of the item's object.
 constexpr u16 kMultiUse = 0x400;  // ObjectData::useKind: the item has uses in the low byte
@@ -129,7 +111,6 @@ constexpr u32 kUnkKind8000000 = 0x8000000;
 constexpr u16 kNoUseAct = 0x2000;  // ObjectData::costBits: the use returns no item
 
 // CancelCommand and AddFury.
-constexpr std::size_t kCancelledNameBytes = 0x10;  // only the start of the skill name is cleared
 constexpr i32 kFuryFull = 0x38;
 constexpr double kFuryScale = 47.0;  // swd32.exe 0x00499D40
 constexpr u16 kFurySound = 0xBC;
@@ -205,8 +186,6 @@ constexpr u32 kCloseChance = 70;  // 1..kNearBelow-1 levels below
 constexpr u32 kNearChance = 90;   // kNearBelow..kSureBelow-1 levels below
 constexpr int kNearBelow = 8;
 constexpr int kSureBelow = 13;
-
-// StepBack.
 
 // CanAbsorb.
 constexpr u16 kMaxAbsorbClass = 0x15;   // ObjectData::category
@@ -1152,7 +1131,7 @@ void BattleRole::CancelCommand()
 {
     this->commandFlags = 0;
     this->command = UnitCommand{};
-    std::fill_n(this->skillName.begin(), kCancelledNameBytes, '\0');
+    std::fill_n(this->skillName.begin(), BattleUnit::ClearedNameBytes, '\0');
     this->unk2F10 = 0;
     this->staminaCost = 0;
     this->magicAction = 0;
@@ -1492,7 +1471,7 @@ void BattleRole::PrepareCommand(BattleServices& services, Database& database)
         return;
     }
 
-    std::fill_n(this->skillName.begin(), kCancelledNameBytes, '\0');
+    std::fill_n(this->skillName.begin(), BattleUnit::ClearedNameBytes, '\0');
     const u16 kind = this->commandA;
 
     if (kind != static_cast<u16>(AccessoryKind::Unk1B))

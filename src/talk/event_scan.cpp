@@ -16,7 +16,6 @@ namespace swd3
 namespace
 {
 
-constexpr u16 kListEnd = 0xFF00;              // ends the flag lists of 0x17 and 0x18 and the offsets of 0x3F
 constexpr u16 kCountMask = 0x3FFF;            // the role count of 0x14 and 0xA9 (bits 14 and 15 mark its progress)
 constexpr std::size_t kMoveBytes = 6;         // a role of 0x14 and of 0x74: role, x, y
 constexpr std::size_t kActingMoveBytes = 12;  // a role of 0xA9: role, x, y, act, action, direction
@@ -72,7 +71,7 @@ std::size_t ScannedBytes(std::span<const u8> bytes, std::size_t at, EventCommand
 
         case EventCommand::JumpIfAllFlags:
         case EventCommand::JumpIfAnyFlag:
-            while (cursor + 1 < bytes.size() && TextWord(bytes, cursor) != kListEnd)
+            while (cursor + 1 < bytes.size() && TextWord(bytes, cursor) != Talk::ListEnd)
             {
                 cursor += kWordBytes;
             }
@@ -82,7 +81,7 @@ std::size_t ScannedBytes(std::span<const u8> bytes, std::size_t at, EventCommand
         case EventCommand::Quake:
             cursor += kWordBytes;
 
-            while (cursor + 1 < bytes.size() && TextWord(bytes, cursor) != kListEnd)
+            while (cursor + 1 < bytes.size() && TextWord(bytes, cursor) != Talk::ListEnd)
             {
                 cursor += kWordBytes;
             }

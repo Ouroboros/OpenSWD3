@@ -42,7 +42,6 @@ constexpr int kTitleMusic = 0xA;
 constexpr int kNameBoxX = 300;
 constexpr int kNameBoxY = 0xE6;
 constexpr int kNameLength = 8;
-constexpr std::size_t kScreenBytes = sizeof(Pixel) * Display::Pixels;
 
 // The title entries (Menu::systemCursor).
 constexpr i32 kContinueEntry = 0;
@@ -857,7 +856,7 @@ void Menu::SystemDraw()
         else
         {
             this->ActOnEntry();
-            std::memset(owner.drawSurface, 0, kScreenBytes);
+            std::memset(owner.drawSurface, 0, Display::FrameBytes);
         }
     }
 
@@ -930,7 +929,7 @@ void Menu::SystemDraw()
     owner.menuMode = Menu::NoSlotsMode;
     owner.scene.playerHold = 0;
     this->savedScreen.clear();
-    std::memset(owner.drawSurface, 0, kScreenBytes);
+    std::memset(owner.drawSurface, 0, Display::FrameBytes);
 }
 
 // The name entry of the system page (part of 0x004490C0): a key makes the face reply (at random) for 40 frames; Enter
@@ -1051,7 +1050,7 @@ void Menu::ActOnEntry()
             owner.playSeconds = 0;
             owner.playClockStart = crt::Time();
             this->systemState = kSettings;
-            std::memset(owner.drawSurface, 0, kScreenBytes);
+            std::memset(owner.drawSurface, 0, Display::FrameBytes);
             owner.StartStory(kWithMap);
             owner.menuState = Game::NoMenu;
             owner.storyState = Game::StoryRunning;

@@ -131,6 +131,8 @@ struct ScriptEffect
         KindMask = 0xFF00,  // what the lines do
     };
 
+    static constexpr u16 EvenPixels = 0xFFFE;  // the line effects keep to even pixels
+
     i16 x = 0;                           // +0x00
     i16 y = 0;                           // +0x02
     i16 limit = 0;                       // +0x04

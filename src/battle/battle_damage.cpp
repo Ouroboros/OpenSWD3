@@ -16,12 +16,6 @@ constexpr int kRetreatY = 0xA;
 constexpr i16 kRetreatFrames = 0x32;
 constexpr u16 kNoRetreatSound = 0x8C;
 
-// DrainSpellFrame.
-
-// MagicAttackFrame: a waiting follow-up darkens by kMagicFadeStep a frame down to kMagicFadeEnd.
-
-// EnemyAttackFrame.
-
 }  // namespace
 
 // swd32.exe 0x0045D690: the drain of `attacker`'s command applied after a hit on `target`. A life drain heals the

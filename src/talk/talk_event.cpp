@@ -16,7 +16,6 @@ namespace swd3
 namespace
 {
 
-constexpr u16 kListEnd = 0xFF00;     // ends the flag lists of JumpIfAllFlags and JumpIfAnyFlag
 constexpr u8 kNoCommandByte = 0xFF;  // both bytes of EventCommand::None
 
 }  // namespace
@@ -1105,11 +1104,11 @@ bool Talk::RunRoleCommand(EventRun& run)
         case EventCommand::JumpIfAllFlags:
         case EventCommand::JumpIfAnyFlag:
         {
-            constexpr std::size_t kFlagsAt = 1;  // the flags, ended by kListEnd, then the target
+            constexpr std::size_t kFlagsAt = 1;  // the flags, ended by Talk::ListEnd, then the target
             std::size_t count = 0;
             std::size_t set = 0;
 
-            for (u16 flag = this->Word(run, kFlagsAt); flag != kListEnd; flag = this->Word(run, kFlagsAt + count))
+            for (u16 flag = this->Word(run, kFlagsAt); flag != Talk::ListEnd; flag = this->Word(run, kFlagsAt + count))
             {
                 if (run.cursor + kWordBytes * (kFlagsAt + count) + 1 >= script.size())
                 {

@@ -10,7 +10,6 @@ namespace swd3
 namespace
 {
 
-constexpr u32 kNone = 0xFFFFFFFF;
 constexpr u32 kSolid = MapHeader::Wall | MapHeader::SolidRole;
 constexpr u32 kSlideMask = MapHeader::Wall | MapHeader::SolidRole | MapHeader::Unk800000;
 
@@ -330,7 +329,7 @@ u32 RoleControl::FindRoleAt(u32 x, u32 y) const
 
     if (static_cast<u32>(state.roleCount) <= 1)
     {
-        return kNone;
+        return GameState::NotFound;
     }
 
     for (u32 index = 1; index < static_cast<u32>(state.roleCount) && index < GameState::Roles; ++index)
@@ -352,7 +351,7 @@ u32 RoleControl::FindRoleAt(u32 x, u32 y) const
         }
     }
 
-    return kNone;
+    return GameState::NotFound;
 }
 
 // swd32.exe 0x004050B0: 0x00404FD0 limited to roles triggered by touch (flag 0x2000)
@@ -360,9 +359,9 @@ u32 RoleControl::FindTouchRoleAt(u32 x, u32 y) const
 {
     const u32 index = this->FindRoleAt(x, y);
 
-    if (index != kNone && (this->game.state.roles[index].flags & Role::TouchEvent) == 0)
+    if (index != GameState::NotFound && (this->game.state.roles[index].flags & Role::TouchEvent) == 0)
     {
-        return kNone;
+        return GameState::NotFound;
     }
 
     return index;
@@ -381,8 +380,8 @@ u32 RoleControl::StepEvent(int index, int stepX, int stepY, u32& role) const
     const int height = walker.act.height;
     const u32 x = static_cast<u32>(walker.x) >> MapHeader::TileShift;
     const u32 y = static_cast<u32>(walker.y) >> MapHeader::TileShift;
-    role = kNone;
-    u32 last = kNone;
+    role = GameState::NotFound;
+    u32 last = GameState::NotFound;
 
     auto region = [this](std::ptrdiff_t at) -> u32
     {
@@ -406,7 +405,7 @@ u32 RoleControl::StepEvent(int index, int stepX, int stepY, u32& role) const
 
             role = this->FindTouchRoleAt(touchX + static_cast<u32>(step), touchY);
 
-            if (role != kNone)
+            if (role != GameState::NotFound)
             {
                 hit = true;
                 return 0;
@@ -431,7 +430,7 @@ u32 RoleControl::StepEvent(int index, int stepX, int stepY, u32& role) const
             from += width;
             role = this->FindTouchRoleAt(touchX, touchY + static_cast<u32>(step));
 
-            if (role != kNone)
+            if (role != GameState::NotFound)
             {
                 hit = true;
                 return 0;
@@ -553,12 +552,12 @@ u32 RoleControl::FindRoleAhead(int index, int stepX, int stepY) const
         nearY = static_cast<u32>(state.map.height) - y;
     }
 
-    u32 found = kNone;
+    u32 found = GameState::NotFound;
 
     auto look = [this, &found](u32 tileX, u32 tileY)
     {
         found = this->FindRoleAt(tileX, tileY);
-        return found != kNone;
+        return found != GameState::NotFound;
     };
 
     switch (AheadCase(stepX, stepY))
@@ -690,7 +689,7 @@ u32 RoleControl::FindRoleAhead(int index, int stepX, int stepY) const
         }
     }
 
-    return kNone;
+    return GameState::NotFound;
 }
 
 }  // namespace swd3

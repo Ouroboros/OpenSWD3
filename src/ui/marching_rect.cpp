@@ -15,8 +15,7 @@ namespace
 constexpr u32 kPhases = 0x1F;
 constexpr u32 kShadeStart = 0x3F;
 constexpr u32 kChannelMask = 0x1F;  // a grey of the same 5-bit level in the three channels
-constexpr int kChannelBits = 5;
-constexpr int kShrink = 4;  // ShrinkScreenQuarter keeps every fourth pixel and row
+constexpr int kShrink = 4;          // ShrinkScreenQuarter keeps every fourth pixel and row
 
 }  // namespace
 
@@ -34,7 +33,8 @@ void MarchingRect::Draw(Surface& surface, const Painter& painter, int x, int y, 
     auto shade = [&]
     {
         const u32 level = (kShadeStart - shadePhase) & kChannelMask;
-        const auto grey = static_cast<u16>(level | (level << kChannelBits) | (level << (2 * kChannelBits)));
+        const auto grey =
+            static_cast<u16>(level | (level << Painter::ChannelBits) | (level << (2 * Painter::ChannelBits)));
         std::array<u16, 2> pair = {grey, grey};
         painter.ConvertPixels(pair);
         shadePhase = (shadePhase + 1) & kPhases;

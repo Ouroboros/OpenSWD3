@@ -125,6 +125,9 @@ public:
     static constexpr int EighthShift = 3;
     static constexpr int SixteenthShift = 4;
     static constexpr u16 WhitePixel = 0xFFFF;
+    static constexpr int ChannelBits = 5;
+    static constexpr u32 Blue6Mask = 0x3F;
+    static constexpr u32 Red6Mask = 0xFC00;
 
     // How the display stores colours; pictures are stored as RGB555 and converted on load.
     enum class Conversion

@@ -62,6 +62,8 @@ public:
     static constexpr int Width = 640;
     static constexpr int Height = 480;
     static constexpr int Pixels = Width * Height;
+    static constexpr int BitsPerPixel = 16;
+    static constexpr std::size_t FrameBytes = sizeof(Pixel) * Pixels;
     static constexpr int DefaultWindowWidth = 1280;
     static constexpr int DefaultWindowHeight = 960;
 

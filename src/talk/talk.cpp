@@ -22,13 +22,6 @@ namespace
 constexpr int kDecimalBase = 0xA;
 constexpr int kMaxDigits = 9;  // ParseNumber takes at most this many digits
 
-// The talk windows open in kOpenSteps frames, or fade in (kOpenStep a frame) and out (kFadeStep a frame).
-
-// The name plate over a window: its frame, the shade under it and its text.
-
-constexpr u32 kNoIndex = 0xFFFFFFFF;  // no role under the pointer
-constexpr i32 kIdleAction = 0x34;     // the controlled role stands idle (like action 0)
-
 }  // namespace
 
 Talk::Talk(Game& game)
@@ -142,10 +135,10 @@ void Talk::HandlePointer()
     // The pointer counts from the game's 640x480 screen (the map filling the window lies around it).
     const int cameraLeft = field.ScreenLeft();
     const int cameraTop = field.ScreenTop();
-    u32 found = kNoIndex;
+    u32 found = GameState::NotFound;
     bool regionsAllowed = true;
 
-    if (state.leader.id == Role::NoId && (player.act.action == 0 || player.act.action == kIdleAction))
+    if (state.leader.id == Role::NoId && (player.act.action == 0 || player.act.action == Role::IdleAction))
     {
         for (found = 1; found < static_cast<u32>(state.roleCount); ++found)
         {
@@ -188,7 +181,7 @@ void Talk::HandlePointer()
 
     auto standing = [&player]()
     {
-        return player.act.action == kIdleAction || player.act.action == 0;
+        return player.act.action == Role::IdleAction || player.act.action == 0;
     };
 
     if (!state.GameFlag(GameState::NoChoicePointer) && !state.clickRegions.regions.empty() && standing())
@@ -216,7 +209,7 @@ void Talk::HandlePointer()
         return;
     }
 
-    if (found == kNoIndex || found == static_cast<u32>(state.roleCount) ||
+    if (found == GameState::NotFound || found == static_cast<u32>(state.roleCount) ||
         found == static_cast<u32>(state.playerRole) || state.leader.id != Role::NoId ||
         state.roles[found].talkState != Role::NoTalk || left.press == 0 || left.heldFrames != 1)
     {

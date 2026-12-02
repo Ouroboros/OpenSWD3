@@ -17,6 +17,8 @@ class Painter;
 // A role in a save preview: its maxima and level (the hit points 0xFFFF when the role was not in the party).
 struct SavePreviewRole
 {
+    static constexpr u16 Absent = 0xFFFF;  // maxHitPoints of a role not in the party
+
     u16 maxHitPoints = 0;  // +0x00
     u16 maxSpirit = 0;     // +0x02
     u16 maxStamina = 0;    // +0x04
@@ -49,6 +51,7 @@ public:
     static constexpr int Visible = 3;
     static constexpr int ActsPerSlot = 4;
     static constexpr u32 HeaderBytes = 0xC;
+    static constexpr std::size_t BlockHeaderBytes = 2 * sizeof(u32);  // packed and unpacked sizes of a block
     static constexpr u32 ThumbnailPixels = 0x4B00;
     static constexpr u32 LocationBytes = 0x20;
     static constexpr std::string_view DateTemplate = "____/__/__ __:__";  // swd32.exe 0x0049FAA4

@@ -20,9 +20,7 @@ namespace swd3
 namespace
 {
 
-constexpr u16 kListEnd = 0xFF00;
 constexpr u16 kPlaceAtTarget = 0x8000;  // in the y of HeadIn: the head is placed at its target
-constexpr u16 kEvenPixels = 0xFFFE;     // the line effects keep to even pixels
 
 // The nodes of a list for which `match` holds are freed (`first`: only the first of them).
 template <typename Node, typename Match>
@@ -775,12 +773,12 @@ bool Talk::RunSceneCommand(EventRun& run)
 
         case EventCommand::Quake:
         {
-            constexpr std::size_t kShakesAt = 2;  // after the frames: the offsets, ended by kListEnd
+            constexpr std::size_t kShakesAt = 2;  // after the frames: the offsets, ended by Talk::ListEnd
             constexpr std::size_t kMaxShakes = 0x38;
             const u16 frames = this->Word(run, kFirstOperand);
             std::size_t count = 0;
 
-            while (this->Word(run, kShakesAt + count) != kListEnd &&
+            while (this->Word(run, kShakesAt + count) != Talk::ListEnd &&
                    run.cursor + kWordBytes * (kShakesAt + count) + 1 < owner.databases.script.size())
             {
                 ++count;
@@ -1202,10 +1200,10 @@ bool Talk::RunSceneCommand(EventRun& run)
             auto effect = std::make_unique<ScriptEffect>();
             effect->mode = mode;
             effect->color = static_cast<i16>(color);
-            effect->x = static_cast<i16>(x & kEvenPixels);
-            effect->y = static_cast<i16>(y & kEvenPixels);
-            effect->limit = static_cast<i16>(limit & kEvenPixels);
-            effect->count = static_cast<i16>(count & kEvenPixels);
+            effect->x = static_cast<i16>(x & ScriptEffect::EvenPixels);
+            effect->y = static_cast<i16>(y & ScriptEffect::EvenPixels);
+            effect->limit = static_cast<i16>(limit & ScriptEffect::EvenPixels);
+            effect->count = static_cast<i16>(count & ScriptEffect::EvenPixels);
 
             if (effect->x < 0 || effect->y < 0 || effect->limit + effect->x > Display::Width ||
                 effect->count + effect->y > Display::Height)
