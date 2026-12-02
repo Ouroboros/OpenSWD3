@@ -17,7 +17,6 @@ namespace swd3
 namespace
 {
 
-constexpr float kHalf = 0.5F;            // the picture is centred in the window
 constexpr int kMostCanvasWidth = 2048;   // the widest canvas the map fills a window with
 constexpr int kMostCanvasHeight = 1024;  // the painter's row table holds this many rows
 
@@ -61,8 +60,8 @@ Viewport FitViewport(int outputWidth, int outputHeight, const ScreenLayout& layo
     const float width = static_cast<float>(logicalWidth) * scale;
     const float height = static_cast<float>(logicalHeight) * scale;
     return {
-        (static_cast<float>(outputWidth) - width) * kHalf,
-        (static_cast<float>(outputHeight) - height) * kHalf,
+        (static_cast<float>(outputWidth) - width) * 0.5F,
+        (static_cast<float>(outputHeight) - height) * 0.5F,
         width,
         height
     };

@@ -52,7 +52,6 @@ constexpr int kHeldStart = 3;  // FlagViewKeys: a direction repeats after this m
 constexpr std::string_view kFlagFormat = "[%5d:  ]";
 constexpr std::string_view kFlagSet = "@";
 constexpr std::string_view kFlagClear = " ";
-constexpr Pixel kWhite = 0xFFFF;
 constexpr Pixel kFlagSetColor = 0xFF00;
 constexpr Pixel kCursorBackground = 0xFFFF;
 constexpr Pixel kNoBackground = 0xFFFE;
@@ -459,7 +458,7 @@ void Game::DrawFlagView()
     {
         for (int x = 0; x < kFlagColumnsEnd; x += kFlagColumnStep)
         {
-            Pixel color = kWhite;
+            Pixel color = Painter::WhitePixel;
 
             if (flag == this->flagCursor)
             {

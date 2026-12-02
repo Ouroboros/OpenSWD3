@@ -22,9 +22,6 @@ namespace
 
 constexpr i32 kRepeatAfter = 7;  // frames a key slot is held before it repeats
 
-constexpr int kFirstRoleFlag = GameState::InParty;
-constexpr int kSwappedPagesFlag = GameState::SwappedPages;
-constexpr int kHiddenPointerFlag = GameState::NoChoicePointer;
 constexpr int kMenuSound = 0xBB;
 constexpr int kSlideMaximum = 0x320;
 constexpr int kTabGlowMaximum = 0x10;
@@ -94,7 +91,6 @@ constexpr int kTabRed = 0x1D;
 constexpr int kTabGreen = 0x1B;
 constexpr int kTabBlue = 0x15;
 constexpr int kTabGlowRise = 3;
-constexpr int kTabTextStyle = TextFont::BoldShadow;
 constexpr int kBarX = 0x64;
 constexpr int kBarLength = 0x4F;
 constexpr int kHitPointBarUp = 0x27;
@@ -301,7 +297,7 @@ void Menu::BuildTabs(int selected)
         MenuTab& tab = this->tabs[static_cast<std::size_t>(role)];
         tab.role = Menu::NoRole;
 
-        if (this->game.state.GameFlag(role + kFirstRoleFlag))
+        if (this->game.state.GameFlag(role + GameState::InParty))
         {
             tab.role = static_cast<u16>(role);
             tab.nameAction = static_cast<u16>(count + kFirstTabAction);
@@ -368,7 +364,7 @@ void Menu::SetPage(int menuCode)
         return;
     }
 
-    const bool swapped = this->game.state.GameFlag(kSwappedPagesFlag);
+    const bool swapped = this->game.state.GameFlag(GameState::SwappedPages);
     const u16 mode = this->mode;
 
     if (mode >= kItemsModes.first && mode <= kItemsModes.second)
@@ -639,7 +635,7 @@ bool Menu::PaintPage(bool replay)
     const i32 slideBefore = this->frames == kOpenedFrame ? kSlideMaximum : this->slide;
     this->slide = slideBefore;
 
-    const bool swapped = state.GameFlag(kSwappedPagesFlag);
+    const bool swapped = state.GameFlag(GameState::SwappedPages);
     const bool doubling = (this->page == Menu::UnkPageF && this->code > Menu::MainCode && swapped) ||
                           (this->page == Menu::FirstRolePage && this->code >= Menu::SubpageCodes);
 
@@ -716,7 +712,7 @@ bool Menu::PaintPage(bool replay)
 
         owner.scene.pointerRole.act.action = Scene::ChoicePointer;
 
-        if (!state.GameFlag(kHiddenPointerFlag))
+        if (!state.GameFlag(GameState::NoChoicePointer))
         {
             owner.RefreshCursor();
         }
@@ -738,7 +734,7 @@ bool Menu::PaintPage(bool replay)
 void Menu::DrawPageTitle()
 {
     Game& owner = this->game;
-    const bool swapped = owner.state.GameFlag(kSwappedPagesFlag);
+    const bool swapped = owner.state.GameFlag(GameState::SwappedPages);
     const int last = this->frames == kOpenedFrame ? 0 : this->titleGlow;
 
     if (this->code == Menu::MainCode)
@@ -860,20 +856,23 @@ void Menu::DrawRoleTabs(int offset)
             tab.y - kNameUp,
             owner.party.names[index].data(),
             color,
-            kTabTextStyle
+            TextFont::BoldShadow
         );
         u32 needed = 0;
         owner.database.LoadLevelEntry(static_cast<int>(index) + 1, role.level + 1, needed);
         const std::string level =
             WinFormat(kLevelFormat, {static_cast<i32>(role.level), static_cast<i32>(needed) - role.totalExperience});
-        owner.mediumFont.DrawText(painter.Target(), kLevelX - offset, tab.y - kLevelUp, level, color, kTabTextStyle);
+        owner.mediumFont
+            .DrawText(painter.Target(), kLevelX - offset, tab.y - kLevelUp, level, color, TextFont::BoldShadow);
         const std::string hitPoints = WinFormat(kRatioFormat, {role.hitPoints, role.maxHitPoints});
         owner.smallFont
-            .DrawText(painter.Target(), kRatioX - offset, tab.y - kHitPointsUp, hitPoints, color, kTabTextStyle);
+            .DrawText(painter.Target(), kRatioX - offset, tab.y - kHitPointsUp, hitPoints, color, TextFont::BoldShadow);
         const std::string spirit = WinFormat(kRatioFormat, {role.spirit, role.maxSpirit});
-        owner.smallFont.DrawText(painter.Target(), kRatioX - offset, tab.y - kSpiritUp, spirit, color, kTabTextStyle);
+        owner.smallFont
+            .DrawText(painter.Target(), kRatioX - offset, tab.y - kSpiritUp, spirit, color, TextFont::BoldShadow);
         const std::string stamina = WinFormat(kRatioFormat, {role.stamina, role.maxStamina});
-        owner.smallFont.DrawText(painter.Target(), kRatioX - offset, tab.y - kStaminaUp, stamina, color, kTabTextStyle);
+        owner.smallFont
+            .DrawText(painter.Target(), kRatioX - offset, tab.y - kStaminaUp, stamina, color, TextFont::BoldShadow);
         painter.SetClipClamped(0, 0, Display::Width, Display::Height);
 
         if ((role.condition & kDefeatedRole) != 0)
@@ -942,7 +941,7 @@ void Menu::InitActs()
     this->tabsPanelAct.id = Scene::InterfaceAct;
     this->tabsPanelAct.action = kTabsPanelAction;
     this->titleArrowAct.id = Scene::InterfaceAct;
-    this->titleArrowAct.direction = owner.state.GameFlag(kSwappedPagesFlag) ? ActState::Right : ActState::Left;
+    this->titleArrowAct.direction = owner.state.GameFlag(GameState::SwappedPages) ? ActState::Right : ActState::Left;
 
     for (ActState* state :
          {&this->hitPointBar,

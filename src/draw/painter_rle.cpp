@@ -3,6 +3,7 @@
 #include <cstring>
 #include <utility>
 
+#include "core/byte_reader.h"
 #include "core/words.h"
 #include "draw/painter.h"
 #include "pic/rle.h"
@@ -14,26 +15,6 @@ namespace swd3
 namespace
 {
 
-// RLE data is a byte stream; its 16-bit words are not necessarily aligned.
-u16 Word(const u8* bytes, std::ptrdiff_t index = 0)
-{
-    u16 value = 0;
-    std::memcpy(&value, bytes + sizeof(value) * index, sizeof(value));
-    return value;
-}
-
-u32 ReadPair(const u16* pixels)
-{
-    u32 value = 0;
-    std::memcpy(&value, pixels, sizeof(value));
-    return value;
-}
-
-void WritePair(u16* pixels, u32 value)
-{
-    std::memcpy(pixels, &value, sizeof(value));
-}
-
 // Whether a pixel pointer is not on a 4-byte boundary (the pair loops of the original align on it).
 bool OddAligned(const u16* pixel)
 {
@@ -44,8 +25,7 @@ constexpr u16 kAlphaMapMarker = 0xFFF0;
 constexpr int kAlphaMapShift = 2;     // an alpha map byte to a blend level
 constexpr int kUnkSkippedLevel = 12;  // BlitAlphaMap leaves an odd first pixel at this level unblended
 constexpr int kPairLoopMinimum = 4;   // longer runs are written in pixel pairs
-constexpr int kPixelsPerPair = 2;
-constexpr int kFadeShift = 4;  // BlitFadeDown: the level falls every sixteenth of the height
+constexpr int kFadeShift = 4;         // BlitFadeDown: the level falls every sixteenth of the height
 constexpr int kFadeSteps = 1 << kFadeShift;
 constexpr int kGrayShift = 2;       // the grey is the channel sum over four
 constexpr int kSmearLeftSteps = 4;  // the smear steps copy from the left, below, above and the right
@@ -59,10 +39,6 @@ constexpr int kHalfLevel = 8;
 constexpr int kQuarterLevel = 4;
 constexpr int kEighthLevel = 2;
 constexpr int kSixteenthLevel = 1;
-constexpr int kHalfShift = 1;
-constexpr int kQuarterShift = 2;
-constexpr int kEighthShift = 3;
-constexpr int kSixteenthShift = 4;
 
 }  // namespace
 
@@ -78,13 +54,15 @@ u16 Painter::Blend(u16 dest, u16 source, int level) const
         return source;
     }
 
-    const u32 half = ((level & kHalfLevel) != 0 ? source : dest) >> kHalfShift;
-    const u32 quarter = ((level & kQuarterLevel) != 0 ? source : dest) >> kQuarterShift;
-    const u32 eighth = ((level & kEighthLevel) != 0 ? source : dest) >> kEighthShift;
-    const u32 sixteenth = ((level & kSixteenthLevel) != 0 ? source : dest) >> kSixteenthShift;
+    const u32 half = ((level & kHalfLevel) != 0 ? source : dest) >> Painter::HalfShift;
+    const u32 quarter = ((level & kQuarterLevel) != 0 ? source : dest) >> Painter::QuarterShift;
+    const u32 eighth = ((level & kEighthLevel) != 0 ? source : dest) >> Painter::EighthShift;
+    const u32 sixteenth = ((level & kSixteenthLevel) != 0 ? source : dest) >> Painter::SixteenthShift;
     return static_cast<u16>(
-        (half & this->halfMaskPairs[kHalfShift - 1]) + (quarter & this->halfMaskPairs[kQuarterShift - 1]) +
-        (eighth & this->halfMaskPairs[kEighthShift - 1]) + (sixteenth & this->halfMaskPairs[kSixteenthShift - 1])
+        (half & this->halfMaskPairs[Painter::HalfShift - 1]) +
+        (quarter & this->halfMaskPairs[Painter::QuarterShift - 1]) +
+        (eighth & this->halfMaskPairs[Painter::EighthShift - 1]) +
+        (sixteenth & this->halfMaskPairs[Painter::SixteenthShift - 1])
     );
 }
 
@@ -129,22 +107,22 @@ u16 Painter::AlphaBlend(u16 dest, u16 source, int level) const
 
     if ((level & kHalfLevel) == 0)
     {
-        value += (static_cast<u32>(dest) >> kHalfShift) & this->halfMaskPairs[kHalfShift - 1];
+        value += (static_cast<u32>(dest) >> Painter::HalfShift) & this->halfMaskPairs[Painter::HalfShift - 1];
     }
 
     if ((level & kQuarterLevel) == 0)
     {
-        value += (static_cast<u32>(dest) >> kQuarterShift) & this->halfMaskPairs[kQuarterShift - 1];
+        value += (static_cast<u32>(dest) >> Painter::QuarterShift) & this->halfMaskPairs[Painter::QuarterShift - 1];
     }
 
     if ((level & kEighthLevel) == 0)
     {
-        value += (static_cast<u32>(dest) >> kEighthShift) & this->halfMaskPairs[kEighthShift - 1];
+        value += (static_cast<u32>(dest) >> Painter::EighthShift) & this->halfMaskPairs[Painter::EighthShift - 1];
     }
 
     if ((level & kSixteenthLevel) == 0)
     {
-        value += (static_cast<u32>(dest) >> kSixteenthShift) & this->halfMaskPairs[kSixteenthShift - 1];
+        value += (static_cast<u32>(dest) >> Painter::SixteenthShift) & this->halfMaskPairs[Painter::SixteenthShift - 1];
     }
 
     return static_cast<u16>(value);
@@ -162,24 +140,24 @@ u32 Painter::AlphaBlendPair(u32 dest, u32 source, int level) const
 
     if ((level & kHalfLevel) == 0)
     {
-        value += (dest >> kHalfShift) & this->halfMaskPairs[kHalfShift - 1];
+        value += (dest >> Painter::HalfShift) & this->halfMaskPairs[Painter::HalfShift - 1];
     }
 
     if ((level & kQuarterLevel) == 0)
     {
-        value += (dest >> kQuarterShift) & this->halfMaskPairs[kQuarterShift - 1];
+        value += (dest >> Painter::QuarterShift) & this->halfMaskPairs[Painter::QuarterShift - 1];
     }
 
     value += source;
 
     if ((level & kEighthLevel) == 0)
     {
-        value += (dest >> kEighthShift) & this->halfMaskPairs[kEighthShift - 1];
+        value += (dest >> Painter::EighthShift) & this->halfMaskPairs[Painter::EighthShift - 1];
     }
 
     if ((level & kSixteenthLevel) == 0)
     {
-        value += (dest >> kSixteenthShift) & this->halfMaskPairs[kSixteenthShift - 1];
+        value += (dest >> Painter::SixteenthShift) & this->halfMaskPairs[Painter::SixteenthShift - 1];
     }
 
     return value;
@@ -441,14 +419,14 @@ const u8* Painter::ScaledSkipTop(const u8* lines, u32& fraction) const
     while (counter != this->placement.skipTop)
     {
         ++counter;
-        lines += Word(lines) & RleHeader::LengthMask;
+        lines += ByteReader::ReadWord16(lines) & RleHeader::LengthMask;
         u32 step = this->ScaleStep(fraction);
 
         if (!this->placement.scaleUp)
         {
             while (step-- != 0)
             {
-                const u16 header = Word(lines);
+                const u16 header = ByteReader::ReadWord16(lines);
 
                 if (header == 0)
                 {
@@ -460,7 +438,7 @@ const u8* Painter::ScaledSkipTop(const u8* lines, u32& fraction) const
         }
         else if (step != 0)
         {
-            const u16 header = Word(lines);
+            const u16 header = ByteReader::ReadWord16(lines);
 
             if (header == 0)
             {
@@ -485,13 +463,13 @@ const u8* Painter::ScaledSkipTop(const u8* lines, u32& fraction) const
 const u8* Painter::ScaledNextLine(const u8* line, u32& fraction) const
 {
     u32 step = this->ScaleStep(fraction);
-    const u8* next = line + (Word(line) & RleHeader::LengthMask);
+    const u8* next = line + (ByteReader::ReadWord16(line) & RleHeader::LengthMask);
 
     if (!this->placement.scaleUp)
     {
         while (step-- != 0)
         {
-            const u16 header = Word(next);
+            const u16 header = ByteReader::ReadWord16(next);
 
             if (header == 0)
             {
@@ -509,7 +487,7 @@ const u8* Painter::ScaledNextLine(const u8* line, u32& fraction) const
         return line;
     }
 
-    return Word(next) == 0 ? nullptr : next;
+    return ByteReader::ReadWord16(next) == 0 ? nullptr : next;
 }
 
 // The runs of one RLE line clipped to the columns [start, start + width) of the picture: op(kind, pixels, count,
@@ -539,7 +517,7 @@ void Painter::ForEachChainedRun(const u8* codes, int start, int width, RunChain 
 
     while (true)
     {
-        const u16 code = Word(codes);
+        const u16 code = ByteReader::ReadWord16(codes);
         const bool fillBit = (code & RleHeader::FillRun) != 0;
         const bool skipBit = (code & RleHeader::SkipRun) != 0;
         RunKind kind = fillBit ? RunKind::Fill : skipBit ? RunKind::Skip : RunKind::Literal;
@@ -610,7 +588,7 @@ void Painter::ForEachLine(const LineWalk& walk, LineOp&& op, SkipHook&& lineHook
     this->WaveBegin(walk.waveStride);
     const u8* lines = this->source;
 
-    if ((Word(lines, RleHeader::FormatWord) & RleHeader::TrueColor) != 0)
+    if ((ByteReader::ReadWord16(lines, RleHeader::FormatWord) & RleHeader::TrueColor) != 0)
     {
         lines += RleHeader::HeaderBytes;
         u32 fraction = 0;
@@ -623,7 +601,7 @@ void Painter::ForEachLine(const LineWalk& walk, LineOp&& op, SkipHook&& lineHook
         {
             for (int skipped = 0; skipped != this->placement.skipTop; ++skipped)
             {
-                lines += Word(lines) & RleHeader::LengthMask;
+                lines += ByteReader::ReadWord16(lines) & RleHeader::LengthMask;
                 lineHook();
             }
         }
@@ -634,7 +612,7 @@ void Painter::ForEachLine(const LineWalk& walk, LineOp&& op, SkipHook&& lineHook
 
         while (lines != nullptr)
         {
-            const u16 header = Word(lines);
+            const u16 header = ByteReader::ReadWord16(lines);
             u16* lineDest = dest;
             u16* drawn = this->WaveLine(dest);
             lineHook();
@@ -737,7 +715,7 @@ int Painter::BlitCopyMirrored(int, int, int width, int, const DrawArgument&)
             {
                 for (int i = 0; i < count; ++i)
                 {
-                    at[-1 - i] = Word(pixels, i);
+                    at[-1 - i] = ByteReader::ReadWord16(pixels, i);
                 }
             }
         }
@@ -763,7 +741,7 @@ int Painter::BlitAdditive(int, int, int, int, const DrawArgument&)
 
             for (int i = 0; i < count; ++i)
             {
-                const u16 source = Word(pixels, i);
+                const u16 source = ByteReader::ReadWord16(pixels, i);
                 at[i] = tinted ? this->AddTinted(tint, source, at[i]) : this->Add(source, at[i]);
             }
         }
@@ -791,7 +769,7 @@ int Painter::BlitAdditiveMirrored(int, int, int width, int, const DrawArgument&)
             for (int i = 0; i < count; ++i)
             {
                 u16& dest = at[-1 - i];
-                const u16 source = Word(pixels, i);
+                const u16 source = ByteReader::ReadWord16(pixels, i);
                 dest = tinted ? this->AddTinted(tint, source, dest) : this->Add(source, dest);
             }
         }
@@ -844,7 +822,7 @@ int Painter::BlitAlphaMap(int, int, int width, int, const DrawArgument& argument
 
                         if (first != kUnkSkippedLevel)
                         {
-                            at[0] = this->AlphaBlend(at[0], Word(pixels, 0), first);
+                            at[0] = this->AlphaBlend(at[0], ByteReader::ReadWord16(pixels, 0), first);
                         }
 
                         i = 1;
@@ -853,7 +831,7 @@ int Painter::BlitAlphaMap(int, int, int width, int, const DrawArgument& argument
                     for (; i < count; ++i)
                     {
                         const int value = std::min(level[i] >> kAlphaMapShift, Painter::MaxAlpha);
-                        at[i] = this->AlphaBlend(at[i], Word(pixels, i), value);
+                        at[i] = this->AlphaBlend(at[i], ByteReader::ReadWord16(pixels, i), value);
                     }
                 }
             );
@@ -907,7 +885,7 @@ int Painter::BlitAlphaMapMirrored(int, int, int width, int, const DrawArgument& 
                         for (int i = 0; i < count; ++i)
                         {
                             u16& dest = at[-1 - i];
-                            dest = this->AlphaBlend(dest, Word(pixels, i), clamp(level[i]));
+                            dest = this->AlphaBlend(dest, ByteReader::ReadWord16(pixels, i), clamp(level[i]));
                         }
 
                         return;
@@ -917,7 +895,7 @@ int Painter::BlitAlphaMapMirrored(int, int, int width, int, const DrawArgument& 
 
                     if (OddAligned(at))
                     {
-                        at[-1] = this->AlphaBlend(at[-1], Word(pixels, 0), clamp(level[0]));
+                        at[-1] = this->AlphaBlend(at[-1], ByteReader::ReadWord16(pixels, 0), clamp(level[0]));
                         i = 1;
                     }
 
@@ -931,8 +909,9 @@ int Painter::BlitAlphaMapMirrored(int, int, int width, int, const DrawArgument& 
                         }
 
                         u16* pair = at - 1 - i;
-                        const u32 sourcePair = MakeWords(Word(pixels, i), Word(pixels, i + 1));
-                        WritePair(pair, this->AlphaBlendPair(ReadPair(pair), sourcePair, value));
+                        const u32 sourcePair =
+                            MakeWords(ByteReader::ReadWord16(pixels, i), ByteReader::ReadWord16(pixels, i + 1));
+                        Painter::WritePair(pair, this->AlphaBlendPair(Painter::ReadPair(pair), sourcePair, value));
                     }
                 }
             );
@@ -1012,7 +991,7 @@ int Painter::BlitTranslucent(int, int, int, int, const DrawArgument&)
             {
                 for (int i = 0; i < count; ++i)
                 {
-                    at[i] = this->BlendFine(at[i], Word(pixels, i), level);
+                    at[i] = this->BlendFine(at[i], ByteReader::ReadWord16(pixels, i), level);
                 }
             }
         }
@@ -1034,7 +1013,7 @@ int Painter::BlitTranslucentMirrored(int, int, int width, int, const DrawArgumen
             {
                 for (int i = 0; i < count; ++i)
                 {
-                    at[-1 - i] = this->BlendFine(at[-1 - i], Word(pixels, i), level);
+                    at[-1 - i] = this->BlendFine(at[-1 - i], ByteReader::ReadWord16(pixels, i), level);
                 }
             }
         }
@@ -1078,7 +1057,7 @@ int Painter::BlitEdgeMarkMirrored(int, int, int width, int, const DrawArgument&)
             {
                 for (int i = 0; i < count; ++i)
                 {
-                    at[-1 - i] = Word(pixels, i);
+                    at[-1 - i] = ByteReader::ReadWord16(pixels, i);
                 }
 
                 at[-1] = mark;
@@ -1117,7 +1096,7 @@ int Painter::BlitFadeDown(int, int, int, int height, const DrawArgument&)
 
                         for (int i = 0; i < count; ++i)
                         {
-                            at[i] = this->Blend(at[i], Word(pixels, i), level);
+                            at[i] = this->Blend(at[i], ByteReader::ReadWord16(pixels, i), level);
                         }
                     }
                 }
@@ -1151,7 +1130,7 @@ int Painter::BlitScaledGlow(int, int, int, int, const DrawArgument&)
             {
                 for (int i = 0; i < count; ++i)
                 {
-                    at[i] = this->AddTinted(tint, Word(pixels, i), at[i]);
+                    at[i] = this->AddTinted(tint, ByteReader::ReadWord16(pixels, i), at[i]);
                 }
             }
         }
@@ -1173,7 +1152,7 @@ int Painter::BlitScaledGlowMirrored(int, int, int width, int, const DrawArgument
             {
                 for (int i = 0; i < count; ++i)
                 {
-                    at[-1 - i] = this->AddTinted(tint, Word(pixels, i), at[-1 - i]);
+                    at[-1 - i] = this->AddTinted(tint, ByteReader::ReadWord16(pixels, i), at[-1 - i]);
                 }
             }
         }
@@ -1209,9 +1188,9 @@ int Painter::BlitSilhouette(int, int, int, int, const DrawArgument& argument)
                 --count;
             }
 
-            for (; count >= kPixelsPerPair; count -= kPixelsPerPair, at += kPixelsPerPair)
+            for (; count >= Painter::PixelsPerPair; count -= Painter::PixelsPerPair, at += Painter::PixelsPerPair)
             {
-                WritePair(at, color);
+                Painter::WritePair(at, color);
             }
 
             if (count == 1)
@@ -1257,10 +1236,10 @@ int Painter::BlitSilhouetteMirrored(int, int, int width, int, const DrawArgument
                 }
             }
 
-            for (; count >= kPixelsPerPair; count -= kPixelsPerPair)
+            for (; count >= Painter::PixelsPerPair; count -= Painter::PixelsPerPair)
             {
-                at -= kPixelsPerPair;
-                WritePair(at, swapped);
+                at -= Painter::PixelsPerPair;
+                Painter::WritePair(at, swapped);
             }
 
             if (count == 1)
@@ -1327,7 +1306,7 @@ int Painter::BlitSubtractive(int, int, int, int, const DrawArgument&)
             {
                 for (int i = 0; i < count; ++i)
                 {
-                    at[i] = this->SubtractTintedSource(tint, Word(pixels, i), at[i]);
+                    at[i] = this->SubtractTintedSource(tint, ByteReader::ReadWord16(pixels, i), at[i]);
                 }
             }
         }
@@ -1349,7 +1328,7 @@ int Painter::BlitSubtractiveMirrored(int, int, int width, int, const DrawArgumen
             {
                 for (int i = 0; i < count; ++i)
                 {
-                    at[-1 - i] = this->SubtractFromTintedDest(tint, Word(pixels, i), at[-1 - i]);
+                    at[-1 - i] = this->SubtractFromTintedDest(tint, ByteReader::ReadWord16(pixels, i), at[-1 - i]);
                 }
             }
         }
@@ -1426,7 +1405,7 @@ void Painter::WalkShear(bool mirrored, int x, int y, int width, LiteralOp&& lite
     this->WaveBegin(Painter::WaveRowBytes);
     const u8* lines = this->source;
     u16* dest = this->placement.dest;
-    bool finished = (Word(lines, RleHeader::FormatWord) & RleHeader::TrueColor) == 0;
+    bool finished = (ByteReader::ReadWord16(lines, RleHeader::FormatWord) & RleHeader::TrueColor) == 0;
 
     if (!finished)
     {
@@ -1434,7 +1413,7 @@ void Painter::WalkShear(bool mirrored, int x, int y, int width, LiteralOp&& lite
 
         for (int counter = 0;; ++counter)
         {
-            const u16 header = Word(lines);
+            const u16 header = ByteReader::ReadWord16(lines);
 
             if (header == 0)
             {
@@ -1449,14 +1428,14 @@ void Painter::WalkShear(bool mirrored, int x, int y, int width, LiteralOp&& lite
             {
                 while (!finished && step-- != 0)
                 {
-                    const u16 next = Word(lines);
+                    const u16 next = ByteReader::ReadWord16(lines);
                     finished = next == 0;
                     lines += next & RleHeader::LengthMask;
                 }
             }
             else if (step != 0)
             {
-                const u16 next = Word(lines);
+                const u16 next = ByteReader::ReadWord16(lines);
                 finished = next == 0;
                 lines += next & RleHeader::LengthMask;
             }
@@ -1477,7 +1456,7 @@ void Painter::WalkShear(bool mirrored, int x, int y, int width, LiteralOp&& lite
 
     for (int line = 0; !finished && lines != nullptr;)
     {
-        const u16 header = Word(lines);
+        const u16 header = ByteReader::ReadWord16(lines);
         dest = this->WaveLine(dest);
 
         if (header == 0)

@@ -12,8 +12,6 @@ namespace swd3
 namespace
 {
 
-constexpr u32 kTranslucent = Painter::Translucent;
-constexpr u32 kTinted = Painter::Additive;
 constexpr int kGlowLimit = -12;
 constexpr int kGlowBase = -25;
 constexpr u32 kDecimal = 10;
@@ -95,15 +93,17 @@ void ActDrawer::DrawGlow(ActState& state, int x, int y, int level)
 
     this->painter.SetSource(picture->data.data());
     tint(kGlowBase - level);
-    this->painter.DrawPicture(x - state.x, y - state.y, picture->width, picture->height, kTinted);
+    this->painter.DrawPicture(x - state.x, y - state.y, picture->width, picture->height, Painter::Additive);
     int step = level;
 
     for (int offset = kGlowLimit - level; step < kGlowLimit; --offset)
     {
         tint(step);
-        this->painter.DrawPicture(x + offset - state.x, y - state.y, picture->width, picture->height, kTinted);
+        this->painter
+            .DrawPicture(x + offset - state.x, y - state.y, picture->width, picture->height, Painter::Additive);
         tint(step);
-        this->painter.DrawPicture(x - offset / 2 - state.x, y - state.y, picture->width, picture->height, kTinted);
+        this->painter
+            .DrawPicture(x - offset / 2 - state.x, y - state.y, picture->width, picture->height, Painter::Additive);
         ++step;
     }
 }
@@ -123,7 +123,7 @@ void ActDrawer::DrawCounter(int right, int y, u32 value, int alpha)
             x += -kDigitGap - digit->width;
             this->painter.SetSource(digit->data.data());
             this->painter.Options().alpha = alpha;
-            this->painter.DrawPicture(x, y + 1, digit->width, digit->height, kTranslucent);
+            this->painter.DrawPicture(x, y + 1, digit->width, digit->height, Painter::Translucent);
         }
 
         value /= kDecimal;
@@ -135,7 +135,7 @@ void ActDrawer::DrawCounter(int right, int y, u32 value, int alpha)
     {
         this->painter.SetSource(label->data.data());
         this->painter.Options().alpha = alpha;
-        this->painter.DrawPicture(x - kLabelLeft, y - kLabelUp, label->width, label->height, kTranslucent);
+        this->painter.DrawPicture(x - kLabelLeft, y - kLabelUp, label->width, label->height, Painter::Translucent);
     }
 }
 
@@ -168,7 +168,7 @@ void ActDrawer::DrawGhost(ActState& state, int x, int y, int alpha, double alpha
         y - state.y,
         picture->width,
         picture->height,
-        (state.flags & 0x80000003u) | kTranslucent
+        (state.flags & 0x80000003u) | Painter::Translucent
     );
 }
 

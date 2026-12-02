@@ -12,8 +12,6 @@ namespace swd3
 namespace
 {
 
-constexpr int kScreenWidth = Display::Width;
-constexpr int kScreenHeight = Display::Height;
 constexpr u32 kPhases = 0x1F;
 constexpr u32 kShadeStart = 0x3F;
 constexpr u32 kChannelMask = 0x1F;  // a grey of the same 5-bit level in the three channels
@@ -26,7 +24,7 @@ constexpr int kShrink = 4;  // ShrinkScreenQuarter keeps every fourth pixel and 
 // the left up), the grey cycling over 32 shades; nothing when the rectangle leaves the 640x480 screen
 void MarchingRect::Draw(Surface& surface, const Painter& painter, int x, int y, int width, int height)
 {
-    if (x < 0 || y < 0 || width + x >= kScreenWidth || y + height >= kScreenHeight)
+    if (x < 0 || y < 0 || width + x >= Display::Width || y + height >= Display::Height)
     {
         return;
     }

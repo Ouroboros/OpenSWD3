@@ -9,6 +9,7 @@
 #include <limits>
 #include <string_view>
 
+#include "core/byte_reader.h"
 #include "core/log.h"
 #include "platform/audio_decoder.h"
 #include "platform/file_system.h"
@@ -45,20 +46,6 @@ bool HasTag(const u8* bytes, std::string_view tag)
     return std::memcmp(bytes, tag.data(), tag.size()) == 0;
 }
 
-u32 ReadDword(const u8* bytes)
-{
-    u32 value = 0;
-    std::memcpy(&value, bytes, sizeof(value));
-    return value;
-}
-
-u16 ReadWord(const u8* bytes)
-{
-    u16 value = 0;
-    std::memcpy(&value, bytes, sizeof(value));
-    return value;
-}
-
 // The PCM data of a RIFF WAVE image (format tag 1 only).
 bool LoadRiff(const u8* image, std::vector<i16>& pcm)
 {
@@ -68,25 +55,25 @@ bool LoadRiff(const u8* image, std::vector<i16>& pcm)
     }
 
     const u8* chunk = image + kFirstChunkAt;
-    const u8* end = image + kFormAt + ReadDword(image + kRiffSizeAt);
+    const u8* end = image + kFormAt + ByteReader::ReadWord32(image + kRiffSizeAt);
     int channels = 0;
     int rate = 0;
     int bits = 0;
 
     while (chunk + kChunkHeaderBytes <= end)
     {
-        const u32 size = ReadDword(chunk + kTagBytes);
+        const u32 size = ByteReader::ReadWord32(chunk + kTagBytes);
 
         if (HasTag(chunk, kFormatTag))
         {
-            if (ReadWord(chunk + kFormatCodeAt) != kPcmFormat)
+            if (ByteReader::ReadWord16(chunk + kFormatCodeAt) != kPcmFormat)
             {
                 return false;
             }
 
-            channels = ReadWord(chunk + kChannelsAt);
-            rate = static_cast<int>(ReadDword(chunk + kRateAt));
-            bits = ReadWord(chunk + kBitsAt);
+            channels = ByteReader::ReadWord16(chunk + kChannelsAt);
+            rate = static_cast<int>(ByteReader::ReadWord32(chunk + kRateAt));
+            bits = ByteReader::ReadWord16(chunk + kBitsAt);
         }
         else if (HasTag(chunk, kDataTag))
         {

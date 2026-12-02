@@ -62,7 +62,6 @@ constexpr int kIntroZoomFrames = 0x100;
 constexpr int kIntroRise = -0x20;
 constexpr int kIntroZoomGrowth = 0x20;
 constexpr int kIntroTint = -12;
-constexpr u32 kIntroDrawMode = Painter::ScaledGlow;
 constexpr int kIntroStretchStep = 2;
 constexpr int kIntroScaleStep = 0x12;
 constexpr int kIntroLastX = -0x22;
@@ -811,7 +810,7 @@ void Game::BattleIntro(u16 style)
             options.tintGreen = kIntroTint;
             options.tintBlue = kIntroTint;
             options.scaleHeight = stretch + Display::Width;
-            painter.DrawPicture(x, y, Display::Width, Display::Height, kIntroDrawMode);
+            painter.DrawPicture(x, y, Display::Width, Display::Height, Painter::ScaledGlow);
         }
 
         --x;

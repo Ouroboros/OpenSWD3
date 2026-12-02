@@ -1,5 +1,6 @@
 #include <cstring>
 
+#include "core/byte_reader.h"
 #include "draw/draw_placer.h"
 #include "draw/painter.h"
 #include "pic/rle.h"
@@ -11,13 +12,6 @@ namespace
 {
 
 constexpr int kZoomUnit = 1 << Painter::FractionBits;  // the zoom scales are in 1/1024
-
-u16 Word(const u8* bytes, std::ptrdiff_t index = 0)
-{
-    u16 value = 0;
-    std::memcpy(&value, bytes + sizeof(value) * index, sizeof(value));
-    return value;
-}
 
 }  // namespace
 
@@ -55,7 +49,7 @@ void Painter::DrawZoomed(int x, int y, int width, int height)
     const u8* line = this->source + RleHeader::HeaderBytes;
     int rowFraction = 0;
 
-    if (Word(line) != 0)
+    if (ByteReader::ReadWord16(line) != 0)
     {
         bool reached = false;
 
@@ -83,9 +77,9 @@ void Painter::DrawZoomed(int x, int y, int width, int height)
                 break;
             }
 
-            line += Word(line) & RleHeader::CountMask;
+            line += ByteReader::ReadWord16(line) & RleHeader::CountMask;
 
-            if (Word(line) == 0)
+            if (ByteReader::ReadWord16(line) == 0)
             {
                 break;
             }
@@ -94,7 +88,7 @@ void Painter::DrawZoomed(int x, int y, int width, int height)
 
     rowFraction %= kZoomUnit;
 
-    if (Word(line) == 0)
+    if (ByteReader::ReadWord16(line) == 0)
     {
         return;
     }
@@ -116,7 +110,7 @@ void Painter::DrawZoomed(int x, int y, int width, int height)
             const u8* code = line + sizeof(u16);
             int columnFraction = 0;
 
-            for (u16 value = Word(code); value != 0; value = Word(code))
+            for (u16 value = ByteReader::ReadWord16(code); value != 0; value = ByteReader::ReadWord16(code))
             {
                 const int count = value & RleHeader::CountMask;
                 const bool literal = (value & RleHeader::KindMask) == 0;
@@ -185,7 +179,7 @@ void Painter::DrawZoomed(int x, int y, int width, int height)
 
                                 if (out >= lower)
                                 {
-                                    this->target[out] = Word(pixels, i);
+                                    this->target[out] = ByteReader::ReadWord16(pixels, i);
                                 }
 
                                 ++out;
@@ -204,9 +198,9 @@ void Painter::DrawZoomed(int x, int y, int width, int height)
             rowDest += pitch;
         }
 
-        line += Word(line) & RleHeader::CountMask;
+        line += ByteReader::ReadWord16(line) & RleHeader::CountMask;
 
-        if (Word(line) == 0)
+        if (ByteReader::ReadWord16(line) == 0)
         {
             return;
         }
@@ -247,7 +241,7 @@ void Painter::DrawZoomedMirrored(int x, int y, int width, int height)
     const u8* line = this->source + RleHeader::HeaderBytes;
     int rowFraction = 0;
 
-    if (Word(line) != 0)
+    if (ByteReader::ReadWord16(line) != 0)
     {
         bool reached = false;
 
@@ -275,9 +269,9 @@ void Painter::DrawZoomedMirrored(int x, int y, int width, int height)
                 break;
             }
 
-            line += Word(line) & RleHeader::CountMask;
+            line += ByteReader::ReadWord16(line) & RleHeader::CountMask;
 
-            if (Word(line) == 0)
+            if (ByteReader::ReadWord16(line) == 0)
             {
                 break;
             }
@@ -286,7 +280,7 @@ void Painter::DrawZoomedMirrored(int x, int y, int width, int height)
 
     rowFraction %= kZoomUnit;
 
-    if (Word(line) == 0)
+    if (ByteReader::ReadWord16(line) == 0)
     {
         return;
     }
@@ -308,7 +302,7 @@ void Painter::DrawZoomedMirrored(int x, int y, int width, int height)
             const u8* code = line + sizeof(u16);
             int columnFraction = 0;
 
-            for (u16 value = Word(code); value != 0; value = Word(code))
+            for (u16 value = ByteReader::ReadWord16(code); value != 0; value = ByteReader::ReadWord16(code))
             {
                 const int count = value & RleHeader::CountMask;
                 const bool literal = (value & RleHeader::KindMask) == 0;
@@ -378,7 +372,7 @@ void Painter::DrawZoomedMirrored(int x, int y, int width, int height)
 
                                 if (out <= upper)
                                 {
-                                    this->target[out] = Word(pixels, i);
+                                    this->target[out] = ByteReader::ReadWord16(pixels, i);
                                 }
 
                                 --out;
@@ -397,9 +391,9 @@ void Painter::DrawZoomedMirrored(int x, int y, int width, int height)
             rowDest += pitch;
         }
 
-        line += Word(line) & RleHeader::CountMask;
+        line += ByteReader::ReadWord16(line) & RleHeader::CountMask;
 
-        if (Word(line) == 0)
+        if (ByteReader::ReadWord16(line) == 0)
         {
             return;
         }

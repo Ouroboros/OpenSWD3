@@ -27,8 +27,6 @@ enum Side
     NorthWest,
 };
 
-constexpr int kTile = MapHeader::TileSize;
-
 // The direction TryNeighbour stores for the neighbour on each side (the order of PathNode::children).
 enum Neighbour : int
 {
@@ -332,42 +330,70 @@ void PathFinder::Expand(PathNode& node, int targetX, int targetY)
 
     if (this->blocked[NorthWest] == 0)
     {
-        this->TryNeighbour(node, x - kTile, y - kTile, targetX, targetY, NorthWestNeighbour);
+        this->TryNeighbour(
+            node,
+            x - MapHeader::TileSize,
+            y - MapHeader::TileSize,
+            targetX,
+            targetY,
+            NorthWestNeighbour
+        );
     }
 
     if (this->blocked[North] == 0)
     {
-        this->TryNeighbour(node, node.x, node.y - kTile, targetX, targetY, NorthNeighbour);
+        this->TryNeighbour(node, node.x, node.y - MapHeader::TileSize, targetX, targetY, NorthNeighbour);
     }
 
     if (this->blocked[NorthEast] == 0)
     {
-        this->TryNeighbour(node, node.x + kTile, node.y - kTile, targetX, targetY, NorthEastNeighbour);
+        this->TryNeighbour(
+            node,
+            node.x + MapHeader::TileSize,
+            node.y - MapHeader::TileSize,
+            targetX,
+            targetY,
+            NorthEastNeighbour
+        );
     }
 
     if (this->blocked[East] == 0)
     {
-        this->TryNeighbour(node, node.x + kTile, node.y, targetX, targetY, EastNeighbour);
+        this->TryNeighbour(node, node.x + MapHeader::TileSize, node.y, targetX, targetY, EastNeighbour);
     }
 
     if (this->blocked[SouthEast] == 0)
     {
-        this->TryNeighbour(node, node.x + kTile, node.y + kTile, targetX, targetY, SouthEastNeighbour);
+        this->TryNeighbour(
+            node,
+            node.x + MapHeader::TileSize,
+            node.y + MapHeader::TileSize,
+            targetX,
+            targetY,
+            SouthEastNeighbour
+        );
     }
 
     if (this->blocked[South] == 0)
     {
-        this->TryNeighbour(node, node.x, node.y + kTile, targetX, targetY, SouthNeighbour);
+        this->TryNeighbour(node, node.x, node.y + MapHeader::TileSize, targetX, targetY, SouthNeighbour);
     }
 
     if (this->blocked[SouthWest] == 0)
     {
-        this->TryNeighbour(node, node.x - kTile, node.y + kTile, targetX, targetY, SouthWestNeighbour);
+        this->TryNeighbour(
+            node,
+            node.x - MapHeader::TileSize,
+            node.y + MapHeader::TileSize,
+            targetX,
+            targetY,
+            SouthWestNeighbour
+        );
     }
 
     if (this->blocked[West] == 0)
     {
-        this->TryNeighbour(node, node.x - kTile, node.y, targetX, targetY, WestNeighbour);
+        this->TryNeighbour(node, node.x - MapHeader::TileSize, node.y, targetX, targetY, WestNeighbour);
     }
 }
 
@@ -532,7 +558,7 @@ void PathFinder::UpdateBlocked(int x, int y)
     this->blocked.fill(0);
     const int mapWidth = this->map.width;
     const int tx = x >> MapHeader::TileShift;
-    const int above = (y - kTile) >> MapHeader::TileShift;
+    const int above = (y - MapHeader::TileSize) >> MapHeader::TileShift;
     const int w = this->width;
     const int h = this->height;
     const int topBase = above * mapWidth + tx - 1;
@@ -594,7 +620,7 @@ void PathFinder::UpdateBlocked(int x, int y)
         }
     }
 
-    const int leftBase = above * mapWidth + ((x - kTile) >> MapHeader::TileShift);
+    const int leftBase = above * mapWidth + ((x - MapHeader::TileSize) >> MapHeader::TileShift);
     const int rightBase = above * mapWidth + tx + w;
     const std::size_t vertical =
         static_cast<std::size_t>(std::max(h + FootprintEdge::Corners, FootprintEdge::SmallCells));

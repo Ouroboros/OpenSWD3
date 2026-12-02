@@ -7,6 +7,7 @@
 #include <string>
 
 #include "core/debug_log.h"
+#include "draw/painter.h"
 #include "game/direction.h"
 #include "game/game.h"
 #include "talk/script_text.h"
@@ -36,11 +37,9 @@ constexpr u16 kTypingCounter = 0x24;
 constexpr u16 kChoiceCounter = 0x20;
 constexpr i32 kMouseRest = 0xC;          // polls the left button is ignored after a blocking window closes
 constexpr std::size_t kChosenColor = 2;  // the colour of the chosen choice
-constexpr u16 kWhite = 0xFFFF;
 constexpr u16 kOffWhite = 0xFFFE;
 constexpr int kMarkRight = 4;  // the page mark sits this far inside the frame's corner
 constexpr int kMarkBottom = 8;
-constexpr int kPixelsPerPair = 2;
 constexpr int kPlateLeft = 6;
 constexpr int kPlateTop = 0x1B;
 constexpr int kPlateRight = 0x10;
@@ -786,7 +785,7 @@ void TalkFrame::DrawWindowAdvance(TalkWindow& window, Surface& surface, u16* pix
     onScreen.SetSource(pixels, Talk::SurfaceColumns * unit, Talk::SurfaceRows * unit);
 
     // The first pixel is the keyed colour of the surface: a white one is made off-white so white stays visible.
-    if (pixels != nullptr && pixels[0] == kWhite)
+    if (pixels != nullptr && pixels[0] == Painter::WhitePixel)
     {
         pixels[0] = kOffWhite;
     }
@@ -839,7 +838,7 @@ void TalkFrame::DrawWindowAdvance(TalkWindow& window, Surface& surface, u16* pix
 
                     for (int pair = 0; pair < pairs; ++pair)
                     {
-                        const int first = at + kPixelsPerPair * pair;
+                        const int first = at + Painter::PixelsPerPair * pair;
 
                         if (first < 0 || static_cast<std::size_t>(first) + 1 >= screen.size())
                         {

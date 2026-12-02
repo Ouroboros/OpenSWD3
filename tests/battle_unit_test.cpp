@@ -112,8 +112,7 @@ struct Services
     swd3::BattleServices services;
 };
 
-constexpr int kOtherCommand = 9;  // a command that goes to commandA
-constexpr int kHalf = 2;
+constexpr int kOtherCommand = 9;            // a command that goes to commandA
 constexpr int kGaugePixels = 62;            // the length of a full gauge bar
 constexpr swd3::u16 kResetClearsGuard = 8;  // the ResetTurn mode bit that ends the guard
 constexpr swd3::i32 kSlotAct = 5;
@@ -198,8 +197,8 @@ TEST_CASE("battle unit: construction, commands, turns and hits")
     unit.SetCommand(BattleUnit::UnkCommand6);
     CHECK_EQ(unit.commandA, 0);
     CHECK_EQ(unit.commandFlags, BattleUnit::UnkCommandFlag4000 | BattleUnit::UnkCommandFlag800);
-    unit.gauge = static_cast<swd3::u16>(all.state.gaugeFull / kHalf);
-    CHECK_EQ(unit.GaugeLength(all.services), kGaugePixels / kHalf);
+    unit.gauge = static_cast<swd3::u16>(all.state.gaugeFull / 2);
+    CHECK_EQ(unit.GaugeLength(all.services), kGaugePixels / 2);
     CHECK_EQ(unit.ResetGauge(all.services), all.state.gaugeFull);
     unit.flashFall = BattleUnit::FlashPeak;
     unit.command.flags = kResetClearsGuard;

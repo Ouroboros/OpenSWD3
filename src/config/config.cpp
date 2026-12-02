@@ -6,6 +6,7 @@
 #include <string>
 #include <vector>
 
+#include "core/byte_reader.h"
 #include "core/log.h"
 #include "file/file.h"
 #include "input/controls.h"
@@ -50,20 +51,6 @@ constexpr std::array<KeySlot, Config::EnvKeys> kKeySlots = {{
     {&GameKeys::flee, Button::KeyG},
 }};
 
-u32 ReadDword(std::span<const u8> data, std::size_t offset)
-{
-    u32 value = 0;
-    std::memcpy(&value, data.data() + offset, sizeof(value));
-    return value;
-}
-
-u16 ReadWord(std::span<const u8> data, std::size_t offset)
-{
-    u16 value = 0;
-    std::memcpy(&value, data.data() + offset, sizeof(value));
-    return value;
-}
-
 }  // namespace
 
 // swd32.exe 0x00423FB0 (the settings of Env.dat) as the rebuild's one import of Env.dat into [game]: a file of the
@@ -74,7 +61,7 @@ u16 ReadWord(std::span<const u8> data, std::size_t offset)
 // swd32.exe 0x0049817B (EH handler of 0x00423FB0)
 std::optional<GameSettings> Config::ImportEnv(std::span<const u8> data)
 {
-    if (data.size() < Config::StringsAt || ReadDword(data, 0) != Config::CurrentFormat)
+    if (data.size() < Config::StringsAt || ByteReader::Word32At(data, 0) != Config::CurrentFormat)
     {
         return std::nullopt;
     }
@@ -95,16 +82,16 @@ std::optional<GameSettings> Config::ImportEnv(std::span<const u8> data)
     }
 
     const std::span<const u8> settings = data.subspan(Config::SettingsAt);
-    game.unk14 = ReadDword(data, Config::Unknown14At);
+    game.unk14 = ByteReader::Word32At(data, Config::Unknown14At);
     game.soundVolume = settings[Config::SoundVolumeAt];
     game.musicVolume = settings[Config::MusicVolumeAt];
     game.cacheSize = settings[Config::CacheSizeAt];
     game.effectsOff = settings[Config::EffectsOffAt] != 0;
     game.textSpeed = settings[Config::TextSpeedAt];
     game.battleSpeed = settings[Config::BattleSpeedAt];
-    game.redMask = ReadWord(data, Config::MasksAt + sizeof(u16) * Config::RedChannel);
-    game.greenMask = ReadWord(data, Config::MasksAt + sizeof(u16) * Config::GreenChannel);
-    game.blueMask = ReadWord(data, Config::MasksAt + sizeof(u16) * Config::BlueChannel);
+    game.redMask = ByteReader::Word16At(data, Config::MasksAt + sizeof(u16) * Config::RedChannel);
+    game.greenMask = ByteReader::Word16At(data, Config::MasksAt + sizeof(u16) * Config::GreenChannel);
+    game.blueMask = ByteReader::Word16At(data, Config::MasksAt + sizeof(u16) * Config::BlueChannel);
     game.debug = (data[Config::DebugAt] & kDebugBit) != 0;
     game.sessionOpen = data.back() != 0;
     return game;

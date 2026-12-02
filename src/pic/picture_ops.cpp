@@ -15,9 +15,6 @@ namespace swd3
 namespace
 {
 
-constexpr u16 kRleMark = RleHeader::Magic;
-constexpr u32 kRunFlags = RleHeader::KindMask;
-constexpr std::size_t kHeaderWords = RleHeader::HeaderWords;
 constexpr std::size_t kRowHeaderBytes = 2 * sizeof(u16);
 constexpr int kRowExtraWords = 3;
 
@@ -45,12 +42,12 @@ int PictureHitTest(const Picture& picture, int x, int y, int originX, int origin
 
     const int height = picture.height;
 
-    if (row >= height || WordAt(picture.data, 0) != kRleMark)
+    if (row >= height || WordAt(picture.data, 0) != RleHeader::Magic)
     {
         return 0;
     }
 
-    std::size_t code = kHeaderWords;
+    std::size_t code = RleHeader::HeaderWords;
 
     for (int line = 0; line < height; ++line)
     {
@@ -75,7 +72,7 @@ int PictureHitTest(const Picture& picture, int x, int y, int originX, int origin
     {
         const u32 run = WordAt(picture.data, code);
 
-        if ((run & kRunFlags) != 0)
+        if ((run & RleHeader::KindMask) != 0)
         {
             const u32 count = LowWord(run + RleHeader::FillRun);
 
@@ -107,14 +104,14 @@ int PictureHitTest(const Picture& picture, int x, int y, int originX, int origin
 // picture size and moves memory outside it; such an amount leaves the picture unchanged here.
 void ShiftPicture(std::vector<u8>& data, ShiftMode mode, int amount)
 {
-    if (amount <= 0 || WordAt(data, 0) != kRleMark)
+    if (amount <= 0 || WordAt(data, 0) != RleHeader::Magic)
     {
         return;
     }
 
     const int width = WordAt(data, RleHeader::WidthWord);
     const int height = WordAt(data, RleHeader::HeightWord);
-    const std::size_t first = sizeof(u16) * kHeaderWords;
+    const std::size_t first = sizeof(u16) * RleHeader::HeaderWords;
 
     if (data.size() < first + sizeof(u16))
     {
@@ -123,7 +120,7 @@ void ShiftPicture(std::vector<u8>& data, ShiftMode mode, int amount)
 
     data[first + 1] &= static_cast<u8>(~(RleHeader::LiteralStart >> CHAR_BIT));
 
-    if ((WordAt(data, kHeaderWords) & kRunFlags) != 0)
+    if ((WordAt(data, RleHeader::HeaderWords) & RleHeader::KindMask) != 0)
     {
         return;
     }

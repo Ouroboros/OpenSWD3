@@ -220,8 +220,6 @@ constexpr int kAbsorbLevelsAbove = 12;  // a target this many levels above the r
 constexpr int kSureAbsorbBelow = 10;
 constexpr int kQuarterAbove = 7;
 constexpr int kFarBelow = 5;
-constexpr int kQuarter = 4;
-constexpr int kThird = 3;
 constexpr u32 kAbsorbRoll = 100;
 constexpr int kFarBelowChance = 80;
 constexpr int kAbsorbChanceBase = 20;
@@ -897,12 +895,12 @@ int BattleRole::CanAbsorb(BattleServices& services, const BattleUnit& target) co
 
     if (above >= kQuarterAbove && above <= kAbsorbLevelsAbove - 1)
     {
-        return hitPoints <= maximum / kQuarter ? 1 : 0;
+        return hitPoints <= maximum / 4 ? 1 : 0;
     }
 
     auto weakOrRoll = [&](int chance)
     {
-        if (hitPoints <= maximum / kThird)
+        if (hitPoints <= maximum / 3)
         {
             return 1;
         }

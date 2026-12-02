@@ -226,14 +226,11 @@ constexpr int kHelpFrameLeft = 0xD8;
 constexpr int kHelpFrameTop = 0x1C2;
 constexpr int kHelpFrameRight = 0x258;
 constexpr int kHelpFrameBottom = 0x1D6;
-constexpr int kScreenWidth = Display::Width;
-constexpr int kScreenHeight = Display::Height;
 constexpr int kTabsClipGrowth = 0xB0;
 constexpr int kTabsClipLeft = 0xD8;
 constexpr int kTabX = 0xE0;
 constexpr int kTabY = 0x3E;
 constexpr int kTabStep = 0x3C;
-constexpr i32 kInterfaceAct = Scene::InterfaceAct;
 constexpr i32 kCategoryBarAction = 7;
 constexpr int kCategoryBarX = 0xD4;
 constexpr int kCategoryBarY = 0x64;
@@ -399,7 +396,7 @@ void Menu::ItemsEnter()
     this->roleTab = Menu::NoTab;
     page.openedAt = this->frames - 1;
     ResetPlayback(this->buttonAct);
-    this->buttonAct.id = kInterfaceAct;
+    this->buttonAct.id = Scene::InterfaceAct;
     this->buttonAct.action = kCategoryBarAction;
     this->mode = kUseMode;
     page.category = 0;
@@ -1866,7 +1863,7 @@ void Menu::ItemsDraw()
         grown = grownParts;
     }
 
-    owner.mediumFont.SetClip(0, 0, kTabsClipGrowth * grown / kGrowParts + kTabsClipLeft, kScreenHeight);
+    owner.mediumFont.SetClip(0, 0, kTabsClipGrowth * grown / kGrowParts + kTabsClipLeft, Display::Height);
 
     for (int tab = 0; tab < static_cast<int>(kModeLabels.size()); ++tab)
     {
@@ -1907,15 +1904,15 @@ void Menu::ItemsDraw()
         }
     }
 
-    owner.mediumFont.SetClip(0, 0, kScreenWidth, kScreenHeight);
-    this->buttonAct.id = kInterfaceAct;
+    owner.mediumFont.SetClip(0, 0, Display::Width, Display::Height);
+    this->buttonAct.id = Scene::InterfaceAct;
     this->buttonAct.action = kCategoryBarAction;
     owner.actDrawer.Draw(this->buttonAct, kCategoryBarX, kCategoryBarY);
-    this->buttonAct.id = kInterfaceAct;
+    this->buttonAct.id = Scene::InterfaceAct;
     this->buttonAct.action = page.category + kFirstCategoryAction;
     owner.actDrawer.Draw(this->buttonAct, kCategoryIconStep * page.category + kCategoryIconX, kCategoryIconY);
     owner.largeFont
-        .SetClip(0, 0, kScreenWidth, kListClipGrowth * std::min(grownParts, kGrowParts) / kGrowParts + kListClipTop);
+        .SetClip(0, 0, Display::Width, kListClipGrowth * std::min(grownParts, kGrowParts) / kGrowParts + kListClipTop);
     std::string line;  // the original's command line buffer, written by the rows and read by the followers
 
     if (this->itemObjects != nullptr)
@@ -1939,8 +1936,8 @@ void Menu::ItemsDraw()
                 owner.mediumFont.SetClip(kHelpClipX, kHelpClipY, kHelpClipWidth, kHelpClipHeight);
                 owner.mediumFont
                     .DrawText(owner.drawSurface, kHelpTextX, kHelpTextY, this->description, color, kPanelStyle);
-                owner.mediumFont.SetClip(0, 0, kScreenWidth, kScreenHeight);
-                this->buttonAct.id = kInterfaceAct;
+                owner.mediumFont.SetClip(0, 0, Display::Width, Display::Height);
+                this->buttonAct.id = Scene::InterfaceAct;
                 this->buttonAct.action = kButtonAction;
                 owner.actDrawer.Draw(this->buttonAct, this->buttonPress + kButtonX, this->buttonPress + kButtonY);
                 shift = -1;
@@ -2006,7 +2003,7 @@ void Menu::ItemsDraw()
         owner.largeFont.DrawText(owner.drawSurface, kNameX, kNameY, line, color, kPanelStyle);
     }
 
-    owner.largeFont.SetClip(0, 0, kScreenWidth, kScreenHeight);
+    owner.largeFont.SetClip(0, 0, Display::Width, Display::Height);
 
     if (elapsed >= kBarFrame)
     {

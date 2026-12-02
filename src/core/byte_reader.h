@@ -2,6 +2,7 @@
 
 #include <climits>
 #include <cstddef>
+#include <cstring>
 #include <span>
 
 #include "core/types.h"
@@ -64,6 +65,21 @@ public:
 
         ByteReader reader(bytes.subspan(at));
         return reader.Word32();
+    }
+
+    // Unaligned little-endian reads from a raw byte pointer (`index` in 16-bit elements).
+    static u16 ReadWord16(const u8* bytes, std::ptrdiff_t index = 0)
+    {
+        u16 value = 0;
+        std::memcpy(&value, bytes + sizeof(value) * index, sizeof(value));
+        return value;
+    }
+
+    static u32 ReadWord32(const u8* bytes)
+    {
+        u32 value = 0;
+        std::memcpy(&value, bytes, sizeof(value));
+        return value;
     }
 
 private:

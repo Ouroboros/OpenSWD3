@@ -36,16 +36,13 @@ constexpr i32 kNameEntry = 0x61;
 constexpr i32 kInGameFade = -0x78;
 constexpr i32 kTitleFade = -6;
 constexpr i32 kHiddenGlow = -0x10;
-constexpr i32 kEffectsOffFlag = GameState::PlainScreen;
 constexpr i32 kNameEntryFlag = GameState::TextBox;
 constexpr int kVolumeSound = 0x2E;
 constexpr int kTitleMusic = 0xA;
 constexpr int kNameBoxX = 300;
 constexpr int kNameBoxY = 0xE6;
 constexpr int kNameLength = 8;
-constexpr u32 kScreenPixels = Display::Pixels;
 constexpr std::size_t kScreenBytes = sizeof(Pixel) * Display::Pixels;
-constexpr int kTextStyle = TextFont::BoldShadow;
 
 // The title entries (Menu::systemCursor).
 constexpr i32 kContinueEntry = 0;
@@ -175,7 +172,7 @@ void Menu::SystemEnter()
     {
         this->systemState = kInGame;
         this->systemRow = kInGameFade;
-        this->savedScreen.assign(owner.drawSurface, owner.drawSurface + kScreenPixels);
+        this->savedScreen.assign(owner.drawSurface, owner.drawSurface + Display::Pixels);
     }
 
     if (this->mode == Menu::NameEntryMode)
@@ -354,11 +351,11 @@ void Menu::SystemFrame()
 
         if (onBar)
         {
-            owner.state.SetGameFlag(kEffectsOffFlag);
+            owner.state.SetGameFlag(GameState::PlainScreen);
 
             if (step != 0)
             {
-                owner.state.ClearGameFlag(kEffectsOffFlag);
+                owner.state.ClearGameFlag(GameState::PlainScreen);
             }
         }
 
@@ -563,7 +560,7 @@ void Menu::SystemLeft()
             break;
 
         case kEffectsRow:
-            owner.state.SetGameFlag(kEffectsOffFlag);
+            owner.state.SetGameFlag(GameState::PlainScreen);
             break;
 
         case kTextSpeedRow:
@@ -666,7 +663,7 @@ void Menu::SystemRight()
             break;
 
         case kEffectsRow:
-            owner.state.ClearGameFlag(kEffectsOffFlag);
+            owner.state.ClearGameFlag(GameState::PlainScreen);
             break;
 
         case kTextSpeedRow:
@@ -858,7 +855,7 @@ void Menu::SystemDraw()
             }
 
             const int level = kFadeInStep * this->systemRow;
-            painter.TintPixels(std::span<u16>(owner.drawSurface, kScreenPixels), level, level, level);
+            painter.TintPixels(std::span<u16>(owner.drawSurface, Display::Pixels), level, level, level);
         }
     }
 
@@ -874,7 +871,7 @@ void Menu::SystemDraw()
         else if (++this->systemRow <= kFadeOutEnd)
         {
             const int level = kFadeOutStep * (kFadeOut - this->systemRow);
-            painter.TintPixels(std::span<u16>(owner.drawSurface, kScreenPixels), level, level, level);
+            painter.TintPixels(std::span<u16>(owner.drawSurface, Display::Pixels), level, level, level);
         }
         else
         {
@@ -1124,16 +1121,16 @@ void Menu::DrawSettings()
     u16* pixels = painter.Target();
     // The rebuild's rows (deviations.md): the launcher switch with its choices (the one in use bright), the display
     // and battle setups.
-    large.DrawText(pixels, kLabelX, RowY(kLauncherRow), kLauncherSetup, color, kTextStyle);
+    large.DrawText(pixels, kLabelX, RowY(kLauncherRow), kLauncherSetup, color, TextFont::BoldShadow);
     this->DrawSystemChoices(kLauncherRow, Menu::OnOffChoices(), owner.config.showLauncher ? 0 : 1, true);
-    large.DrawText(pixels, kLabelX, RowY(kDisplayRow), kDisplaySetup, color, kTextStyle);
-    large.DrawText(pixels, kLabelX, RowY(kBattleRow), kBattleSetup, color, kTextStyle);
-    large.DrawText(pixels, kVolumeLabelX, RowY(kSoundRow), menu_text::kSoundVolume, color, kTextStyle);
-    large.DrawText(pixels, kVolumeLabelX, RowY(kMusicRow), menu_text::kMusicVolume, color, kTextStyle);
-    large.DrawText(pixels, kLabelX, RowY(kCacheRow), menu_text::kCacheSize, color, kTextStyle);
-    large.DrawText(pixels, kLabelX, RowY(kEffectsRow), menu_text::kMapEffects, color, kTextStyle);
-    large.DrawText(pixels, kLabelX, RowY(kTextSpeedRow), menu_text::kTextSpeed, color, kTextStyle);
-    large.DrawText(pixels, kLabelX, RowY(kBattleSpeedRow), menu_text::kBattleSpeed, color, kTextStyle);
+    large.DrawText(pixels, kLabelX, RowY(kDisplayRow), kDisplaySetup, color, TextFont::BoldShadow);
+    large.DrawText(pixels, kLabelX, RowY(kBattleRow), kBattleSetup, color, TextFont::BoldShadow);
+    large.DrawText(pixels, kVolumeLabelX, RowY(kSoundRow), menu_text::kSoundVolume, color, TextFont::BoldShadow);
+    large.DrawText(pixels, kVolumeLabelX, RowY(kMusicRow), menu_text::kMusicVolume, color, TextFont::BoldShadow);
+    large.DrawText(pixels, kLabelX, RowY(kCacheRow), menu_text::kCacheSize, color, TextFont::BoldShadow);
+    large.DrawText(pixels, kLabelX, RowY(kEffectsRow), menu_text::kMapEffects, color, TextFont::BoldShadow);
+    large.DrawText(pixels, kLabelX, RowY(kTextSpeedRow), menu_text::kTextSpeed, color, TextFont::BoldShadow);
+    large.DrawText(pixels, kLabelX, RowY(kBattleSpeedRow), menu_text::kBattleSpeed, color, TextFont::BoldShadow);
 
     auto bar = [this, &owner](int y, auto lit)
     {
@@ -1176,14 +1173,14 @@ void Menu::DrawSettings()
                  settings.cacheSize}
             );
             color = static_cast<Pixel>(painter.MakeColor(kLabelRed, kLabelGreen, kLabelBlue));
-            medium.DrawText(pixels, kLineX, RowY(kCacheRow) + kLineDrop, line, color, kTextStyle);
+            medium.DrawText(pixels, kLineX, RowY(kCacheRow) + kLineDrop, line, color, TextFont::BoldShadow);
         }
 
         owner.actDrawer.Draw(this->gauge, x, RowY(kCacheRow));
         size += kCacheStep;
     }
 
-    const int effectsOff = owner.state.GameFlag(kEffectsOffFlag) ? 1 : 0;
+    const int effectsOff = owner.state.GameFlag(GameState::PlainScreen) ? 1 : 0;
 
     for (int step = 0, x = kStepsLeft; x < kStepsLeft + 2 * kStepWidth; x += kStepWidth, ++step)
     {
@@ -1193,7 +1190,7 @@ void Menu::DrawSettings()
 
     const std::string effects =
         WinFormat(menu_text::kEffectsLine, {effectsOff != 0 ? menu_text::kOff : menu_text::kOn});
-    medium.DrawText(pixels, kLineX, RowY(kEffectsRow) + kLineDrop, effects, color, kTextStyle);
+    medium.DrawText(pixels, kLineX, RowY(kEffectsRow) + kLineDrop, effects, color, TextFont::BoldShadow);
 
     for (int step = 0, x = kStepsLeft + kSlowestText * kStepWidth; step < kSpeeds; ++step, x -= kStepWidth)
     {
@@ -1210,7 +1207,7 @@ void Menu::DrawSettings()
         RowY(kTextSpeedRow) + kLineDrop,
         sample,
         static_cast<Pixel>(painter.MakeColor(kSampleRed, kSampleGreen, kSampleBlue)),
-        kTextStyle
+        TextFont::BoldShadow
     );
 
     if (--this->sampleDelay <= 0)
@@ -1219,7 +1216,7 @@ void Menu::DrawSettings()
         this->sampleDelay = kSampleDelayFactor * this->textSpeedShown + 1;
     }
 
-    medium.DrawText(pixels, kLineX, RowY(kTextSpeedRow) + kLineDrop, speed, color, kTextStyle);
+    medium.DrawText(pixels, kLineX, RowY(kTextSpeedRow) + kLineDrop, speed, color, TextFont::BoldShadow);
 
     if (menu_text::SampleEnds(static_cast<std::size_t>(std::max(this->sampleLength, 0))))
     {
@@ -1269,8 +1266,14 @@ void Menu::DrawSetupSettings()
 
     for (i32 row = 0; row < rows; ++row)
     {
-        owner.largeFont
-            .DrawText(painter.Target(), kLabelX, RowY(row), labels[static_cast<std::size_t>(row)], color, kTextStyle);
+        owner.largeFont.DrawText(
+            painter.Target(),
+            kLabelX,
+            RowY(row),
+            labels[static_cast<std::size_t>(row)],
+            color,
+            TextFont::BoldShadow
+        );
 
         if (row != SetupBackRow(setup))
         {
@@ -1307,8 +1310,14 @@ void Menu::DrawSystemChoices(i32 row, const std::vector<std::string>& choices, i
     for (std::size_t at = 0; at < choices.size(); ++at)
     {
         const bool shown = counts && static_cast<i32>(at) == chosen;
-        owner.largeFont
-            .DrawText(painter.Target(), lefts[at], RowY(row), choices[at], shown ? color : unchosen, kTextStyle);
+        owner.largeFont.DrawText(
+            painter.Target(),
+            lefts[at],
+            RowY(row),
+            choices[at],
+            shown ? color : unchosen,
+            TextFont::BoldShadow
+        );
     }
 }
 

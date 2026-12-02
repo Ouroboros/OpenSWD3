@@ -7,7 +7,6 @@ namespace swd3
 namespace
 {
 
-constexpr int kSwappedPagesFlag = GameState::SwappedPages;
 constexpr u16 kLastPage = 0xF;  // the main page's titles run from the first role page to here
 constexpr u16 kLastSwappedPage = 0x10;
 constexpr u16 kBestiaryPage = 0x11;         // keeps the background of the page before it
@@ -40,7 +39,7 @@ void Menu::ShowPageBackground(int page)
 {
     this->background.action = page + kFirstPageBackground;
 
-    if (!this->game.state.GameFlag(kSwappedPagesFlag))
+    if (!this->game.state.GameFlag(GameState::SwappedPages))
     {
         return;
     }
@@ -81,7 +80,7 @@ void Menu::FillPageTables()
     this->leaveTable[FirstRolePage + 5] = &Menu::AltarLeave;
     this->leaveTable[FirstRolePage + 6] = &Menu::BestiaryLeave;
 
-    if (this->game.state.GameFlag(kSwappedPagesFlag))
+    if (this->game.state.GameFlag(GameState::SwappedPages))
     {
         this->drawTable[FirstRolePage + 5] = &Menu::OptionsDraw;
         this->drawTable[FirstRolePage + 4] = &Menu::AltarDraw;
@@ -104,7 +103,7 @@ void Menu::MainFrame()
     int right = kTitlesRight;
     u32 within = step % kTitleSteps;
 
-    if (owner.state.GameFlag(kSwappedPagesFlag))
+    if (owner.state.GameFlag(GameState::SwappedPages))
     {
         right = kSwappedTitlesRight;
         step = static_cast<u32>(x - kTitlesLeft) / kSwappedTitleStep;
@@ -118,7 +117,7 @@ void Menu::MainFrame()
 
     if (y < kTitlesBottom && y > kTitlesTop && (this->clicks & kLeftClick) != 0 && within > 0 && within < kTitleGap)
     {
-        if (!owner.state.GameFlag(kSwappedPagesFlag) || this->page != kLastPage)
+        if (!owner.state.GameFlag(GameState::SwappedPages) || this->page != kLastPage)
         {
             if (this->code != MainCode)
             {
@@ -166,7 +165,7 @@ void Menu::MainLeft()
 void Menu::MainRight()
 {
     Game& owner = this->game;
-    const u16 last = owner.state.GameFlag(kSwappedPagesFlag) ? kLastSwappedPage : kLastPage;
+    const u16 last = owner.state.GameFlag(GameState::SwappedPages) ? kLastSwappedPage : kLastPage;
     u16 page = static_cast<u16>(this->page + 1);
     this->page = page;
 

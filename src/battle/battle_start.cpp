@@ -15,13 +15,12 @@ namespace swd3
 namespace
 {
 
-constexpr int kGuests = BattleState::Guests;
 constexpr int kMaxGuests = 2;
 constexpr std::size_t kCommandClearBytes = 4;  // the original clears commandEnabled as two dwords
 // swd32.exe 0x004A7600: the story flags of the guests who may join a battle, and 0x004A7610 their mon.dat objects:
 // 薇達, 麥爾斯, 慧彥, 張客, 慧榮, 夜行裝林明, 鎮邪 and 悟緣.
-constexpr std::array<u16, kGuests> kGuestFlags = {34, 35, 38, 44, 45, 46, 47, 49};
-constexpr std::array<u16, kGuests> kGuestActs = {3, 4, 10, 33, 34, 37, 38, 40};
+constexpr std::array<u16, BattleState::Guests> kGuestFlags = {34, 35, 38, 44, 45, 46, 47, 49};
+constexpr std::array<u16, BattleState::Guests> kGuestActs = {3, 4, 10, 33, 34, 37, 38, 40};
 // swd32.exe 0x004A75D8: the battle act of each party role (賽特, 妮可, 卡瑪, 李靖), dwords read as words.
 constexpr std::array<u32, Party::Roles> kRoleActs = {1, 2, 8, 0x11};
 constexpr i16 kGuestX = 0x2EE;
@@ -414,7 +413,7 @@ void Game::StartBattle(u16 number)
     {
         battle.guestCount = 0;
 
-        for (std::size_t guest = 0; guest < kGuests; ++guest)
+        for (std::size_t guest = 0; guest < BattleState::Guests; ++guest)
         {
             if (!state.GameFlag(kGuestFlags[guest]))
             {
@@ -444,7 +443,7 @@ void Game::StartBattle(u16 number)
             {
                 do
                 {
-                    guest = static_cast<u16>(this->random.Below(kGuests));
+                    guest = static_cast<u16>(this->random.Below(BattleState::Guests));
                 } while (!state.GameFlag(kGuestFlags[guest]));
             } while (battle.guestUsed[guest] == 1);
 

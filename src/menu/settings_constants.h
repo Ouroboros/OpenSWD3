@@ -30,7 +30,6 @@ constexpr i32 kVSyncRow = 2;
 constexpr i32 kFrameRateRow = 3;
 constexpr i32 kRenderScaleRow = 4;
 constexpr i32 kItemHintsRow = 5;
-constexpr i32 kDisplayBackRow = 6;
 constexpr std::array<std::u8string_view, 7> kDisplayLabels = {
     u8"平滑畫面",
     u8"地圖填滿",
@@ -43,7 +42,6 @@ constexpr std::array<std::u8string_view, 7> kDisplayLabels = {
 
 // The rows of the battle setup, and their labels.
 constexpr i32 kAutoComboRow = 0;
-constexpr i32 kBattleBackRow = 1;
 constexpr std::array<std::u8string_view, 2> kBattleLabels = {
     u8"自動連擊",
     u8"返回",

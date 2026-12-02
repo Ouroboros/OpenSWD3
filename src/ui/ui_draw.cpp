@@ -28,24 +28,18 @@ constexpr int kBottomFrame = 7;
 constexpr int kBottomRightFrame = 8;
 constexpr int kThicknessMask = 0x7FFFFFFF;  // `border` without its frame-only bit
 constexpr int kTagRise = 0xC;
-constexpr int kQuarterShift = 2;
-constexpr int kEighthShift = 3;
-constexpr int kPixelsPerPair = 2;
 constexpr int kLevelBits = 10;  // the gradient levels are fixed point
 constexpr int kLevelUnit = 1 << kLevelBits;
-constexpr u32 kTranslucent = Painter::Translucent;
-constexpr int kScreenWidth = Display::Width;
-constexpr int kScreenHeight = Display::Height;
 
 // Blends `pairs` pixel pairs from `row` with the colour, two pixels as one 32-bit pair as the original walks them.
 void BlendPairs(const Painter& painter, u16* row, int pairs, u32 color)
 {
     for (int i = 0; i < pairs; ++i)
     {
-        u32 pair = MakeWords(row[kPixelsPerPair * i + 1], row[kPixelsPerPair * i]);
+        u32 pair = MakeWords(row[Painter::PixelsPerPair * i + 1], row[Painter::PixelsPerPair * i]);
         painter.BlendPairsWithColor(std::span<u32>(&pair, 1), color);
-        row[kPixelsPerPair * i] = LowWord(pair);
-        row[kPixelsPerPair * i + 1] = HighWord(pair);
+        row[Painter::PixelsPerPair * i] = LowWord(pair);
+        row[Painter::PixelsPerPair * i + 1] = HighWord(pair);
     }
 }
 
@@ -70,7 +64,7 @@ void Draw(Painter& painter, const Picture* piece, int x, int y, int alpha)
     }
 
     painter.Options().alpha = alpha;
-    painter.DrawPicture(x, y, piece->width, piece->height, alpha != 0 ? kTranslucent : 0);
+    painter.DrawPicture(x, y, piece->width, piece->height, alpha != 0 ? Painter::Translucent : 0);
 }
 
 }  // namespace
@@ -135,17 +129,17 @@ void FillBox(Painter& painter, int x, int y, int width, int height, int red, int
         case FillMode::Quarter:
         case FillMode::Eighth:
         {
-            const int shift = mode == FillMode::Quarter ? kQuarterShift : kEighthShift;
+            const int shift = mode == FillMode::Quarter ? Painter::QuarterShift : Painter::EighthShift;
             const u32 mask = painter.HalfMaskPair(shift - 1);
 
             for (int line = 0; line < height; ++line, row += pitch)
             {
-                for (int i = 0; i < width / kPixelsPerPair; ++i)
+                for (int i = 0; i < width / Painter::PixelsPerPair; ++i)
                 {
-                    const u32 pair = MakeWords(row[kPixelsPerPair * i + 1], row[kPixelsPerPair * i]);
+                    const u32 pair = MakeWords(row[Painter::PixelsPerPair * i + 1], row[Painter::PixelsPerPair * i]);
                     const u32 darker = mask & (pair >> shift);
-                    row[kPixelsPerPair * i] = LowWord(darker);
-                    row[kPixelsPerPair * i + 1] = HighWord(darker);
+                    row[Painter::PixelsPerPair * i] = LowWord(darker);
+                    row[Painter::PixelsPerPair * i + 1] = HighWord(darker);
                 }
             }
 
@@ -314,7 +308,7 @@ void DrawWindowFrame(
         Draw(painter, piece, size + right - piece->width, size + bottom - piece->height, alpha);
     }
 
-    painter.SetClipClamped(0, 0, kScreenWidth, kScreenHeight);
+    painter.SetClipClamped(0, 0, Display::Width, Display::Height);
 }
 
 }  // namespace swd3

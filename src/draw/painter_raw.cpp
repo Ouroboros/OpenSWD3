@@ -1,5 +1,6 @@
 #include <cstring>
 
+#include "core/byte_reader.h"
 #include "draw/painter.h"
 
 namespace swd3
@@ -9,17 +10,6 @@ namespace
 {
 
 constexpr int kGradientShift = 4;  // BlitRawGradient: the level falls every sixteenth of the height
-constexpr int kHalfShift = 1;      // the shares of a blend
-constexpr int kQuarterShift = 2;
-constexpr int kEighthShift = 3;
-constexpr int kSixteenthShift = 4;
-
-u16 Word(const u8* bytes, std::ptrdiff_t index = 0)
-{
-    u16 value = 0;
-    std::memcpy(&value, bytes + sizeof(value) * index, sizeof(value));
-    return value;
-}
 
 }  // namespace
 
@@ -35,7 +25,8 @@ int Painter::BlitRawCopy(int, int, int width, int, const DrawArgument&)
     {
         for (int column = 0; column < place.width; ++column)
         {
-            dest[column] = this->palette == nullptr ? Word(line, column) : this->palette[line[column]];
+            dest[column] =
+                this->palette == nullptr ? ByteReader::ReadWord16(line, column) : this->palette[line[column]];
         }
 
         line += static_cast<std::ptrdiff_t>(width) * (this->palette == nullptr ? sizeof(u16) : sizeof(u8));
@@ -56,7 +47,7 @@ int Painter::BlitRawCopyMirrored(int, int, int width, int, const DrawArgument&)
     {
         for (int column = 0; column < place.width; ++column)
         {
-            dest[column] = Word(line, -column);
+            dest[column] = ByteReader::ReadWord16(line, -column);
         }
 
         line += static_cast<std::ptrdiff_t>(sizeof(u16)) * width;
@@ -80,7 +71,7 @@ int Painter::BlitRawKeyed(int, int, int width, int, const DrawArgument&)
         {
             if (this->palette == nullptr)
             {
-                const u16 pixel = Word(line, column);
+                const u16 pixel = ByteReader::ReadWord16(line, column);
 
                 if (pixel != key)
                 {
@@ -112,7 +103,7 @@ int Painter::BlitRawKeyedMirrored(int, int, int width, int, const DrawArgument&)
     {
         for (int column = 0; column < place.width; ++column)
         {
-            const u32 pixel = Word(line, -column);
+            const u32 pixel = ByteReader::ReadWord16(line, -column);
 
             if (pixel != this->fillColorPair)
             {
@@ -140,7 +131,7 @@ int Painter::BlitRawTranslucent(int, int, int width, int, const DrawArgument&)
     {
         for (int column = 0; column < place.width; ++column)
         {
-            const u16 pixel = Word(line, column);
+            const u16 pixel = ByteReader::ReadWord16(line, column);
 
             if (pixel != key)
             {
@@ -160,7 +151,7 @@ int Painter::BlitRawTranslucent(int, int, int width, int, const DrawArgument&)
 int Painter::BlitRawGradient(int, int, int, int height, const DrawArgument&)
 {
     const Placement& place = this->placement;
-    const u16 color = Word(this->source);
+    const u16 color = ByteReader::ReadWord16(this->source);
     const int rowsPerStep = height >> kGradientShift;
     int level = Painter::MaxAlpha;
     int rowInStep = 0;
@@ -192,10 +183,10 @@ void Painter::BlendPairsWithColor(std::span<u32> pairs, u32 colorPair) const
     for (u32& pair : pairs)
     {
         const u32 value = pair;
-        pair = ((value >> kHalfShift) & this->halfMaskPairs[kHalfShift - 1]) +
-               ((colorPair >> kQuarterShift) & this->halfMaskPairs[kQuarterShift - 1]) +
-               ((value >> kEighthShift) & this->halfMaskPairs[kEighthShift - 1]) +
-               ((value >> kSixteenthShift) & this->halfMaskPairs[kSixteenthShift - 1]);
+        pair = ((value >> Painter::HalfShift) & this->halfMaskPairs[Painter::HalfShift - 1]) +
+               ((colorPair >> Painter::QuarterShift) & this->halfMaskPairs[Painter::QuarterShift - 1]) +
+               ((value >> Painter::EighthShift) & this->halfMaskPairs[Painter::EighthShift - 1]) +
+               ((value >> Painter::SixteenthShift) & this->halfMaskPairs[Painter::SixteenthShift - 1]);
     }
 }
 

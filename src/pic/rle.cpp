@@ -4,6 +4,7 @@
 #include <climits>
 #include <cstring>
 
+#include "core/byte_reader.h"
 #include "core/words.h"
 #include "draw/painter.h"
 
@@ -14,22 +15,11 @@ namespace
 {
 
 constexpr u16 kLiteral = 0;
-constexpr u16 kSkip = RleHeader::SkipRun;
-constexpr u16 kFill = RleHeader::KindMask;  // the fill code has both kind bits
-constexpr u16 kKindMask = RleHeader::KindMask;
-constexpr u16 kCountMask = RleHeader::CountMask;
-constexpr u16 kStartsWithLiteral = RleHeader::LiteralStart;
+constexpr u16 kFill = RleHeader::KindMask;      // the fill code has both kind bits
 constexpr u32 kLineOverhead = 2 * sizeof(u16);  // a line header and its end code
 constexpr u16 kDebugHeapFill = 0xCDCD;
 constexpr u8 kDebugHeapByte = 0xCD;     // the debug heap fills a new block with it
 constexpr int kWrappedCount = 0x10000;  // a 16-bit count that starts at 0 comes round after this many
-
-u16 ReadWord(const u8* bytes)
-{
-    u16 value = 0;
-    std::memcpy(&value, bytes, sizeof(value));
-    return value;
-}
 
 void WriteWord(u8* bytes, u16 value)
 {
@@ -50,7 +40,7 @@ void EncodeLine(const Pixel*& source, int width, Pixel fill, Pixel skip, bool fi
     const std::size_t header = out.size();
     AppendWord(out, 0);
     u32 lineBytes = sizeof(u16);  // the line header
-    u16 flag = kStartsWithLiteral;
+    u16 flag = RleHeader::LiteralStart;
 
     if (*source == fill || (!fillOnlyFlag && *source == skip))
     {
@@ -103,7 +93,7 @@ void EncodeLine(const Pixel*& source, int width, Pixel fill, Pixel skip, bool fi
             ++length;
         }
 
-        AppendWord(out, static_cast<u16>(length | (run == fill && fill != skip ? kFill : kSkip)));
+        AppendWord(out, static_cast<u16>(length | (run == fill && fill != skip ? kFill : RleHeader::SkipRun)));
         lineBytes += sizeof(u16);
         source += length;
         x += length;
@@ -163,15 +153,15 @@ std::optional<RawPicture> RleCodec::Decode(std::span<const u8> rle) const
 {
     const RleColors& colors = this->painter.Rle();
 
-    if (rle.size() < RleHeader::HeaderBytes || ReadWord(rle.data()) != colors.magic)
+    if (rle.size() < RleHeader::HeaderBytes || ByteReader::ReadWord16(rle.data()) != colors.magic)
     {
         return std::nullopt;
     }
 
     RawPicture picture;
-    picture.width = ReadWord(rle.data() + RleHeader::WidthAt);
-    picture.height = ReadWord(rle.data() + RleHeader::HeightAt);
-    picture.format = ReadWord(rle.data() + RleHeader::FormatAt) & RleHeader::CountMask;
+    picture.width = ByteReader::ReadWord16(rle.data() + RleHeader::WidthAt);
+    picture.height = ByteReader::ReadWord16(rle.data() + RleHeader::HeightAt);
+    picture.format = ByteReader::ReadWord16(rle.data() + RleHeader::FormatAt) & RleHeader::CountMask;
 
     if (picture.format != RleHeader::TrueColor && picture.format != RleHeader::Indexed)
     {
@@ -204,7 +194,7 @@ std::optional<RawPicture> RleCodec::Decode(std::span<const u8> rle) const
 
     auto word = [end](const u8* at)
     {
-        return at + sizeof(u16) <= end ? ReadWord(at) : u16{0};
+        return at + sizeof(u16) <= end ? ByteReader::ReadWord16(at) : u16{0};
     };
 
     auto byte = [end](const u8* at)
@@ -221,17 +211,17 @@ std::optional<RawPicture> RleCodec::Decode(std::span<const u8> rle) const
         for (u16 value = word(code); value != 0; value = word(code))
         {
             code += sizeof(u16);
-            const int count = (value & kCountMask) != 0 ? value & kCountMask : kWrappedCount;
+            const int count = (value & RleHeader::CountMask) != 0 ? value & RleHeader::CountMask : kWrappedCount;
 
             for (int i = 0; i < count; ++i)
             {
-                switch (value & kKindMask)
+                switch (value & RleHeader::KindMask)
                 {
                     case kLiteral:
                         put(pixelSize == sizeof(u16) ? word(code + sizeof(u16) * i) : byte(code + i));
                         break;
 
-                    case kSkip:
+                    case RleHeader::SkipRun:
                         put(pixelSize == sizeof(u16) ? colors.skip16 : colors.skip8);
                         break;
 
@@ -244,7 +234,7 @@ std::optional<RawPicture> RleCodec::Decode(std::span<const u8> rle) const
                 }
             }
 
-            if ((value & kKindMask) == kLiteral)
+            if ((value & RleHeader::KindMask) == kLiteral)
             {
                 code += count * pixelSize;
             }
@@ -261,14 +251,14 @@ std::optional<RawPicture> RleCodec::Decode(std::span<const u8> rle) const
 // running past its end stops there (read and written out of bounds in the original).
 bool RleCodec::ConvertToDisplay(std::span<u8> rle, RleHeader& header) const
 {
-    if (rle.size() < RleHeader::HeaderBytes || ReadWord(rle.data()) != this->painter.Rle().magic)
+    if (rle.size() < RleHeader::HeaderBytes || ByteReader::ReadWord16(rle.data()) != this->painter.Rle().magic)
     {
         return false;
     }
 
-    header.width = ReadWord(rle.data() + RleHeader::WidthAt);
-    header.height = ReadWord(rle.data() + RleHeader::HeightAt);
-    header.format = ReadWord(rle.data() + RleHeader::FormatAt) & RleHeader::FormatMask;
+    header.width = ByteReader::ReadWord16(rle.data() + RleHeader::WidthAt);
+    header.height = ByteReader::ReadWord16(rle.data() + RleHeader::HeightAt);
+    header.format = ByteReader::ReadWord16(rle.data() + RleHeader::FormatAt) & RleHeader::FormatMask;
 
     if (header.format != RleHeader::TrueColor)
     {
@@ -279,7 +269,7 @@ bool RleCodec::ConvertToDisplay(std::span<u8> rle, RleHeader& header) const
 
     auto word = [end](const u8* at)
     {
-        return at + sizeof(u16) <= end ? ReadWord(at) : u16{0};
+        return at + sizeof(u16) <= end ? ByteReader::ReadWord16(at) : u16{0};
     };
 
     u8* line = rle.data() + RleHeader::HeaderBytes;
@@ -292,10 +282,10 @@ bool RleCodec::ConvertToDisplay(std::span<u8> rle, RleHeader& header) const
         {
             code += sizeof(u16);
 
-            if ((value & kKindMask) == kLiteral)
+            if ((value & RleHeader::KindMask) == kLiteral)
             {
                 const auto room = static_cast<std::size_t>(end > code ? (end - code) / sizeof(u16) : 0);
-                const std::size_t count = std::min<std::size_t>(value & kCountMask, room);
+                const std::size_t count = std::min<std::size_t>(value & RleHeader::CountMask, room);
                 std::vector<u16> pixels(count);
                 std::memcpy(pixels.data(), code, pixels.size() * sizeof(u16));
                 this->painter.ConvertPixels(pixels);
@@ -317,12 +307,12 @@ void RleCodec::ConvertTo16(Picture& picture) const
 {
     const u8* source = picture.data.data();
 
-    if (picture.data.size() < RleHeader::HeaderBytes || ReadWord(source) != this->painter.Rle().magic)
+    if (picture.data.size() < RleHeader::HeaderBytes || ByteReader::ReadWord16(source) != this->painter.Rle().magic)
     {
         return;
     }
 
-    const u16 format = ReadWord(source + RleHeader::FormatAt);
+    const u16 format = ByteReader::ReadWord16(source + RleHeader::FormatAt);
 
     if ((format & RleHeader::FormatMask) != RleHeader::Indexed)
     {
@@ -334,9 +324,9 @@ void RleCodec::ConvertTo16(Picture& picture) const
     }
 
     std::vector<u8> out;
-    AppendWord(out, ReadWord(source));
-    AppendWord(out, ReadWord(source + RleHeader::WidthAt));
-    AppendWord(out, ReadWord(source + RleHeader::HeightAt));
+    AppendWord(out, ByteReader::ReadWord16(source));
+    AppendWord(out, ByteReader::ReadWord16(source + RleHeader::WidthAt));
+    AppendWord(out, ByteReader::ReadWord16(source + RleHeader::HeightAt));
     AppendWord(
         out,
         static_cast<u16>((format & (RleHeader::FormatFlag15 | RleHeader::TrueColor)) | RleHeader::TrueColor)
@@ -345,7 +335,7 @@ void RleCodec::ConvertTo16(Picture& picture) const
 
     auto word = [end](const u8* at)
     {
-        return at + sizeof(u16) <= end ? ReadWord(at) : u16{0};
+        return at + sizeof(u16) <= end ? ByteReader::ReadWord16(at) : u16{0};
     };
 
     const u8* line = source + RleHeader::HeaderBytes;
@@ -362,10 +352,10 @@ void RleCodec::ConvertTo16(Picture& picture) const
 
         while (value != 0)
         {
-            if ((value & kKindMask) == kLiteral)
+            if ((value & RleHeader::KindMask) == kLiteral)
             {
                 const auto room = static_cast<std::size_t>(end > code ? end - code : 0);
-                std::vector<u16> pixels(std::min<std::size_t>(value & kCountMask, room));
+                std::vector<u16> pixels(std::min<std::size_t>(value & RleHeader::CountMask, room));
 
                 for (std::size_t i = 0; i < pixels.size(); ++i)
                 {
@@ -409,13 +399,13 @@ void RleCodec::ConvertTileTo16(std::vector<u8>& tile) const
     constexpr std::size_t kPaletteBytes = 0x200;
 
     if (tile.size() < kPaletteBytes + RleHeader::HeaderBytes ||
-        ReadWord(tile.data() + kPaletteBytes) != this->painter.Rle().magic)
+        ByteReader::ReadWord16(tile.data() + kPaletteBytes) != this->painter.Rle().magic)
     {
         return;
     }
 
     const u8* source = tile.data() + kPaletteBytes;
-    const u16 format = ReadWord(source + RleHeader::FormatAt);
+    const u16 format = ByteReader::ReadWord16(source + RleHeader::FormatAt);
 
     if ((format & RleHeader::FormatMask) != RleHeader::Indexed)
     {
@@ -423,9 +413,9 @@ void RleCodec::ConvertTileTo16(std::vector<u8>& tile) const
     }
 
     std::vector<u8> out;
-    AppendWord(out, ReadWord(source));
-    AppendWord(out, ReadWord(source + RleHeader::WidthAt));
-    AppendWord(out, ReadWord(source + RleHeader::HeightAt));
+    AppendWord(out, ByteReader::ReadWord16(source));
+    AppendWord(out, ByteReader::ReadWord16(source + RleHeader::WidthAt));
+    AppendWord(out, ByteReader::ReadWord16(source + RleHeader::HeightAt));
     AppendWord(
         out,
         static_cast<u16>((format & (RleHeader::FormatFlag15 | RleHeader::TrueColor)) | RleHeader::TrueColor)
@@ -436,7 +426,7 @@ void RleCodec::ConvertTileTo16(std::vector<u8>& tile) const
 
     auto word = [end](const u8* at)
     {
-        return at + sizeof(u16) <= end ? ReadWord(at) : u16{0};
+        return at + sizeof(u16) <= end ? ByteReader::ReadWord16(at) : u16{0};
     };
 
     const u8* line = source + RleHeader::HeaderBytes;
@@ -451,14 +441,14 @@ void RleCodec::ConvertTileTo16(std::vector<u8>& tile) const
 
         while (value != 0)
         {
-            if ((value & kKindMask) == kLiteral)
+            if ((value & RleHeader::KindMask) == kLiteral)
             {
                 const auto room = static_cast<std::size_t>(end > code ? end - code : 0);
                 std::vector<u16> pixels(std::min<std::size_t>(value, room));
 
                 for (std::size_t i = 0; i < pixels.size(); ++i)
                 {
-                    pixels[i] = ReadWord(tile.data() + sizeof(u16) * code[i]);
+                    pixels[i] = ByteReader::ReadWord16(tile.data() + sizeof(u16) * code[i]);
                 }
 
                 this->painter.ConvertPixels(pixels);

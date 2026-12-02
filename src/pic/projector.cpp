@@ -17,8 +17,6 @@ namespace
 
 constexpr int kBufferWidth = 0x500;
 constexpr int kBufferHeight = 0x300;
-constexpr int kScreenWidth = Display::Width;
-constexpr int kScreenHeight = Display::Height;
 constexpr double kDegree = 0.017444444444444446;
 constexpr int kFactorRange = 0x1C;
 constexpr int kQuarterTurn = 90;  // the direction tables are in degrees
@@ -39,12 +37,6 @@ void FillRows(std::vector<i32>& table, int width, int height)
     }
 }
 
-void Mix(Painter& painter, u16 source, u16& target)
-{
-    const std::array<u16, 1> added = {source};
-    painter.MixPixels(added, std::span<u16>(&target, 1));
-}
-
 }  // namespace
 
 // swd32.exe 0x00433C40: the work buffer 0x500 x 0x300 and the screen 640 x 480; dx is -1000 for 0..89 and 271..359
@@ -53,8 +45,8 @@ void Mix(Painter& painter, u16 source, u16& target)
 Projector::Projector()
 {
     this->SetBufferRows(kBufferWidth, kBufferHeight);
-    this->SetScreenRows(kScreenWidth, kScreenHeight);
-    this->SetClip(0, 0, kScreenWidth, kScreenHeight);
+    this->SetScreenRows(Display::Width, Display::Height);
+    this->SetClip(0, 0, Display::Width, Display::Height);
 
     for (int angle = 0; angle < kQuarterTurn; ++angle)
     {
@@ -353,7 +345,7 @@ void Projector::DrawScaled(u16* screen, Painter& painter, const ProjectedPicture
 
                         if ((picture.flags & ProjectedPicture::Mixed) != 0)
                         {
-                            Mix(painter, pixel, target);
+                            painter.MixPixel(pixel, target);
                         }
                         else
                         {

@@ -1047,7 +1047,6 @@ constexpr double kBladeScale = 2.5;  // swd32.exe 0x00499D38
 constexpr int kSkillScaleShare = 3;
 constexpr u32 kSkillRollDivisors = 5;  // a skill rolls 1..(level + unk14) / (5..9)
 constexpr u16 kSkillRollBase = 5;
-constexpr int kHalf = 2;
 constexpr int kGuardShare = 3;  // a guard takes a third off
 // The acts of a scripted battle with a special effect, and the poses they leave.
 constexpr u16 kFallAct = 1;
@@ -3116,7 +3115,7 @@ i16 BattleUnit::HitDamage(BattleServices& services, BattleUnit& target, i16& spi
 
     if (target.HasEffectElement(static_cast<i16>(this->command.element)) == 1)
     {
-        attack = static_cast<i16>(attack / kHalf);
+        attack = static_cast<i16>(attack / 2);
     }
 
     const bool healsHitPoints = static_cast<i16>(healHitPoints) != 0;

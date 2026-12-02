@@ -21,12 +21,6 @@ constexpr std::size_t kUpperRight = 1;
 constexpr std::size_t kLowerLeft = 2;
 constexpr std::size_t kLowerRight = 3;
 
-void Mix(Painter& painter, u16 source, u16& target)
-{
-    const std::array<u16, 1> added = {source};
-    painter.MixPixels(added, std::span<u16>(&target, 1));
-}
-
 }  // namespace
 
 ExplosionFrame::ExplosionFrame(Projector& projector)
@@ -190,7 +184,7 @@ void ExplosionFrame::Draw(u16* screen, Painter& painter, const ExplosionView& vi
 
                 if (view.mixed)
                 {
-                    Mix(painter, pixel, target);
+                    painter.MixPixel(pixel, target);
                 }
                 else
                 {
@@ -216,12 +210,12 @@ void ExplosionFrame::Draw(u16* screen, Painter& painter, const ExplosionView& vi
             {
                 if (pixels[kUpperLeft] != fill)
                 {
-                    Mix(painter, pixels[kUpperLeft], line[0]);
+                    painter.MixPixel(pixels[kUpperLeft], line[0]);
                 }
 
                 if (pixels[kUpperRight] != fill)
                 {
-                    Mix(painter, pixels[kUpperRight], line[1]);
+                    painter.MixPixel(pixels[kUpperRight], line[1]);
                 }
 
                 line[1] = pixels[kUpperRight];
@@ -248,12 +242,12 @@ void ExplosionFrame::Draw(u16* screen, Painter& painter, const ExplosionView& vi
             {
                 if (pixels[kLowerLeft] != fill)
                 {
-                    Mix(painter, pixels[kLowerLeft], line[0]);
+                    painter.MixPixel(pixels[kLowerLeft], line[0]);
                 }
 
                 if (pixels[kLowerRight] != fill)
                 {
-                    Mix(painter, pixels[kLowerRight], line[1]);
+                    painter.MixPixel(pixels[kLowerRight], line[1]);
                 }
             }
             else

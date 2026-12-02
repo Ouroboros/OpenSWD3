@@ -89,7 +89,6 @@ constexpr i32 kCacheSteps = 2;
 constexpr i32 kMaxCache = kMinCache + kCacheSteps * kCacheStep;
 constexpr i32 kSlowestText = 4;
 constexpr i32 kSampleDelayFactor = 2;
-constexpr i32 kEffectsOffFlag = GameState::PlainScreen;
 constexpr i32 kSaveBlockedFlag = GameState::TimerEvent;
 constexpr i32 kNoSaveMap = 0x16;
 
@@ -847,11 +846,11 @@ void Menu::OptionsFrame()
                     break;
 
                 case kEffectsRow:
-                    owner.state.SetGameFlag(kEffectsOffFlag);
+                    owner.state.SetGameFlag(GameState::PlainScreen);
 
                     if (step != 0)
                     {
-                        owner.state.ClearGameFlag(kEffectsOffFlag);
+                        owner.state.ClearGameFlag(GameState::PlainScreen);
                     }
 
                     break;
@@ -1301,7 +1300,7 @@ void Menu::OptionsLeft()
                     return;
 
                 case kEffectsRow:
-                    owner.state.SetGameFlag(kEffectsOffFlag);
+                    owner.state.SetGameFlag(GameState::PlainScreen);
                     return;
 
                 case kTextSpeedRow:
@@ -1449,7 +1448,7 @@ void Menu::OptionsRight()
                     return;
 
                 case kEffectsRow:
-                    owner.state.ClearGameFlag(kEffectsOffFlag);
+                    owner.state.ClearGameFlag(GameState::PlainScreen);
                     return;
 
                 case kTextSpeedRow:
@@ -1833,7 +1832,7 @@ void Menu::OptionsDrawSettings(Pixel color)
         size = static_cast<u16>(size + kCacheStep);
     }
 
-    const int effectsOff = owner.state.GameFlag(kEffectsOffFlag) ? 1 : 0;
+    const int effectsOff = owner.state.GameFlag(GameState::PlainScreen) ? 1 : 0;
 
     for (int step = 0, x = kBarStepsLeft; x < kBarStepsLeft + 2 * kStepWidth; x += kStepWidth, ++step)
     {

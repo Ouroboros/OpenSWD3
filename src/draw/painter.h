@@ -2,6 +2,7 @@
 
 #include <array>
 #include <cstdint>
+#include <cstring>
 #include <span>
 
 #include "core/types.h"
@@ -118,6 +119,12 @@ public:
     static constexpr int WaveRowBytes = 0x84;     // a row of the wave offsets (33 dwords)
     static constexpr int WideWaveStride = 0x528;  // the stride of the tint and grey walks
     static constexpr int WaveEntryBytes = sizeof(i32);
+    static constexpr int PixelsPerPair = 2;  // two 16-bit pixels processed in one 32-bit word
+    static constexpr int HalfShift = 1;      // the shares of a blend (1/2, 1/4, 1/8, 1/16)
+    static constexpr int QuarterShift = 2;
+    static constexpr int EighthShift = 3;
+    static constexpr int SixteenthShift = 4;
+    static constexpr u16 WhitePixel = 0xFFFF;
 
     // How the display stores colours; pictures are stored as RGB555 and converted on load.
     enum class Conversion
@@ -202,7 +209,20 @@ public:
     void ShiftGreenPairs(std::span<u16> pixels, int delta) const;
     void ShiftBluePairs(std::span<u16> pixels, int delta) const;
     void MixPixels(std::span<const u16> other, std::span<u16> pixels);
+    void MixPixel(u16 source, u16& target);
     void GrayPixels(std::span<u16> pixels) const;
+
+    static u32 ReadPair(const u16* pixels)
+    {
+        u32 value = 0;
+        std::memcpy(&value, pixels, sizeof(value));
+        return value;
+    }
+
+    static void WritePair(u16* pixels, u32 value)
+    {
+        std::memcpy(pixels, &value, sizeof(value));
+    }
 
     // Per-line horizontal offsets of the wave effect: 15 rows of 33 (0x004A06A8).
     static std::span<const i32> WaveOffsets();

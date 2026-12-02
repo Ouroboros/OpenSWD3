@@ -42,7 +42,6 @@ constexpr Uint64 kSlowLauncherFrame =
     50;  // a launcher frame this long (its messages, drawing and presenting) is logged
 constexpr std::u8string_view kLogSeparator =
     u8"=========================================================================";  // the first line of the error log
-constexpr int kEffectsOffFlag = GameState::PlainScreen;
 constexpr int kMinimumTileCache = 0x400000;
 constexpr int kMaximumTileCache = 0x10000000;  // 256 MB; the original's 16 MB (deviations.md)
 constexpr int kActCache = 0x80000;
@@ -714,11 +713,11 @@ void Game::InitInstall()
     this->MakeDirectory(u8"Music");
     this->MakeDirectory(u8"ScrnShot");
     this->MakeDirectory(u8"Video");
-    this->state.SetGameFlag(kEffectsOffFlag);
+    this->state.SetGameFlag(GameState::PlainScreen);
 
     if (this->effectsOff == 0)
     {
-        this->state.ClearGameFlag(kEffectsOffFlag);
+        this->state.ClearGameFlag(GameState::PlainScreen);
     }
 }
 

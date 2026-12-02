@@ -4,6 +4,7 @@
 #include <cstring>
 
 #include "audio/sequence_player.h"
+#include "core/byte_reader.h"
 
 namespace swd3
 {
@@ -44,13 +45,6 @@ constexpr int kNarrowSamples = 8;
 constexpr int kRateStep = 2;  // a failed device is tried again at half the rate
 constexpr int kReservedChannels = 8;
 constexpr int kMaxVoices = 0x10;
-
-u32 ReadDword(const u8* bytes)
-{
-    u32 value = 0;
-    std::memcpy(&value, bytes, sizeof(value));
-    return value;
-}
 
 void WriteDword(u8* bytes, u32 value)
 {
@@ -456,9 +450,9 @@ bool SoundEffects::LoadIndex(const std::u8string& directory)
     {
         const u8* record = index.data() + kIndexRecordBytes * i;
         SoundEntry& entry = this->table[static_cast<std::size_t>(i)];
-        entry.sizeFlags = (ReadDword(record + kRecordSizeAt) & kSizeMask) |
-                          ((ReadDword(record + kRecordKindAt) & kKindMask) << kKindShift);
-        entry.offset = ReadDword(record + kRecordOffsetAt);
+        entry.sizeFlags = (ByteReader::ReadWord32(record + kRecordSizeAt) & kSizeMask) |
+                          ((ByteReader::ReadWord32(record + kRecordKindAt) & kKindMask) << kKindShift);
+        entry.offset = ByteReader::ReadWord32(record + kRecordOffsetAt);
     }
 
     return true;

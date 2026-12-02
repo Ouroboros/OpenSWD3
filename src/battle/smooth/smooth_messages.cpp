@@ -108,7 +108,6 @@ constexpr int kResultRight = 0x178;
 constexpr int kResultTitleBottom = 0xC4;
 constexpr int kResultTitleTop = kResultShadeY + kShadeMargin;
 constexpr double kTenth = 0.1;  // resistances are in tenths
-constexpr int kTextStyle = TextFont::BoldOutline;
 constexpr int kWhiteLevel = 0x1F;
 constexpr int kWipedAdvance = 0x11;
 constexpr int kWipedX = 0xFE;
@@ -346,7 +345,8 @@ void MessagesFrame::Frame(Scene& scene)
 void MessagesFrame::DrawPanelTextAdvance(int x, int y, std::string_view text, Scene& scene)
 {
     BattleMessages& messages = this->messages;
-    SceneFont(messages.panelFont, scene).DrawText(messages.painter.Target(), x, y, text, kPanelTextColor, kTextStyle);
+    SceneFont(messages.panelFont, scene)
+        .DrawText(messages.painter.Target(), x, y, text, kPanelTextColor, TextFont::BoldOutline);
 }
 
 // What BattleMessages::DrawMessageText decides of the frame; the draws into `scene`.
@@ -354,7 +354,7 @@ void MessagesFrame::DrawMessageTextAdvance(int x, int y, std::string_view text, 
 {
     BattleMessages& messages = this->messages;
     SceneFont(messages.messageFont, scene)
-        .DrawText(messages.painter.Target(), x, y, text, kMessageTextColor, kTextStyle);
+        .DrawText(messages.painter.Target(), x, y, text, kMessageTextColor, TextFont::BoldOutline);
 }
 
 // What BattleMessages::DrawMessageBox decides of the frame; the draws into `scene`.
@@ -658,7 +658,7 @@ void MessagesFrame::DrawResistancePanelAdvance(Scene& scene)
                 y - kElementNameRise,
                 BattleMessages::ElementNames[element],
                 static_cast<Pixel>(white),
-                kTextStyle
+                TextFont::BoldOutline
             );
         HudFrame(messages.hud).FillColor(kBarX, y, static_cast<i32>(crt::Ftol(length)), kBarHeight, color, scene);
         y += kResistRowHeight;
