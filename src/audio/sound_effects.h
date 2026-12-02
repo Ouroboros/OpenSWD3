@@ -35,6 +35,10 @@ class SoundEffects
 {
 public:
     static constexpr int Sounds = 3000;
+    static constexpr u16 MoveSound = 0x2E;
+    static constexpr u16 ChosenSound = 0x8B;
+    static constexpr u16 RefusedSound = 0x8C;
+    static constexpr u16 RoleSound = 0x107;
 
     explicit SoundEffects(AudioDevice& device);
     ~SoundEffects();

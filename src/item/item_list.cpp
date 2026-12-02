@@ -16,7 +16,6 @@ namespace
 constexpr u16 kKindIdMask = 0x3FFF;  // an item id without its two top bits
 
 // "無" (swd32.exe 0x0049F9FC).
-constexpr std::u8string_view kEmptyName = u8"無";
 
 bool Pending(const ItemNode& node)
 {
@@ -65,7 +64,7 @@ std::unique_ptr<ItemNode> NewNode(u16 id, Database& database)
 
     if (id == ItemNode::Empty)
     {
-        SetName(*node, Big5(kEmptyName));
+        SetName(*node, Big5(ItemNode::EmptyName));
     }
     else if (!database.LoadObject(node->record, id))
     {
@@ -131,7 +130,7 @@ std::unique_ptr<ItemNode> NewEmptyItem()
     auto node = std::make_unique<ItemNode>();
     node->id = ItemNode::Empty;
     node->count = 1;
-    SetName(*node, Big5(kEmptyName));
+    SetName(*node, Big5(ItemNode::EmptyName));
     return node;
 }
 

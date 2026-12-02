@@ -2,6 +2,7 @@
 
 #include <memory>
 #include <span>
+#include <string_view>
 
 #include "core/types.h"
 #include "org/object_record.h"
@@ -16,6 +17,7 @@ struct ItemNode
 {
     // The id of the empty entry ("無") heading every skill list and filling empty equipment slots.
     static constexpr u16 Empty = 0xFFDC;
+    static constexpr std::u8string_view EmptyName = u8"無";
     // ObjectData::kind bit of a node holding a pending count.
     static constexpr u32 PendingKind = 0x8000;
     static constexpr i16 MaxCount = 0x63;

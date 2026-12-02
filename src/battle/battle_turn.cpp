@@ -209,7 +209,6 @@ constexpr i16 kRefusalMessageFrames = 0x14;
 constexpr int kRefusalMessageFlags = BattleMessage::BlackBar | BattleMessage::Centered;
 constexpr std::u8string_view kStaminaShort = u8"體力點數不夠!!";  // swd32.exe 0x004A7990
 constexpr std::u8string_view kEscortCalling = u8"護駕召喚中!!";   // swd32.exe 0x004A7980
-constexpr u16 kRefusedSound = 0x8C;
 constexpr i32 kEscortOrder = 0xF;
 constexpr i16 kEscortX = 0x12C;
 constexpr i16 kFirstEscortY = 0x10E;
@@ -3971,7 +3970,7 @@ void Game::ConfirmTarget()
 
     if (battle.menuCommand == kRefineMenuCommand && battle.turnPointer == 0)
     {
-        this->audio.PlaySound(kRefusedSound, this->config.soundVolume);
+        this->audio.PlaySound(SoundEffects::RefusedSound, this->config.soundVolume);
         return;
     }
 
@@ -4152,7 +4151,7 @@ void Game::ConfirmItem()
                 .Add(kRefusalMessageX, kRefusalMessageY, kRefusalMessageFrames, kStaminaShort, kRefusalMessageFlags);
         }
 
-        this->audio.PlaySound(kRefusedSound, this->config.soundVolume);
+        this->audio.PlaySound(SoundEffects::RefusedSound, this->config.soundVolume);
         return;
     }
 
@@ -4237,7 +4236,7 @@ void Game::CallEscort(BattleRole& role)
     {
         this->battleMessages
             .Add(kRefusalMessageX, kRefusalMessageY, kRefusalMessageFrames, kEscortCalling, kRefusalMessageFlags);
-        this->audio.PlaySound(kRefusedSound, this->config.soundVolume);
+        this->audio.PlaySound(SoundEffects::RefusedSound, this->config.soundVolume);
         return;
     }
 
@@ -4522,7 +4521,7 @@ void Game::ConfirmRefine()
 
     if (battle.roleListRow > battle.roleListEntries)
     {
-        this->audio.PlaySound(kRefusedSound, this->config.soundVolume);
+        this->audio.PlaySound(SoundEffects::RefusedSound, this->config.soundVolume);
         return;
     }
 
@@ -4535,7 +4534,7 @@ void Game::ConfirmRefine()
 
     if (chosen == 0)
     {
-        this->audio.PlaySound(kRefusedSound, this->config.soundVolume);
+        this->audio.PlaySound(SoundEffects::RefusedSound, this->config.soundVolume);
         return;
     }
 
@@ -4991,7 +4990,7 @@ void Game::BattleKeys()
                     kNoRetreatText,
                     kRefusalMessageFlags
                 );
-                this->audio.PlaySound(kRefusedSound, this->config.soundVolume);
+                this->audio.PlaySound(SoundEffects::RefusedSound, this->config.soundVolume);
                 return;
             }
 

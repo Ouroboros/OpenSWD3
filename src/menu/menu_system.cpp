@@ -64,13 +64,6 @@ constexpr int kWithMap = 1;  // Game::StartStory: the first map is entered
 // The settings rows (Menu::systemRow); a row is kRowHeight high from kRowsTop. The rebuild adds the launcher switch
 // above the original six and the display and battle setups below them (deviations.md): the box grows two rows up and
 // one down, the original rows a row higher than they were (from 0xF0).
-constexpr i32 kLauncherRow = 0;
-constexpr i32 kSoundRow = 1;
-constexpr i32 kMusicRow = 2;
-constexpr i32 kCacheRow = 3;
-constexpr i32 kEffectsRow = 4;
-constexpr i32 kTextSpeedRow = 5;
-constexpr i32 kBattleSpeedRow = 6;
 constexpr i32 kDisplayRow = 7;
 constexpr i32 kBattleRow = 8;
 constexpr u32 kRowsTop = 0xB0;
@@ -78,21 +71,12 @@ constexpr u32 kRowHeight = 0x20;
 constexpr u32 kBarsLeft = 0xA8;  // a click between these x sets a bar
 constexpr u32 kBarsRight = 0x1C0;
 constexpr int kStepsLeft = 0x100;  // the steps of a bar, kStepWidth wide
-constexpr int kStepWidth = 0x10;
 constexpr int kStepShift = 4;
 constexpr int kStepsRight = 0x1B0;
-constexpr i32 kStepOff = 0x22;  // the actions of a step of a bar
-constexpr i32 kStepOn = 0x23;
-constexpr i32 kMinCache = 0x3C;  // the cache size in megabytes: kMinCache and kCacheStep more per step
-constexpr i32 kCacheStep = 0x28;
-constexpr u32 kCacheSteps = 2;
-constexpr i32 kMaxCache = kMinCache + static_cast<i32>(kCacheSteps) * kCacheStep;
-constexpr i32 kSlowestText = 4;                        // the text speed counts down to 0 from here
 constexpr i32 kMusicFallback = Config::MaxVolume - 1;  // past the maximum the music volume falls back here
 constexpr int kVolumeLabelX = 0xC4;
 constexpr int kLabelX = 0x98;
 constexpr int kLineX = 0x168;  // the cache, effects and speed lines
-constexpr int kLineDrop = 6;
 constexpr int kSampleX = 0x19E;
 constexpr int kLabelRed = 0x15;
 constexpr int kLabelGreen = 0xF;
@@ -100,15 +84,12 @@ constexpr int kLabelBlue = 8;
 constexpr int kSampleRed = 0xF;
 constexpr int kSampleGreen = 9;
 constexpr int kSampleBlue = 2;
-constexpr i32 kSampleDelayFactor = 2;
 constexpr int kBoxX = 0x98;
 constexpr int kBoxTop = 0xAC;  // four pixels above the first row
 constexpr int kBoxWidth = 0x190;
 constexpr int kSettingsRows = 9;  // the box is as high as its rows (the original's six: 0xC0)
 constexpr int kHighlightX = 0x93;
 constexpr int kHighlightWidth = 0x19A;
-constexpr int kHighlightRed = 0x14;
-constexpr int kHighlightGreen = 0xD;
 constexpr i32 kSpeeds = 5;
 
 // The name entry.
@@ -118,7 +99,6 @@ constexpr u32 kConfirmTop = 0x101;
 constexpr u32 kConfirmBottom = 0x112;
 constexpr i32 kClickConfirm = 1;  // Menu::systemClick
 constexpr i32 kClickCancel = 2;
-constexpr u32 kLeftClicks = 3;  // Menu::clicks: a single or double left click
 constexpr u32 kCoin = 2;
 constexpr i32 kSecondName = kFirstName + 1;
 constexpr int kFirstRoleAct = 1;  // the faces of the two names
@@ -241,7 +221,7 @@ void Menu::SystemFrame()
             {
                 this->systemCursor = static_cast<i32>(entry);
 
-                if ((this->clicks & kLeftClicks) != 0)
+                if ((this->clicks & Menu::LeftClicks) != 0)
                 {
                     this->SystemSelect();
                 }
@@ -338,8 +318,9 @@ void Menu::SystemFrame()
 
         if (onBar)
         {
-            settings.cacheSize =
-                static_cast<i32>(kCacheStep * static_cast<i32>(std::min<u32>(step, kCacheSteps)) + kMinCache);
+            settings.cacheSize = static_cast<i32>(
+                kCacheStep * static_cast<i32>(std::min<u32>(step, static_cast<u32>(kCacheSteps))) + kMinCache
+            );
         }
 
         return;
@@ -1235,8 +1216,8 @@ void Menu::DrawSettings()
         static_cast<int>(kRowHeight) * this->systemRow + kBoxTop,
         kHighlightWidth,
         static_cast<int>(kRowHeight),
-        kHighlightRed,
-        kHighlightGreen,
+        Menu::HighlightRed,
+        Menu::HighlightGreen,
         0,
         FillMode::Gradient
     );
@@ -1289,8 +1270,8 @@ void Menu::DrawSetupSettings()
         static_cast<int>(kRowHeight) * this->systemRow + kBoxTop,
         kHighlightWidth,
         static_cast<int>(kRowHeight),
-        kHighlightRed,
-        kHighlightGreen,
+        Menu::HighlightRed,
+        Menu::HighlightGreen,
         0,
         FillMode::Gradient
     );

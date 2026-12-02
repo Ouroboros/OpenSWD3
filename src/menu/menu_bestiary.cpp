@@ -22,13 +22,10 @@ namespace
 {
 
 constexpr i32 kBestiaryBackground = 0x33;  // Menu::background actions
-constexpr i32 kItemsBackground = 0x43;
-constexpr u16 kMoveSound = 0x2E;
 constexpr int kLastCategory = 0xB;
 constexpr int kMouseLastCategory = 0xE;  // the mouse stops the categories here (past the twelve shown)
 constexpr std::size_t kItemLines = 9;    // Bestiary::lines: nine lines of values, then the three objects
 constexpr u16 kSubpageCode = 0x1F4;      // Menu::code while a subpage is open
-constexpr u16 kRolePagesCode = 2;
 
 // The categories shown in turn (the tabs 0..11) as values of a monster's category byte.
 constexpr std::array<i8, Bestiary::Categories> kCategoryValues = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0xD, 0xE};
@@ -69,13 +66,6 @@ constexpr int kNearGap = 3;  // KnownValue: below it the value is shown with an 
 constexpr int kSmallRange = 0xA;
 constexpr int kMiddleRange = 0x64;
 constexpr int kLargeRange = 0x3E8;
-constexpr int kSpiritItemA = 2;  // Bestiary::spirit: the level times this for each object the monster carries
-constexpr int kSpiritItemB = 3;
-constexpr int kSpiritItemC = 5;
-constexpr int kSpiritHealA = 2;
-constexpr int kSpiritHealB = 4;
-constexpr int kStaminaSkillA = 3;
-constexpr int kStaminaSkillB = 5;
 constexpr int kPercentPerDefeat = 5;
 
 constexpr std::string_view kUnknownShort = "????";
@@ -99,10 +89,6 @@ constexpr std::u8string_view kDefenseLabel = u8"防禦";
 constexpr std::u8string_view kAgilityLabel = u8"敏捷";
 
 // The layout.
-constexpr u32 kTextRed = 0x19;
-constexpr u32 kTextGreen = 0x17;
-constexpr u32 kTextBlue = 0x11;
-constexpr int kPanelStyle = 4;
 constexpr int kListX = 0x12;
 constexpr int kListTop = 0x5E;
 constexpr int kListEnd = 0x1C6;
@@ -117,24 +103,13 @@ constexpr int kSecondItemX = 0x174;
 constexpr int kThirdItemX = 0xF228;  // the original's third object, far off the screen
 constexpr int kDescriptionX = 0xF2;
 constexpr int kDescriptionY = 0x150;
-constexpr int kDescriptionLines = 5;
-constexpr int kDescriptionWidth = 0x168;
 constexpr int kPictureX = 0x1FC;
 constexpr int kPictureY = 0x3C;
-constexpr i32 kPictureAction = 0x44;
 constexpr int kHighlightX = 0xE;
 constexpr int kHighlightWidth = 0xBD;
-constexpr int kHighlightHeight = 0x18;
-constexpr int kHighlightRed = 0x14;
-constexpr int kHighlightGreen = 0xD;
 constexpr int kBarX = 0xCE;
 constexpr int kBarY = 0x62;
 constexpr int kBarHeight = 0x15E;
-constexpr u16 kScrollUp = 3;
-constexpr u16 kScrollDown = 0x30;
-constexpr u16 kScrollUpMask = 0xF;
-constexpr u16 kScrollDownMask = 0xF0;
-constexpr int kNibbleShift = 4;
 constexpr u16 kTabsPicture = 0x2439;
 constexpr u16 kTabPicture = 0x243A;
 constexpr int kTabsClipLeft = 0xA;
@@ -165,8 +140,6 @@ constexpr i32 kBarUpTop = 0x52;
 constexpr i32 kBarUpBottom = 0x60;
 constexpr i32 kBarDownTop = 0x1C4;
 constexpr i32 kBarDownBottom = 0x1D0;
-constexpr u32 kLeftClicks = 3;
-constexpr u32 kRightClicks = 0xC;
 
 // The wrapped text (DrawWrappedText).
 constexpr u16 kBreakCode = 0x4E25;  // "%N"
@@ -175,9 +148,6 @@ constexpr u16 kEndCode = 0x5125;    // "%Q"
 constexpr std::size_t kColorCodeBytes = 3;
 constexpr int kGlyphGap = 0xA;  // DrawWrappedText: x moves by 11 per character drawn before a colour change
 constexpr int kWrappedLineHeight = 0x19;
-constexpr u32 kShadowRed = 6;
-constexpr u32 kShadowGreen = 4;
-constexpr u32 kShadowBlue = 3;
 
 u16 TextWord(std::string_view text, std::size_t at)
 {
@@ -207,13 +177,16 @@ void Game::DrawWrappedText(std::string_view text, int x, int y, int lines, int w
     int lineY = y;
     std::size_t at = 0;
     std::string buffer;
-    auto color = static_cast<Pixel>(this->painter.MakeColor(kTextRed, kTextGreen, kTextBlue));
+    auto color = static_cast<Pixel>(this->painter.MakeColor(Menu::TextRed, Menu::TextGreen, Menu::TextBlue));
     this->largeFont.SetBackground(TextFont::NoBackground);
-    this->largeFont.SetShadow(static_cast<Pixel>(this->painter.MakeColor(kShadowRed, kShadowGreen, kShadowBlue)));
+    this->largeFont.SetShadow(
+        static_cast<Pixel>(this->painter.MakeColor(Menu::ShadowRed, Menu::ShadowGreen, Menu::ShadowBlue))
+    );
 
     auto flush = [this, &buffer, &before, x, &lineY, &color]
     {
-        this->largeFont.DrawText(this->drawSurface, before + x + kGlyphGap * before, lineY, buffer, color, kPanelStyle);
+        this->largeFont
+            .DrawText(this->drawSurface, before + x + kGlyphGap * before, lineY, buffer, color, TextFont::BoldShadow);
         buffer.clear();
     };
 
@@ -275,7 +248,7 @@ void Game::DrawWrappedText(std::string_view text, int x, int y, int lines, int w
         y + kWrappedLineHeight * wrapped,
         buffer,
         color,
-        kPanelStyle
+        TextFont::BoldShadow
     );
 }
 
@@ -376,7 +349,7 @@ void Menu::BestiaryLeave()
     book.lines.fill(std::string());
     book.names.fill(std::string());
     this->background.id = Scene::InterfaceAct;
-    this->background.action = kItemsBackground;
+    this->background.action = Menu::ItemsBackground;
 }
 
 // swd32.exe 0x0043C3C0: the mouse on the bestiary: a click on a row chooses it, on the tabs a category beside the
@@ -388,7 +361,7 @@ void Menu::BestiaryFrame()
     const auto x = static_cast<u32>(owner.state.pointerX);
     const auto y = static_cast<u32>(owner.state.pointerY);
 
-    if (y < kRowsBottom && y > kRowsTop && x < kRowsRight && x > kRowsLeft && (this->clicks & kLeftClicks) != 0)
+    if (y < kRowsBottom && y > kRowsTop && x < kRowsRight && x > kRowsLeft && (this->clicks & Menu::LeftClicks) != 0)
     {
         i32 row = static_cast<i32>((y - kRowsTop) / kRowHeight);
 
@@ -403,7 +376,7 @@ void Menu::BestiaryFrame()
     }
 
     if (y < kTabsAreaBottom && y > kTabsAreaTop && x < kTabsAreaRight && x > kTabsAreaLeft &&
-        (this->clicks & kLeftClicks) != 0)
+        (this->clicks & Menu::LeftClicks) != 0)
     {
         const int step = (owner.state.pointerX - kTabsMiddle) / kTabWidth;
 
@@ -454,7 +427,7 @@ void Menu::BestiaryFrame()
         return;
     }
 
-    if ((this->clicks & kRightClicks) != 0)
+    if ((this->clicks & Menu::RightClicks) != 0)
     {
         this->BestiaryCancel();
     }
@@ -471,7 +444,7 @@ void Menu::BestiaryMoved(u16 arrows)
         book.ids[static_cast<std::size_t>(std::clamp(book.row + book.top, 0, static_cast<int>(Bestiary::Listed) - 1))]
     );
     book.scrollArrows = static_cast<u16>(book.scrollArrows | arrows);
-    owner.audio.PlaySound(kMoveSound, owner.config.soundVolume);
+    owner.audio.PlaySound(SoundEffects::MoveSound, owner.config.soundVolume);
 }
 
 // swd32.exe 0x0043C520: the next monster
@@ -479,7 +452,7 @@ void Menu::BestiaryDown()
 {
     Bestiary& book = this->bestiary;
     ListDown(book.count, book.top, book.row, book.shown);
-    this->BestiaryMoved(kScrollDown);
+    this->BestiaryMoved(Menu::ScrollDown);
 }
 
 // swd32.exe 0x0043C590: the monster before
@@ -487,7 +460,7 @@ void Menu::BestiaryUp()
 {
     Bestiary& book = this->bestiary;
     ListUp(book.top, book.row);
-    this->BestiaryMoved(kScrollUp);
+    this->BestiaryMoved(Menu::ScrollUp);
 }
 
 // swd32.exe 0x0043C600: a page of fifteen on
@@ -495,7 +468,7 @@ void Menu::BestiaryPageDown()
 {
     Bestiary& book = this->bestiary;
     ListPageDown(book.count, book.top, book.row, book.shown, Bestiary::Rows);
-    this->BestiaryMoved(kScrollDown);
+    this->BestiaryMoved(Menu::ScrollDown);
 }
 
 // swd32.exe 0x0043C670: a page of fifteen back
@@ -503,7 +476,7 @@ void Menu::BestiaryPageUp()
 {
     Bestiary& book = this->bestiary;
     ListPageUp(book.top, book.row, Bestiary::Rows);
-    this->BestiaryMoved(kScrollUp);
+    this->BestiaryMoved(Menu::ScrollUp);
 }
 
 // swd32.exe 0x0043C6E0: the category before
@@ -523,7 +496,7 @@ void Menu::BestiaryLeft()
     this->BestiaryChoose(
         book.ids[static_cast<std::size_t>(std::clamp(book.top + book.row, 0, static_cast<int>(Bestiary::Listed) - 1))]
     );
-    owner.audio.PlaySound(kMoveSound, owner.config.soundVolume);
+    owner.audio.PlaySound(SoundEffects::MoveSound, owner.config.soundVolume);
 }
 
 // swd32.exe 0x0043C760: the next category (up to the twelfth)
@@ -543,7 +516,7 @@ void Menu::BestiaryRight()
     this->BestiaryChoose(
         book.ids[static_cast<std::size_t>(std::clamp(book.top + book.row, 0, static_cast<int>(Bestiary::Listed) - 1))]
     );
-    owner.audio.PlaySound(kMoveSound, owner.config.soundVolume);
+    owner.audio.PlaySound(SoundEffects::MoveSound, owner.config.soundVolume);
 }
 
 // swd32.exe 0x0043C7E0: Shift (and a click on the tabs): the next category, with a second sound
@@ -551,7 +524,7 @@ void Menu::BestiaryShift()
 {
     Game& owner = this->game;
     this->BestiaryRight();
-    owner.audio.PlaySound(kMoveSound, owner.config.soundVolume);
+    owner.audio.PlaySound(SoundEffects::MoveSound, owner.config.soundVolume);
 }
 
 // swd32.exe 0x0043C800: Escape from the bestiary opened as a subpage: back to the role pages
@@ -559,7 +532,7 @@ void Menu::BestiaryCancel()
 {
     if (this->code == kSubpageCode)
     {
-        this->code = kRolePagesCode;
+        this->code = Menu::PageCode;
         this->BestiaryLeave();
     }
 }
@@ -570,24 +543,26 @@ void Menu::BestiaryDraw()
 {
     Game& owner = this->game;
     Bestiary& book = this->bestiary;
-    const auto color = static_cast<Pixel>(owner.painter.MakeColor(kTextRed, kTextGreen, kTextBlue));
+    const auto color = static_cast<Pixel>(owner.painter.MakeColor(Menu::TextRed, Menu::TextGreen, Menu::TextBlue));
 
     if (book.count > Bestiary::Rows)
     {
         int arrows = 0;
 
-        if ((book.scrollArrows & kScrollUpMask) != 0)
+        if ((book.scrollArrows & Menu::ScrollUpMask) != 0)
         {
-            book.scrollArrows =
-                static_cast<u16>((book.scrollArrows & ~kScrollUpMask) | ((book.scrollArrows & kScrollUpMask) - 1));
+            book.scrollArrows = static_cast<u16>(
+                (book.scrollArrows & ~Menu::ScrollUpMask) | ((book.scrollArrows & Menu::ScrollUpMask) - 1)
+            );
             arrows = 1;
         }
 
-        if ((book.scrollArrows & kScrollDownMask) != 0)
+        if ((book.scrollArrows & Menu::ScrollDownMask) != 0)
         {
-            const int down = (book.scrollArrows & kScrollDownMask) >> kNibbleShift;
+            const int down = (book.scrollArrows & Menu::ScrollDownMask) >> Menu::ScrollNibbleShift;
             arrows |= 2;
-            book.scrollArrows = static_cast<u16>((book.scrollArrows & ~kScrollDownMask) | ((down - 1) << kNibbleShift));
+            book.scrollArrows =
+                static_cast<u16>((book.scrollArrows & ~Menu::ScrollDownMask) | ((down - 1) << Menu::ScrollNibbleShift));
         }
 
         const auto count = static_cast<double>(book.count);
@@ -612,7 +587,7 @@ void Menu::BestiaryDraw()
             if (index < book.names.size() && !book.names[index].empty())
             {
                 this->gauge.id = static_cast<i32>(book.ids[index]);
-                this->gauge.action = kPictureAction;
+                this->gauge.action = Menu::PictureAction;
                 this->gauge.direction = 0;
                 owner.actDrawer.Draw(this->gauge, kPictureX, kPictureY);
             }
@@ -629,9 +604,9 @@ void Menu::BestiaryDraw()
                 kHighlightX,
                 rowY,
                 kHighlightWidth,
-                kHighlightHeight,
-                kHighlightRed,
-                kHighlightGreen,
+                Menu::HighlightHeight,
+                Menu::HighlightRed,
+                Menu::HighlightGreen,
                 0,
                 FillMode::Gradient
             );
@@ -726,7 +701,7 @@ void Menu::DrawBestiaryRow(int index, int row, Pixel color, bool chosen)
     const auto entry = static_cast<std::size_t>(std::clamp(index, 0, static_cast<int>(Bestiary::Listed) - 1));
     const std::string& name = book.names[entry];
     const std::string text = name.empty() ? std::string(kUnknownName) : WinFormat(kNameFormat, {name});
-    owner.largeFont.DrawText(owner.drawSurface, kListX, kRowHeight * row + kListTop, text, color, kPanelStyle);
+    owner.largeFont.DrawText(owner.drawSurface, kListX, kRowHeight * row + kListTop, text, color, TextFont::BoldShadow);
 
     if (!name.empty())
     {
@@ -737,7 +712,7 @@ void Menu::DrawBestiaryRow(int index, int row, Pixel color, bool chosen)
             kRowHeight * row + kListTop + kPercentDrop,
             percent,
             color,
-            kPanelStyle
+            TextFont::BoldShadow
         );
     }
 
@@ -754,7 +729,7 @@ void Menu::DrawBestiaryRow(int index, int row, Pixel color, bool chosen)
             kLinesTop + kLineHeight * static_cast<int>(line),
             book.lines[line],
             color,
-            kPanelStyle
+            TextFont::BoldShadow
         );
     }
 
@@ -771,12 +746,12 @@ void Menu::DrawBestiaryRow(int index, int row, Pixel color, bool chosen)
 
         if (!itemName.empty() && itemName[0] != '?')
         {
-            owner.mediumFont.DrawText(owner.drawSurface, itemX[item], kItemsY, itemName, color, kPanelStyle);
+            owner.mediumFont.DrawText(owner.drawSurface, itemX[item], kItemsY, itemName, color, TextFont::BoldShadow);
         }
     }
 
     const std::string description = book.monster.record.description.value_or(std::string());
-    owner.DrawWrappedText(description, kDescriptionX, kDescriptionY, kDescriptionLines, kDescriptionWidth);
+    owner.DrawWrappedText(description, kDescriptionX, kDescriptionY, Menu::DescriptionLines, Menu::DescriptionWidth);
 }
 
 // swd32.exe 0x0043CEF0: monster `id` chosen: its record loaded, the spirit and stamina it would have (from its level
@@ -810,43 +785,43 @@ void Menu::BestiaryChoose(u32 id)
 
     if (data.itemA != 0)
     {
-        spirit = kSpiritItemA * level;
+        spirit = Menu::SpiritItemA * level;
     }
 
     if (data.itemB != 0)
     {
-        spirit += kSpiritItemB * level;
+        spirit += Menu::SpiritItemB * level;
     }
 
     if (data.itemC != 0)
     {
-        spirit += kSpiritItemC * level;
+        spirit += Menu::SpiritItemC * level;
     }
 
     if (data.healItemA != 0)
     {
-        spirit += kSpiritHealA * level;
+        spirit += Menu::SpiritHealA * level;
     }
 
     book.spirit = spirit;
 
     if (data.healItemB != 0)
     {
-        book.spirit = spirit + kSpiritHealB * level;
+        book.spirit = spirit + Menu::SpiritHealB * level;
     }
 
     int stamina = 0;
 
     if (data.skillA != 0)
     {
-        stamina = kStaminaSkillA * level;
+        stamina = Menu::StaminaSkillA * level;
     }
 
     book.stamina = stamina;
 
     if (data.skillB != 0)
     {
-        book.stamina = stamina + kStaminaSkillB * level;
+        book.stamina = stamina + Menu::StaminaSkillB * level;
     }
 
     this->BestiaryLines(book.top + book.row);

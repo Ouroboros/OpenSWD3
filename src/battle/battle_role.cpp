@@ -185,7 +185,6 @@ constexpr int kRefusalX = 0x118;
 constexpr int kRefusalY = 0xA;
 constexpr i16 kRefusalFrames = 0x14;
 constexpr int kRefusalFlags = BattleMessage::BlackBar | BattleMessage::Centered;
-constexpr u16 kRefusedSound = 0x8C;
 constexpr std::size_t kClearedNameBytes = 0x10;
 constexpr std::u8string_view kNoObjectEffect = u8"%d物品特效號碼沒設";  // swd32.exe 0x004A7CDC
 constexpr u32 kNoObjectActLine = 0x926;
@@ -2139,7 +2138,7 @@ u16 BattleRole::SelectSkill(Database& database, int category, int type, int inde
 // (unk2F10, no item chosen), kCostsStamina the stamina (unk2F12, no item chosen), kItemCostBit an object (unk2F10 its
 // id, which must be in the inventory with some left: it becomes the chosen item). Costs the skill does not set keep
 // their last values (as in the original). A shortfall shows kNotEnoughItems, kNotEnoughSpirit or kNotEnoughStamina
-// with kRefusedSound when no message is up.
+// with SoundEffects::RefusedSound when no message is up.
 int BattleRole::CanPaySkill(BattleServices& services, int category, int index)
 {
     const u32 kinds = BattleRole::CategoryKinds(category, kSkillCategories);
@@ -2179,7 +2178,7 @@ int BattleRole::CanPaySkill(BattleServices& services, int category, int index)
         }
 
         services.messages.Add(kRefusalX, kRefusalY, kRefusalFrames, text, kRefusalFlags);
-        services.audio.PlaySound(kRefusedSound, services.config.soundVolume);
+        services.audio.PlaySound(SoundEffects::RefusedSound, services.config.soundVolume);
     };
 
     const u16 cost = node->record.data.costBits;

@@ -7,6 +7,7 @@
 #include "draw/painter.h"
 #include "font/text_font.h"
 #include "game/game.h"
+#include "menu/menu.h"
 #include "text/big5.h"
 
 namespace swd3
@@ -22,10 +23,6 @@ constexpr int kBannerCharWidth = 0xB;
 constexpr int kBannerCharBox = 0x16;
 constexpr int kBannerY = 0xE5;
 constexpr int kBannerHeight = 0x16;
-constexpr u32 kTextRed = 0x19;
-constexpr u32 kTextGreen = 0x17;
-constexpr u32 kTextBlue = 0x11;
-constexpr int kPanelStyle = 4;
 
 // The fonts made again when the game becomes active (Game::SetupFont).
 constexpr int kLargeFont = 0x14;
@@ -45,8 +42,8 @@ void Game::DrawPauseBanner()
     const int half = static_cast<int>(text.size()) / 2;
     const int x = kBannerCenter - kBannerCharWidth * half;
     this->menu.DrawBox(x, kBannerY, kBannerCharBox * half, kBannerHeight, 0, 0, 0, 0);
-    const auto color = static_cast<Pixel>(this->painter.MakeColor(kTextRed, kTextGreen, kTextBlue));
-    this->largeFont.DrawText(this->drawSurface, x, kBannerY, text, color, kPanelStyle);
+    const auto color = static_cast<Pixel>(this->painter.MakeColor(Menu::TextRed, Menu::TextGreen, Menu::TextBlue));
+    this->largeFont.DrawText(this->drawSurface, x, kBannerY, text, color, TextFont::BoldShadow);
     this->ShowFrame();
 }
 

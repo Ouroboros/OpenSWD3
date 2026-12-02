@@ -16,6 +16,27 @@ constexpr std::u8string_view kLauncherSetup = u8"啟動畫面";
 constexpr std::u8string_view kDisplaySetup = u8"顯示設定";
 constexpr std::u8string_view kBattleSetup = u8"戰鬥設定";
 
+// The shared settings rows of the system tab (menu_options.cpp) and the title page (menu_system.cpp).
+constexpr i32 kLauncherRow = 0;  // the rebuild's launcher switch, above the original rows (deviations.md)
+constexpr i32 kSoundRow = 1;
+constexpr i32 kMusicRow = 2;
+constexpr i32 kCacheRow = 3;
+constexpr i32 kEffectsRow = 4;
+constexpr i32 kTextSpeedRow = 5;
+constexpr i32 kBattleSpeedRow = 6;
+
+// Shared settings bar limits and step graphics.
+constexpr i32 kMinCache = 0x3C;  // the cache size in megabytes: kMinCache and kCacheStep more per step
+constexpr i32 kCacheStep = 0x28;
+constexpr i32 kCacheSteps = 2;
+constexpr i32 kMaxCache = kMinCache + kCacheSteps * kCacheStep;
+constexpr i32 kSlowestText = 4;  // the text speed counts down to 0 from here
+constexpr i32 kSampleDelayFactor = 2;
+constexpr i32 kStepOff = 0x22;  // the actions of a step of a bar
+constexpr i32 kStepOn = 0x23;
+constexpr int kStepWidth = 0x10;
+constexpr int kLineDrop = 6;
+
 // A setup opened from the settings: rows of choices, the last going back.
 enum class Setup : i32
 {

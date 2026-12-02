@@ -36,12 +36,9 @@ constexpr int kResistanceSlots = 9;  // the resistances show for the first nine 
 constexpr i32 kDescriptionStage = 5;
 constexpr i32 kRefusedStage = 0xF;
 constexpr i32 kNoStage = -1;
-constexpr u32 kKindTopBit = 0x8000;
-constexpr u16 kRoleMask = 3;
 constexpr int kWordShift = 16;
 constexpr u32 kWordMask = 0xFFFF;
 constexpr i32 kDescriptionSlide = 0x100;
-constexpr i32 kPressedOffset = -1;  // Menu::buttonPress while the description button is pressed
 
 // EquipStats.
 constexpr std::size_t kStatsRead = 0x11;
@@ -53,20 +50,6 @@ constexpr std::size_t kDefenseBonusStat = 0x10;
 constexpr std::size_t kPercentStat = 0x11;
 constexpr std::size_t kProficiencyStat = 0x12;
 constexpr std::size_t kFameStat = 0x13;
-
-constexpr u16 kMoveSound = 0x2E;
-constexpr u16 kRoleSound = 0x107;
-constexpr u16 kRefusedSound = 0x8C;
-constexpr u16 kScrollUp = 3;
-constexpr u16 kScrollDown = 0x30;
-constexpr u16 kScrollUpMask = 0xF;
-constexpr u16 kScrollDownMask = 0xF0;
-constexpr int kNibbleShift = 4;
-
-// The clicks (Menu::clicks).
-constexpr u32 kLeftClicks = 3;
-constexpr u32 kRightClick = 4;
-constexpr u32 kAnyClick = 0xF;
 
 // The mouse areas.
 constexpr u32 kSlotsTop = 0x68;
@@ -85,10 +68,6 @@ constexpr i32 kBarUpTop = 0x66;
 constexpr i32 kBarUpBottom = 0x74;
 constexpr i32 kBarDownTop = 0x130;
 constexpr i32 kBarDownBottom = 0x140;
-constexpr u32 kDescribeTop = 0x1D0;
-constexpr u32 kDescribeBottom = 0x1E0;
-constexpr u32 kDescribeLeft = 0x216;
-constexpr u32 kDescribeRight = 0x260;
 constexpr i32 kFacesTop = 0xA;
 constexpr i32 kFacesBottom = 0x1D4;
 constexpr i32 kFacesLeft = 4;
@@ -97,20 +76,15 @@ constexpr i32 kFaceHeight = 0x6E;
 
 // The texts.
 constexpr std::u8string_view kNoObjects = u8"沒有物品";                                  // swd32.exe 0x004A6E4C
-constexpr std::u8string_view kEmptyName = u8"無";                                        // swd32.exe 0x0049F9FC
 constexpr std::u8string_view kBareHanded = u8"無法空手戰鬥";                             // swd32.exe 0x004A6E18
 constexpr std::u8string_view kElementsTop = u8"火       冰       風       土       毒";  // swd32.exe 0x004A6E80
 constexpr std::u8string_view kElementsBottom = u8"光       暗       電       物";        // swd32.exe 0x004A6E60
-constexpr std::u8string_view kWeakFormat = u8"損%2d0%%";                                 // swd32.exe 0x004A6E40
-constexpr std::u8string_view kResistFormat = u8"抗%2d0%%";                               // swd32.exe 0x004A6E34
-constexpr std::u8string_view kAbsorbFormat = u8"吸%2d0%%";                               // swd32.exe 0x004A6E28
-constexpr std::string_view kNoResistance = "------";
-constexpr std::u8string_view kAttackLabel = u8" 攻擊";   // swd32.exe 0x004A6F08
-constexpr std::u8string_view kDefenseLabel = u8" 防禦";  // swd32.exe 0x004A6EF0
-constexpr std::u8string_view kAgilityLabel = u8" 敏捷";  // swd32.exe 0x004A6EE8
-constexpr std::u8string_view kSkillLabel = u8" 熟練";    // swd32.exe 0x004A6EE0
-constexpr std::u8string_view kGrowthLabel = u8" 成長";   // swd32.exe 0x004A6ED8
-constexpr std::u8string_view kKnownLabel = u8" 辨識";    // swd32.exe 0x004A6EC0
+constexpr std::u8string_view kAttackLabel = u8" 攻擊";                                   // swd32.exe 0x004A6F08
+constexpr std::u8string_view kDefenseLabel = u8" 防禦";                                  // swd32.exe 0x004A6EF0
+constexpr std::u8string_view kAgilityLabel = u8" 敏捷";                                  // swd32.exe 0x004A6EE8
+constexpr std::u8string_view kSkillLabel = u8" 熟練";                                    // swd32.exe 0x004A6EE0
+constexpr std::u8string_view kGrowthLabel = u8" 成長";                                   // swd32.exe 0x004A6ED8
+constexpr std::u8string_view kKnownLabel = u8" 辨識";                                    // swd32.exe 0x004A6EC0
 // The names of the slots (swd32.exe 0x004A6F1C..0x004A6F5C, built on the stack in this order).
 constexpr std::array<std::u8string_view, kLastSlot + 1> kSlotNames = {
     u8"武器",
@@ -142,25 +116,10 @@ constexpr std::string_view kNoSkillFormat = "%-8s%s";
 constexpr std::string_view kNoSkill = "--";
 
 // The layout.
-constexpr u32 kTextRed = 0x19;
-constexpr u32 kTextGreen = 0x17;
-constexpr u32 kTextBlue = 0x11;
-constexpr u32 kBlueRed = 2;
-constexpr u32 kBlueGreen = 0xE;
-constexpr u32 kBlueBlue = 0x1D;
-constexpr u32 kRedRed = 0x1C;
-constexpr u32 kRedGreen = 2;
-constexpr u32 kRedBlue = 2;
-constexpr u32 kGreenRed = 2;
-constexpr u32 kGreenGreen = 0x1C;
-constexpr u32 kGreenBlue = 0xD;
 constexpr u32 kGrey = 0x10;
 constexpr std::size_t kTopColor =
     6;  // swd32.exe 0x0049E0E0: the low word of TextColors::primary[6] (converted at start)
 constexpr int kDim = -4;
-constexpr int kPanelStyle = 4;
-constexpr int kFrameBorder = static_cast<int>(0x80000008);
-constexpr i32 kDescriptionHidden = 0x1E0;  // Menu::descriptionTop
 constexpr i32 kDescriptionUp = 0x154;
 constexpr int kDescriptionBoxX = 0xD8;
 constexpr int kDescriptionBoxUp = 8;
@@ -169,8 +128,6 @@ constexpr int kDescriptionBoxBottom = 0x1E6;
 constexpr int kDescriptionTextX = 0xDC;
 constexpr int kDescriptionFrameRight = 0x254;
 constexpr int kDescriptionFrameBottom = 0x1D6;
-constexpr int kDescriptionLines = 5;
-constexpr int kDescriptionWidth = 0x168;
 constexpr int kDescriptionLineHeight = 0x19;  // Game::DrawWrappedText
 // The rebuild's last line of a weapon's description: its growth bonus a strike now, and once fully grown.
 constexpr std::u8string_view kGrowthBonusFormat = u8"%%N成長加成：每擊 +%d（全滿 +%d）";  // "%N" starts the line
@@ -178,8 +135,6 @@ constexpr std::string_view kDescriptionEnd = "%Q";
 constexpr i32 kSlideStart = 0x190;
 constexpr i32 kListStartX = 0x1E8;
 constexpr i32 kListStartY = 0x78;
-constexpr i32 kFaceAct = 0x232A;
-constexpr i32 kFirstFaceAction = 0x2D;
 constexpr int kFirstFaceX = 0x14A;
 constexpr int kSecondFaceX = 0x1AE;
 constexpr int kThirdFaceX = 0x212;
@@ -212,19 +167,12 @@ constexpr int kSlotsWidth = 0xFC;
 constexpr int kListBoxUp = 0x10;
 constexpr int kListBoxWidth = 0x96;
 constexpr int kListBoxHeight = 0xD2;
-constexpr i32 kPictureAction = 0x44;
-constexpr i32 kButtonAction = 0x20;
-constexpr int kButtonX = 0x21C;
-constexpr int kButtonY = 0x1D4;
 constexpr int kRowTextLeft = 0x1E;
 constexpr int kRowTextUp = 0xE;
 constexpr int kRowHighlightLeft = 0x29;
 constexpr int kRowHighlightUp = 0xF;
 constexpr int kRowHighlightWidth = 0xA0;
 constexpr int kRowHighlightHeight = 0x14;
-constexpr int kHighlightHeight = 0x18;
-constexpr int kHighlightRed = 0x14;
-constexpr int kHighlightGreen = 0xD;
 constexpr int kBarOffsetX = 0x7A;
 constexpr int kBarUp = 4;
 constexpr int kBarHeight = 0xBA;
@@ -238,7 +186,6 @@ constexpr int kElementStep = 0x51;
 constexpr int kElementValuesX = 0xF0;
 constexpr int kElementValuesY = 0x1B5;
 constexpr int kElementsPerLine = 5;
-constexpr i32 kAbsorbFrom = -0xA;
 constexpr int kRefusedX = 0xFE;
 constexpr int kRefusedY = 0xE4;
 constexpr int kRefusedWidth = 0x84;
@@ -262,8 +209,6 @@ constexpr int kDefenseTopX = 0x1E0;
 constexpr int kAgilityTopX = 0x244;
 constexpr int kArrowX = 0x22E;
 constexpr int kNewValueX = 0x23E;
-constexpr u16 kUpArrow = 0x2463;  // the object tried raises the value
-constexpr u16 kDownArrow = 0x2465;
 
 }  // namespace
 
@@ -305,7 +250,7 @@ void Menu::EquipEnter()
     this->descriptionSlide = 0;
     page.described = nullptr;
     page.scrollArrows = 0;
-    this->descriptionTop = kDescriptionHidden;
+    this->descriptionTop = Menu::DescriptionHidden;
     page.previousStage = kNoStage;
     page.listX = kListStartX;
     page.listY = kListStartY;
@@ -375,7 +320,7 @@ void Menu::EquipTake(ItemLink& source, int slot)
     {
         const ItemNode& node = **link;
 
-        if ((node.record.data.kind & kind & ~kKindTopBit) != kind || (node.record.data.usableBy & role) == 0)
+        if ((node.record.data.kind & kind & ~ItemNode::PendingKind) != kind || (node.record.data.usableBy & role) == 0)
         {
             link = &(*link)->next;
             continue;
@@ -642,7 +587,7 @@ void Menu::EquipListMoved(u16 arrows)
     CountShown(page.firstShown, page.shown, kRows);
     this->EquipDescribeRow();
     this->EquipComputeStats();
-    owner.audio.PlaySound(kMoveSound, owner.config.soundVolume);
+    owner.audio.PlaySound(SoundEffects::MoveSound, owner.config.soundVolume);
     page.scrollArrows = static_cast<u16>(page.scrollArrows | arrows);
 }
 
@@ -653,7 +598,7 @@ void Menu::EquipSlotMoved()
     this->EquipFillList();
     this->EquipDescribeSlot();
     this->EquipComputeStats();
-    owner.audio.PlaySound(kMoveSound, owner.config.soundVolume);
+    owner.audio.PlaySound(SoundEffects::MoveSound, owner.config.soundVolume);
 }
 
 // swd32.exe 0x00440B20: down: the next slot (wrapping), on the list the next row
@@ -677,7 +622,7 @@ void Menu::EquipDown()
     if (page.stage == 1)
     {
         ListDown(page.count, page.top, page.row, page.shown);
-        this->EquipListMoved(kScrollDown);
+        this->EquipListMoved(Menu::ScrollDown);
     }
 }
 
@@ -702,7 +647,7 @@ void Menu::EquipUp()
     if (page.stage == 1)
     {
         ListUp(page.top, page.row);
-        this->EquipListMoved(kScrollUp);
+        this->EquipListMoved(Menu::ScrollUp);
     }
 }
 
@@ -722,7 +667,7 @@ void Menu::EquipPageDown()
     if (page.stage == 1)
     {
         ListPageDown(page.count, page.top, page.row, page.shown, kRows);
-        this->EquipListMoved(kScrollDown);
+        this->EquipListMoved(Menu::ScrollDown);
     }
 }
 
@@ -742,7 +687,7 @@ void Menu::EquipPageUp()
     if (page.stage == 1)
     {
         ListPageUp(page.top, page.row, kRows);
-        this->EquipListMoved(kScrollUp);
+        this->EquipListMoved(Menu::ScrollUp);
     }
 }
 
@@ -770,7 +715,7 @@ void Menu::EquipLeft()
         this->EquipUp();
         this->EquipDescribeRow();
         this->EquipComputeStats();
-        owner.audio.PlaySound(kMoveSound, owner.config.soundVolume);
+        owner.audio.PlaySound(SoundEffects::MoveSound, owner.config.soundVolume);
     }
 }
 
@@ -798,7 +743,7 @@ void Menu::EquipRight()
         this->EquipDown();
         this->EquipDescribeRow();
         this->EquipComputeStats();
-        owner.audio.PlaySound(kMoveSound, owner.config.soundVolume);
+        owner.audio.PlaySound(SoundEffects::MoveSound, owner.config.soundVolume);
     }
 }
 
@@ -813,11 +758,11 @@ void Menu::EquipShift()
         return;
     }
 
-    u16 role = static_cast<u16>((this->roleTab + 1) & kRoleMask);
+    u16 role = static_cast<u16>((this->roleTab + 1) & Menu::RoleMask);
 
     while (this->tabs[role].role == Menu::NoRole)
     {
-        role = static_cast<u16>((role + 1) & kRoleMask);
+        role = static_cast<u16>((role + 1) & Menu::RoleMask);
     }
 
     this->roleTab = role;
@@ -828,7 +773,7 @@ void Menu::EquipShift()
     CountShown(page.firstShown, page.shown, kRows);
     this->EquipDescribeSlot();
     this->EquipComputeStats();
-    owner.audio.PlaySound(kRoleSound, owner.config.soundVolume);
+    owner.audio.PlaySound(SoundEffects::RoleSound, owner.config.soundVolume);
 }
 
 // swd32.exe 0x00441160: Space or Enter: on the slots the list opens; on the list the row is put on (the weapon slot
@@ -854,7 +799,7 @@ void Menu::EquipSelect()
         case kDescriptionStage:
         {
             const Handler saved = page.savedBeforeFrame;
-            this->descriptionTop = kDescriptionHidden;
+            this->descriptionTop = Menu::DescriptionHidden;
             page.described = nullptr;
             this->descriptionSlide = 0;
             page.savedBeforeFrame = nullptr;
@@ -883,7 +828,7 @@ void Menu::EquipPutOn()
     if (chosen == nullptr || worn == nullptr || (page.slot == kWeaponSlot && chosen->id == ItemNode::Empty))
     {
         page.stage = kRefusedStage;
-        owner.audio.PlaySound(kRefusedSound, owner.config.soundVolume);
+        owner.audio.PlaySound(SoundEffects::RefusedSound, owner.config.soundVolume);
         return;
     }
 
@@ -945,7 +890,7 @@ void Menu::EquipPutOn()
     this->EquipDescribeSlot();
     --page.stage;
     this->EquipComputeStats();
-    owner.audio.PlaySound(kMoveSound, owner.config.soundVolume);
+    owner.audio.PlaySound(SoundEffects::MoveSound, owner.config.soundVolume);
 }
 
 // swd32.exe 0x00441590: Escape: from the slots the page closes (back to the shop when it opened the menu); from the
@@ -980,7 +925,7 @@ void Menu::EquipCancel()
             return;
 
         case kDescriptionStage:
-            this->descriptionTop = kDescriptionHidden;
+            this->descriptionTop = Menu::DescriptionHidden;
             page.described = nullptr;
             this->descriptionSlide = 0;
             page.stage = page.previousStage;
@@ -1017,7 +962,7 @@ void Menu::EquipFrame()
 
     auto back = [this, clicks]
     {
-        if ((clicks & kRightClick) != 0)
+        if ((clicks & Menu::RightClick) != 0)
         {
             this->EquipCancel();
         }
@@ -1025,7 +970,7 @@ void Menu::EquipFrame()
 
     if (page.stage == kRefusedStage)
     {
-        if ((clicks & kAnyClick) != 0)
+        if ((clicks & Menu::AnyClicks) != 0)
         {
             this->EquipSelect();
             return;
@@ -1037,7 +982,7 @@ void Menu::EquipFrame()
         return;
     }
 
-    if ((clicks & kLeftClicks) != 0 && inside(y, kSlotsTop, kSlotsBottom) && inside(x, kSlotsLeft, kSlotsRight))
+    if ((clicks & Menu::LeftClicks) != 0 && inside(y, kSlotsTop, kSlotsBottom) && inside(x, kSlotsLeft, kSlotsRight))
     {
         const auto slot = static_cast<i32>((y - kSlotsTop) / kSlotHeight);
 
@@ -1059,8 +1004,8 @@ void Menu::EquipFrame()
     const i32 pointerX = owner.state.pointerX;
     const i32 pointerY = owner.state.pointerY;
 
-    if ((clicks & kLeftClicks) != 0 && pointerY < page.listY + kListBottom && pointerY > page.listY - kListTopMargin &&
-        pointerX < kListRight && pointerX > page.listX - kListLeftMargin)
+    if ((clicks & Menu::LeftClicks) != 0 && pointerY < page.listY + kListBottom &&
+        pointerY > page.listY - kListTopMargin && pointerX < kListRight && pointerX > page.listX - kListLeftMargin)
     {
         const auto row = static_cast<i32>(static_cast<u32>(pointerY - page.listY + kListTopMargin) / kListRowHeight);
 
@@ -1140,11 +1085,11 @@ void Menu::EquipFrame()
 
     this->buttonPress = 0;
 
-    if (inside(y, kDescribeTop, kDescribeBottom) && inside(x, kDescribeLeft, kDescribeRight))
+    if (inside(y, Menu::DescribeTop, Menu::DescribeBottom) && inside(x, Menu::DescribeLeft, Menu::DescribeRight))
     {
-        this->buttonPress = kPressedOffset;
+        this->buttonPress = Menu::PressedOffset;
 
-        if ((clicks & kLeftClicks) == 0)
+        if ((clicks & Menu::LeftClicks) == 0)
         {
             back();
             return;
@@ -1153,7 +1098,7 @@ void Menu::EquipFrame()
         owner.input.PressKey(owner.config.keys[static_cast<std::size_t>(Button::F1)]);
     }
 
-    if ((clicks & kLeftClicks) != 0 && pointerY < kFacesBottom && pointerY > kFacesTop && pointerX < kFacesRight &&
+    if ((clicks & Menu::LeftClicks) != 0 && pointerY < kFacesBottom && pointerY > kFacesTop && pointerX < kFacesRight &&
         pointerX > kFacesLeft)
     {
         if (page.stage == 1)
@@ -1186,10 +1131,14 @@ void Menu::EquipDraw()
 {
     Game& owner = this->game;
     EquipPage& page = this->equip;
-    const auto color = static_cast<Pixel>(owner.painter.MakeColor(kTextRed, kTextGreen, kTextBlue));
-    const auto blue = static_cast<Pixel>(owner.painter.MakeColor(kBlueRed, kBlueGreen, kBlueBlue));
-    const auto red = static_cast<Pixel>(owner.painter.MakeColor(kRedRed, kRedGreen, kRedBlue));
-    const auto green = static_cast<Pixel>(owner.painter.MakeColor(kGreenRed, kGreenGreen, kGreenBlue));
+    const auto color = static_cast<Pixel>(owner.painter.MakeColor(Menu::TextRed, Menu::TextGreen, Menu::TextBlue));
+    const auto blue =
+        static_cast<Pixel>(owner.painter.MakeColor(Menu::ResistBlueRed, Menu::ResistBlueGreen, Menu::ResistBlueBlue));
+    const auto red =
+        static_cast<Pixel>(owner.painter.MakeColor(Menu::ResistRedRed, Menu::ResistRedGreen, Menu::ResistRedBlue));
+    const auto green = static_cast<Pixel>(
+        owner.painter.MakeColor(Menu::ResistGreenRed, Menu::ResistGreenGreen, Menu::ResistGreenBlue)
+    );
     ActState& panel = owner.battleMessages.panelAct;
 
     if (static_cast<u32>(page.stage) <= 1 &&
@@ -1234,13 +1183,13 @@ void Menu::EquipDraw()
     this->Move(EquipSlideValue, page.slide, slideBefore, page.slide);
     const int slide = this->Shown(EquipSlideValue, page.slide);
     owner.acts.Run(panel);
-    this->face.id = kFaceAct;
+    this->face.id = Menu::FaceAct;
     this->face.direction = 0;
-    this->face.action = kFirstFaceAction;
+    this->face.action = Menu::FirstFaceAction;
     owner.actDrawer.Draw(this->face, kFirstFaceX, kFacesY - slide);
-    this->face.action = kFirstFaceAction + 1;
+    this->face.action = Menu::FirstFaceAction + 1;
     owner.actDrawer.Draw(this->face, kSecondFaceX, kFacesY - slide);
-    this->face.action = kFirstFaceAction + 2;
+    this->face.action = Menu::FirstFaceAction + 2;
     owner.actDrawer.Draw(this->face, slide + kThirdFaceX, kFacesY - slide);
     DrawWindowFrame(
         owner.painter,
@@ -1251,7 +1200,7 @@ void Menu::EquipDraw()
         kNameBoxRight - slide,
         kNameBoxBottom - slide,
         0,
-        kFrameBorder
+        Menu::FrameBorder
     );
     const Party::Name& name = owner.party.names[std::min<std::size_t>(this->roleTab, Party::Roles - 1)];
     owner.mediumFont.DrawText(
@@ -1260,7 +1209,7 @@ void Menu::EquipDraw()
         kNameY - slide,
         std::string_view(name.data(), strnlen(name.data(), name.size())),
         color,
-        kPanelStyle
+        TextFont::BoldShadow
     );
     this->DrawBox(kHelpBoxX, slide + kHelpBoxY, kHelpBoxWidth, slide + kHelpBoxHeight, kHelpBoxMode, 0, 0, 0);
     this->DrawBox(
@@ -1283,7 +1232,7 @@ void Menu::EquipDraw()
         kSlotsFrameRight - slide,
         kSlotsFrameBottom,
         0,
-        kFrameBorder
+        Menu::FrameBorder
     );
     this->EquipDrawSlots(kSlotsFrameLeft, kSlotsFrameTop, slide, kSlotsWidth, page.slot);
     const ItemNode* shownObject = this->EquipSlotNode();
@@ -1302,7 +1251,8 @@ void Menu::EquipDraw()
 
     if (page.objects == nullptr)
     {
-        owner.largeFont.DrawText(owner.drawSurface, slide + page.listX, page.listY, kNoObjects, color, kPanelStyle);
+        owner.largeFont
+            .DrawText(owner.drawSurface, slide + page.listX, page.listY, kNoObjects, color, TextFont::BoldShadow);
     }
     else
     {
@@ -1336,21 +1286,22 @@ void Menu::EquipDraw()
                 {
                     if (node->record.data.act != 0)
                     {
-                        this->gauge.action = kPictureAction;
+                        this->gauge.action = Menu::PictureAction;
                         this->gauge.id = node->record.data.act;
                         this->gauge.direction = 0;
                     }
 
                     shownObject = node;
-                    this->buttonAct.id = kFaceAct;
-                    this->buttonAct.action = kButtonAction;
-                    owner.actDrawer.Draw(this->buttonAct, this->buttonPress + kButtonX, this->buttonPress + kButtonY);
+                    this->buttonAct.id = Menu::FaceAct;
+                    this->buttonAct.action = Menu::ButtonAction;
+                    owner.actDrawer
+                        .Draw(this->buttonAct, this->buttonPress + Menu::ButtonX, this->buttonPress + Menu::ButtonY);
                 }
             }
 
             const std::string text =
                 node->id == ItemNode::Empty
-                    ? WinFormat(kEmptyFormat, {Big5(kEmptyName)})
+                    ? WinFormat(kEmptyFormat, {Big5(ItemNode::EmptyName)})
                     : WinFormat(kRowFormat, {ObjectName(node->record), node->count + node->pending});
             owner.mediumFont.DrawText(
                 owner.drawSurface,
@@ -1358,7 +1309,7 @@ void Menu::EquipDraw()
                 page.listY + offset - kRowTextUp,
                 text,
                 rowColor,
-                kPanelStyle
+                TextFont::BoldShadow
             );
 
             if (row == page.row && open)
@@ -1369,8 +1320,8 @@ void Menu::EquipDraw()
                     page.listY + offset - kRowHighlightUp,
                     kRowHighlightWidth,
                     kRowHighlightHeight,
-                    kHighlightRed,
-                    kHighlightGreen,
+                    Menu::HighlightRed,
+                    Menu::HighlightGreen,
                     0,
                     FillMode::Gradient
                 );
@@ -1382,18 +1333,20 @@ void Menu::EquipDraw()
     {
         int arrows = 0;
 
-        if ((page.scrollArrows & kScrollUpMask) != 0)
+        if ((page.scrollArrows & Menu::ScrollUpMask) != 0)
         {
-            page.scrollArrows =
-                static_cast<u16>((page.scrollArrows & ~kScrollUpMask) | ((page.scrollArrows & kScrollUpMask) - 1));
+            page.scrollArrows = static_cast<u16>(
+                (page.scrollArrows & ~Menu::ScrollUpMask) | ((page.scrollArrows & Menu::ScrollUpMask) - 1)
+            );
             arrows = 1;
         }
 
-        if ((page.scrollArrows & kScrollDownMask) != 0)
+        if ((page.scrollArrows & Menu::ScrollDownMask) != 0)
         {
-            const int down = (page.scrollArrows & kScrollDownMask) >> kNibbleShift;
+            const int down = (page.scrollArrows & Menu::ScrollDownMask) >> Menu::ScrollNibbleShift;
             arrows |= 2;
-            page.scrollArrows = static_cast<u16>((page.scrollArrows & ~kScrollDownMask) | ((down - 1) << kNibbleShift));
+            page.scrollArrows =
+                static_cast<u16>((page.scrollArrows & ~Menu::ScrollDownMask) | ((down - 1) << Menu::ScrollNibbleShift));
         }
 
         const auto count = static_cast<double>(page.count);
@@ -1430,14 +1383,15 @@ void Menu::EquipDraw()
 
     if (shownObject != nullptr && shownObject->id != ItemNode::Empty && page.slot < kResistanceSlots)
     {
-        owner.mediumFont.DrawText(owner.drawSurface, kElementsX, slide + kElementsY, kElementsTop, color, kPanelStyle);
+        owner.mediumFont
+            .DrawText(owner.drawSurface, kElementsX, slide + kElementsY, kElementsTop, color, TextFont::BoldShadow);
         owner.mediumFont.DrawText(
             owner.drawSurface,
             kElementsX,
             slide + kElementsY + kElementLine,
             kElementsBottom,
             color,
-            kPanelStyle
+            TextFont::BoldShadow
         );
         const auto grey = static_cast<Pixel>(owner.painter.MakeColor(kGrey, kGrey, kGrey));
         Pixel shade = green;
@@ -1449,25 +1403,25 @@ void Menu::EquipDraw()
 
             if (value == 0)
             {
-                text = std::string(kNoResistance);
+                text = std::string(Menu::NoResistance);
                 shade = grey;
             }
 
             if (value > 0)
             {
-                text = WinFormat(kWeakFormat, {static_cast<i32>(value)});
+                text = WinFormat(Menu::WeakFormat, {static_cast<i32>(value)});
                 shade = red;
             }
 
-            if (value < 0 && value > kAbsorbFrom)
+            if (value < 0 && value > Menu::AbsorbFrom)
             {
-                text = WinFormat(kResistFormat, {-static_cast<i32>(value)});
+                text = WinFormat(Menu::ResistFormat, {-static_cast<i32>(value)});
                 shade = blue;
             }
 
-            if (value <= kAbsorbFrom)
+            if (value <= Menu::AbsorbFrom)
             {
-                text = WinFormat(kAbsorbFormat, {kAbsorbFrom - static_cast<i32>(value)});
+                text = WinFormat(Menu::AbsorbFormat, {Menu::AbsorbFrom - static_cast<i32>(value)});
                 shade = green;
             }
 
@@ -1478,7 +1432,7 @@ void Menu::EquipDraw()
                 slide + kElementLine * (index / kElementsPerLine) + kElementValuesY,
                 text,
                 shade,
-                kPanelStyle
+                TextFont::BoldShadow
             );
         }
     }
@@ -1493,7 +1447,7 @@ void Menu::EquipDraw()
     if (page.stage == kRefusedStage)
     {
         this->DrawBox(kRefusedX, kRefusedY, kRefusedWidth, kRefusedHeight, kListBoxMode, 0, 0, 0);
-        owner.largeFont.DrawText(owner.drawSurface, kRefusedX, kRefusedY, kBareHanded, color, kPanelStyle);
+        owner.largeFont.DrawText(owner.drawSurface, kRefusedX, kRefusedY, kBareHanded, color, TextFont::BoldShadow);
     }
 }
 
@@ -1503,7 +1457,7 @@ void Menu::EquipDrawSlots(int x, int y, int slide, int width, int chosen)
 {
     Game& owner = this->game;
     const EquipPage& page = this->equip;
-    const auto color = static_cast<Pixel>(owner.painter.MakeColor(kTextRed, kTextGreen, kTextBlue));
+    const auto color = static_cast<Pixel>(owner.painter.MakeColor(Menu::TextRed, Menu::TextGreen, Menu::TextBlue));
     int rowY = y + kSlotRowDown;
 
     for (int slot = 0; slot <= kLastSlot; ++slot, rowY += kSlotRowHeight)
@@ -1526,9 +1480,10 @@ void Menu::EquipDrawSlots(int x, int y, int slide, int width, int chosen)
                 }
                 else
                 {
-                    this->buttonAct.id = kFaceAct;
-                    this->buttonAct.action = kButtonAction;
-                    owner.actDrawer.Draw(this->buttonAct, this->buttonPress + kButtonX, this->buttonPress + kButtonY);
+                    this->buttonAct.id = Menu::FaceAct;
+                    this->buttonAct.action = Menu::ButtonAction;
+                    owner.actDrawer
+                        .Draw(this->buttonAct, this->buttonPress + Menu::ButtonX, this->buttonPress + Menu::ButtonY);
                 }
             }
         }
@@ -1549,7 +1504,7 @@ void Menu::EquipDrawSlots(int x, int y, int slide, int width, int chosen)
             rowY + kSlotTextDown,
             text,
             rowColor,
-            kPanelStyle
+            TextFont::BoldShadow
         );
 
         if (chosen == slot)
@@ -1559,16 +1514,16 @@ void Menu::EquipDrawSlots(int x, int y, int slide, int width, int chosen)
                 x - slide - kSlotTextX,
                 rowY,
                 width - kSlotHighlightNarrow,
-                kHighlightHeight,
-                kHighlightRed,
-                kHighlightGreen,
+                Menu::HighlightHeight,
+                Menu::HighlightRed,
+                Menu::HighlightGreen,
                 0,
                 FillMode::Gradient
             );
         }
     }
 
-    this->gauge.id = kFaceAct;
+    this->gauge.id = Menu::FaceAct;
     this->gauge.action = kSlotPicturesAction;
     owner.acts.Run(this->gauge);
 
@@ -1583,7 +1538,7 @@ void Menu::EquipDrawSlots(int x, int y, int slide, int width, int chosen)
     }
 
     this->gauge.id = 0;
-    this->gauge.action = kPictureAction;
+    this->gauge.action = Menu::PictureAction;
 }
 
 // swd32.exe 0x00442130: the attack, defence and agility of role `role` (with their equipment bonuses), each also over
@@ -1595,7 +1550,7 @@ void Menu::EquipDrawStats(int slot, int role)
     const EquipPage& page = this->equip;
     const EquipStats& now = page.stats[static_cast<std::size_t>(std::clamp(role, 0, Party::Roles - 1))];
     const EquipStats& tried = page.stats[kTriedStats];
-    const auto color = static_cast<Pixel>(owner.painter.MakeColor(kTextRed, kTextGreen, kTextBlue));
+    const auto color = static_cast<Pixel>(owner.painter.MakeColor(Menu::TextRed, Menu::TextGreen, Menu::TextBlue));
     const int slide = this->Shown(EquipSlideValue, page.slide);
 
     auto line = [&](std::u8string_view label, int value, int changed, int lineY, int topX)
@@ -1606,7 +1561,7 @@ void Menu::EquipDrawStats(int slot, int role)
             lineY,
             WinFormat(kStatFormat, {label, value}),
             color,
-            kPanelStyle
+            TextFont::BoldShadow
         );
         owner.largeFont.DrawText(
             owner.drawSurface,
@@ -1614,7 +1569,7 @@ void Menu::EquipDrawStats(int slot, int role)
             kFacesY - slide,
             WinFormat(kNumberFormat, {value}),
             static_cast<Pixel>(owner.textColors.primary[kTopColor]),
-            kPanelStyle
+            TextFont::BoldShadow
         );
 
         if (value == changed)
@@ -1622,14 +1577,15 @@ void Menu::EquipDrawStats(int slot, int role)
             return;
         }
 
-        owner.actDrawer.DrawPicture(value - changed > 0 ? kDownArrow : kUpArrow, 0, slide + kArrowX, lineY);
+        owner.actDrawer
+            .DrawPicture(value - changed > 0 ? Menu::DownArrowAct : Menu::UpArrowAct, 0, slide + kArrowX, lineY);
         owner.mediumFont.DrawText(
             owner.drawSurface,
             slide + kNewValueX,
             lineY,
             WinFormat(kNewValueFormat, {changed}),
             color,
-            kPanelStyle
+            TextFont::BoldShadow
         );
     };
 
@@ -1662,7 +1618,7 @@ void Menu::EquipDrawStats(int slot, int role)
                 most == 0 ? WinFormat(kNoSkillFormat, {kSkillLabel, kNoSkill})
                           : WinFormat(kSkillCountFormat, {kSkillLabel, static_cast<i32>(value & kWordMask), most}),
                 color,
-                kPanelStyle
+                TextFont::BoldShadow
             );
         }
 
@@ -1681,7 +1637,7 @@ void Menu::EquipDrawStats(int slot, int role)
                 {kGrowthLabel, static_cast<i32>(value & kWordMask), static_cast<i32>(value >> kWordShift)}
             ),
             color,
-            kPanelStyle
+            TextFont::BoldShadow
         );
     }
 
@@ -1694,7 +1650,7 @@ void Menu::EquipDrawStats(int slot, int role)
             // The rebuild (deviations.md): the defeats counted and the top instead of the percent (5 a defeat).
             WinFormat(kSkillCountFormat, {kKnownLabel, tried[kFameStat], static_cast<i32>(CounterNode::Cap)}),
             color,
-            kPanelStyle
+            TextFont::BoldShadow
         );
     }
 }
@@ -1706,7 +1662,7 @@ std::string Menu::DescriptionText(const ItemNode& node, int& lines)
     Game& owner = this->game;
     const ObjectData& data = node.record.data;
     std::string text = node.record.description.value_or(std::string());
-    lines = kDescriptionLines;
+    lines = Menu::DescriptionLines;
 
     if ((data.kind & Party::SlotKinds[kWeaponSlot]) == 0 || data.counterMax == 0 || data.masteryValue == 0)
     {
@@ -1719,7 +1675,7 @@ std::string Menu::DescriptionText(const ItemNode& node, int& lines)
     const i32 bonus = crt::Ftol(share * static_cast<double>(data.masteryValue));
     const std::string line = WinFormat(kGrowthBonusFormat, {bonus, static_cast<i32>(data.masteryValue)});
     text.insert(std::min(text.find(kDescriptionEnd), text.size()), line);
-    lines = std::max(kDescriptionLines, owner.WrappedLines(text, kDescriptionWidth));
+    lines = std::max(Menu::DescriptionLines, owner.WrappedLines(text, Menu::DescriptionWidth));
     return text;
 }
 
@@ -1742,9 +1698,9 @@ void Menu::DrawDescriptionBox(std::string_view text, int lines)
 
     if (half <= 0)
     {
-        if (top > kDescriptionHidden)
+        if (top > Menu::DescriptionHidden)
         {
-            top = kDescriptionHidden;
+            top = Menu::DescriptionHidden;
             this->descriptionTop = top;
             this->descriptionSlide = 0;
         }
@@ -1759,7 +1715,7 @@ void Menu::DrawDescriptionBox(std::string_view text, int lines)
     this->Move(DescriptionTopValue, this->descriptionTop, topBefore, this->descriptionTop);
     top = this->Shown(DescriptionTopValue, this->descriptionTop);
     // The rebuild: a box with more lines than the original's grows up by them.
-    top -= (lines - kDescriptionLines) * kDescriptionLineHeight;
+    top -= (lines - Menu::DescriptionLines) * kDescriptionLineHeight;
     FillBox(
         owner.painter,
         kDescriptionBoxX,
@@ -1780,9 +1736,9 @@ void Menu::DrawDescriptionBox(std::string_view text, int lines)
         kDescriptionFrameRight,
         kDescriptionFrameBottom,
         0,
-        kFrameBorder
+        Menu::FrameBorder
     );
-    owner.DrawWrappedText(text, kDescriptionTextX, top, lines, kDescriptionWidth);
+    owner.DrawWrappedText(text, kDescriptionTextX, top, lines, Menu::DescriptionWidth);
 }
 
 // swd32.exe 0x00442960: picture `picture` of `file` at (x, y), opaque, as ActDrawer::DrawPicture (the original also

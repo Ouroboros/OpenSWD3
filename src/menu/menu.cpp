@@ -62,15 +62,10 @@ constexpr i32 kSlideFrames = 0x4B;  // the background slides until this frame
 constexpr int kSlideGrowth = 2;     // sliding out, the tabs double their offset every frame
 constexpr int kBackgroundX = 0xB4;
 
-constexpr int kShadowRed = 6;  // the shadow of the menu fonts
-constexpr int kShadowGreen = 4;
-constexpr int kShadowBlue = 3;
 constexpr i32 kEscapeDelay = 6;
 
 // Menu::clicks.
-constexpr u32 kLeftClick = 1;
 constexpr u32 kLeftDoubleClick = 2;
-constexpr u32 kRightClick = 4;
 constexpr u32 kRightDoubleClick = 8;
 
 // The title of a role page.
@@ -263,7 +258,8 @@ void Menu::Open(int menuMode, u16 menuCode)
     this->BuildTabs(this->roleTab);
     owner.controls.buttons = {};
     this->tint = 0;
-    const auto shadow = static_cast<Pixel>(owner.painter.MakeColor(kShadowRed, kShadowGreen, kShadowBlue));
+    const auto shadow =
+        static_cast<Pixel>(owner.painter.MakeColor(Menu::ShadowRed, Menu::ShadowGreen, Menu::ShadowBlue));
 
     for (TextFont* font : {&owner.largeFont, &owner.mediumFont, &owner.smallFont})
     {
@@ -566,7 +562,7 @@ void Menu::ReadMouse()
     {
         if (leftButton.press == 1)
         {
-            this->clicks = kLeftClick;
+            this->clicks = Menu::LeftClick;
         }
         else if (leftButton.press > 1)
         {
@@ -580,7 +576,7 @@ void Menu::ReadMouse()
     {
         if (rightButton.press == 1)
         {
-            this->clicks |= kRightClick;
+            this->clicks |= Menu::RightClick;
         }
         else if (rightButton.press > 1)
         {

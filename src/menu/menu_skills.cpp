@@ -40,7 +40,6 @@ constexpr int kFirstExtraTabFlag = 0x15;  // two flags a role add the fourth and
 constexpr int kTabFlagsPerRole = 2;
 // swd32.exe 0x00499CDC: the skill kind (ObjectData::category) of each tab; kind 0 shows on every tab.
 constexpr std::array<u16, 5> kTabKinds = {0x1C, 0x1B, 0x1F, 0x1D, 0x1E};
-constexpr u16 kRoleMask = 3;
 constexpr u16 kSpiritCost = 0x8000;  // ObjectData::costBits: the cost in spirit (bit 15) or stamina (bit 14)
 constexpr u16 kSpiritMask = 0x7FFF;
 constexpr u16 kStaminaCost = 0x4000;
@@ -53,46 +52,31 @@ constexpr u16 kExitWarp = 0x619;
 constexpr u16 kTownWarp = 0x61E;
 constexpr int kExitWarpBlocked = 0x4E;
 constexpr int kTownWarpBlocked = 0x4D;
-constexpr u32 kWholeParty = 1;  // SkillScript::flags: the skill works on every party role
 constexpr int kTownFlags = 0x1388;
-constexpr i16 kWarpEvent = 0x52;
-constexpr u16 kWarpLeader = 1;
 constexpr u16 kTownNameEnd = 0x5125;  // "%Q"
 constexpr u16 kTableEnd = 0xFFFF;
 constexpr std::size_t kTownNameBytes = 0x40;
 constexpr std::size_t kTownsMost = 0x200;
 constexpr std::size_t kTownWords = 3;
 constexpr i32 kDescriptionSlide = 0x80;
-constexpr i32 kDescriptionHidden = 0x1E0;
 constexpr i32 kDescriptionUp = 0x168;
 constexpr i32 kPageBackground = 0x45;
 constexpr i32 kLeaveBackground = 0x36;
-constexpr i32 kPressedOffset = -1;
 constexpr int kMessageLines = 3;
 constexpr std::size_t kMessageLineBytes = 0x10;
 
-constexpr u16 kMoveSound = 0x2E;
-constexpr u16 kRoleSound = 0x107;
 constexpr u16 kUsedSound = 0x8B;
-constexpr u16 kRefusedSound = 0x8C;
-constexpr u16 kScrollUp = 3;
-constexpr u16 kScrollDown = 0x30;
 constexpr u16 kTownScrollUp = 0x300;
 constexpr u16 kTownScrollDown = 0x3000;
-constexpr int kNibbleShift = 4;
 constexpr u16 kNibble = 0xF;
 
 // The clicks (Menu::clicks).
-constexpr u32 kLeftClicks = 3;
-constexpr u32 kDoubleClick = 2;
-constexpr u32 kRightClick = 4;
 constexpr u32 kLeftOrRight = 5;
 
 // The texts.
 // swd32.exe 0x004A6F80..0x004A6FA0: the names of the tabs.
 constexpr std::array<std::u8string_view, 5> kTabNames = {u8"魔法", u8"仙術", u8"絕技", u8"武術", u8"醫術"};
 constexpr std::u8string_view kCannotHere = u8"此地無法使用";  // swd32.exe 0x004A6F64
-constexpr std::u8string_view kEmptyName = u8"無";             // swd32.exe 0x0049F9FC
 constexpr std::string_view kNameFormat = "%-14s";
 constexpr std::string_view kCostFormat = "%3d";
 // The element picture of a skill (SkillScript::unk10) in pictures of 0x241C (-1: none).
@@ -100,9 +84,6 @@ constexpr std::array<int, 12> kElementPictures = {8, 1, 2, 3, 4, -1, 5, 6, 7, -1
 constexpr u16 kElementPictureFile = 0x241C;
 
 // The layout.
-constexpr u32 kTextRed = 0x19;
-constexpr u32 kTextGreen = 0x17;
-constexpr u32 kTextBlue = 0x11;
 constexpr u32 kNeverRed = 0xD;
 constexpr u32 kNeverGreen = 0xD;
 constexpr u32 kNeverBlue = 9;
@@ -116,8 +97,6 @@ constexpr u32 kRoleChosenRed = 0x19;
 constexpr u32 kRoleChosenGreen = 0x13;
 constexpr u32 kRoleChosenBlue = 0xC;
 constexpr int kDim = -4;
-constexpr int kPanelStyle = 4;
-constexpr int kFrameBorder = static_cast<int>(0x80000008);
 constexpr int kTabsBoxX = 0xD0;
 constexpr int kTabsBoxY = 0x36;
 constexpr int kTabWidth = 0x3C;
@@ -151,16 +130,10 @@ constexpr int kHighlightColumn = 0xC5;
 constexpr int kHighlightX = 0xD3;
 constexpr int kHighlightY = 0x70;
 constexpr int kHighlightWidth = 0xC5;
-constexpr int kHighlightHeight = 0x18;
-constexpr int kHighlightRed = 0x14;
-constexpr int kHighlightGreen = 0xD;
 constexpr int kNoneX = 0xD8;
 constexpr int kNoneY = 0x70;
 constexpr Pixel kNoneColor = 0xFFFF;
 constexpr i32 kButtonAct = 0x232A;
-constexpr i32 kButtonAction = 0x20;
-constexpr int kButtonX = 0x21C;
-constexpr int kButtonY = 0x1D4;
 constexpr int kBarX = 0x264;
 constexpr int kBarY = 0x7A;
 constexpr int kBarHeight = 0x118;
@@ -186,19 +159,7 @@ constexpr int kHelpTextClipWidth = 0x188;
 constexpr int kHelpTextClipHeight = 0x1E;
 constexpr int kHelpTextX = 0xDA;
 constexpr int kHelpTextY = 0x1C0;
-constexpr int kTownsBoxX = 0x190;
-constexpr int kTownsBoxY = 0xC4;
-constexpr int kTownsBoxWidth = 0xA2;
-constexpr int kTownsBoxHeight = 0xD0;
 constexpr int kTownsBoxMode = 4;
-constexpr int kTownsBoxBlue = 4;
-constexpr int kTownsX = 0x190;
-constexpr int kTownsY = 0xC2;
-constexpr int kTownHighlightX = 0x18B;
-constexpr int kTownHighlightWidth = 0xAC;
-constexpr int kTownsBarX = 0x226;
-constexpr int kTownsBarY = 0xD0;
-constexpr int kTownsBarHeight = 0xB8;
 constexpr int kMessageX = 0x12C;
 constexpr int kMessageY = 0xF0;
 constexpr int kMessageWidth = 0xB0;
@@ -212,8 +173,6 @@ constexpr int kDescriptionBoxBottom = 0x1E6;
 constexpr int kDescriptionTextX = 0xDC;
 constexpr int kDescriptionFrameRight = 0x254;
 constexpr int kDescriptionFrameBottom = 0x1D6;
-constexpr int kDescriptionLines = 5;
-constexpr int kDescriptionWidth = 0x168;
 
 // The mouse areas.
 constexpr u32 kTownsLeft = 0x190;
@@ -228,10 +187,6 @@ constexpr i32 kTownsUpTop = 0xC2;
 constexpr i32 kTownsUpBottom = 0xD0;
 constexpr i32 kTownsDownTop = 0x18A;
 constexpr i32 kTownsDownBottom = 0x198;
-constexpr u32 kDescribeTop = 0x1D0;
-constexpr u32 kDescribeBottom = 0x1E0;
-constexpr u32 kDescribeLeft = 0x216;
-constexpr u32 kDescribeRight = 0x260;
 constexpr i32 kTabsTop = 0x3A;
 constexpr i32 kTabsBottom = 0x56;
 constexpr i32 kTabsLeft = 0xD4;
@@ -352,7 +307,7 @@ void Menu::SkillsEnter()
     this->SkillsDescribe();
     page.buttonOffset = 0;
     page.descriptionSlide = 0;
-    page.descriptionTop = kDescriptionHidden;
+    page.descriptionTop = Menu::DescriptionHidden;
     page.skill = SkillScript{};
     page.shownTabs = this->SkillsShownTabs(page.target);
     page.scrollArrows = 0;
@@ -487,7 +442,7 @@ void Menu::SkillsMoved(u16 arrows, bool sound)
     if (sound)
     {
         page.scrollArrows = arrows;
-        owner.audio.PlaySound(kMoveSound, owner.config.soundVolume);
+        owner.audio.PlaySound(SoundEffects::MoveSound, owner.config.soundVolume);
     }
 }
 
@@ -544,8 +499,8 @@ void Menu::SkillsDown()
         }
 
         this->SkillsDescribe();
-        page.scrollArrows = kScrollDown;
-        owner.audio.PlaySound(kMoveSound, owner.config.soundVolume);
+        page.scrollArrows = Menu::ScrollDown;
+        owner.audio.PlaySound(SoundEffects::MoveSound, owner.config.soundVolume);
         return;
     }
 
@@ -586,8 +541,8 @@ void Menu::SkillsUp()
         SkipItems(page.top, page.list, page.firstShown);
         CountShown(page.firstShown, page.shown, kRows);
         this->SkillsDescribe();
-        page.scrollArrows = kScrollUp;
-        owner.audio.PlaySound(kMoveSound, owner.config.soundVolume);
+        page.scrollArrows = Menu::ScrollUp;
+        owner.audio.PlaySound(SoundEffects::MoveSound, owner.config.soundVolume);
         return;
     }
 
@@ -677,8 +632,8 @@ void Menu::SkillsPageDown()
     }
 
     this->SkillsDescribe();
-    owner.audio.PlaySound(kMoveSound, owner.config.soundVolume);
-    page.scrollArrows = kScrollDown;
+    owner.audio.PlaySound(SoundEffects::MoveSound, owner.config.soundVolume);
+    page.scrollArrows = Menu::ScrollDown;
 }
 
 // swd32.exe 0x004437C0: Page Up: on the list to the first line, from there a page of 24 back; on the roles the first
@@ -713,8 +668,8 @@ void Menu::SkillsPageUp()
         }
 
         this->SkillsDescribe();
-        page.scrollArrows = kScrollUp;
-        owner.audio.PlaySound(kMoveSound, owner.config.soundVolume);
+        page.scrollArrows = Menu::ScrollUp;
+        owner.audio.PlaySound(SoundEffects::MoveSound, owner.config.soundVolume);
         return;
     }
 
@@ -751,7 +706,7 @@ void Menu::SkillsOtherColumn(u16 arrows)
     }
 
     this->SkillsDescribe();
-    owner.audio.PlaySound(kMoveSound, owner.config.soundVolume);
+    owner.audio.PlaySound(SoundEffects::MoveSound, owner.config.soundVolume);
     page.scrollArrows = arrows;
 }
 
@@ -762,7 +717,7 @@ void Menu::SkillsLeft()
 
     if (page.stage == kSkillList)
     {
-        this->SkillsOtherColumn(kScrollUp);
+        this->SkillsOtherColumn(Menu::ScrollUp);
     }
     else if (page.stage == kChooseRole)
     {
@@ -789,7 +744,7 @@ void Menu::SkillsRight()
 
     if (page.stage == kSkillList)
     {
-        this->SkillsOtherColumn(kScrollDown);
+        this->SkillsOtherColumn(Menu::ScrollDown);
     }
     else if (page.stage == kChooseRole)
     {
@@ -821,7 +776,7 @@ void Menu::SkillsShift()
     }
 
     this->SkillsReturn();
-    this->roleTab = static_cast<u16>(this->SkillsNextRole(this->roleTab, 1) & kRoleMask);
+    this->roleTab = static_cast<u16>(this->SkillsNextRole(this->roleTab, 1) & Menu::RoleMask);
     this->SkillsCountTabs();
     this->SkillsFillList();
     FitListRow(page.count, page.top, page.row, page.shown);
@@ -829,7 +784,7 @@ void Menu::SkillsShift()
     CountShown(page.firstShown, page.shown, kRows);
     this->SkillsDescribe();
     page.shownTabs = this->SkillsShownTabs(page.target);
-    owner.audio.PlaySound(kRoleSound, owner.config.soundVolume);
+    owner.audio.PlaySound(SoundEffects::RoleSound, owner.config.soundVolume);
 }
 
 // swd32.exe 0x00443B70: End on the list: the next of the three tabs
@@ -852,7 +807,7 @@ void Menu::SkillsEnd()
 
     this->SkillsFillList();
     this->SkillsDescribe();
-    owner.audio.PlaySound(kMoveSound, owner.config.soundVolume);
+    owner.audio.PlaySound(SoundEffects::MoveSound, owner.config.soundVolume);
 }
 
 // swd32.exe 0x00443BD0: Space or Enter. On the list a skill usable here whose cost the role can pay is used: the exit
@@ -867,7 +822,7 @@ void Menu::SkillsSelect()
 
     auto refuse = [&owner]
     {
-        owner.audio.PlaySound(kRefusedSound, owner.config.soundVolume);
+        owner.audio.PlaySound(SoundEffects::RefusedSound, owner.config.soundVolume);
     };
 
     switch (page.stage)
@@ -908,7 +863,7 @@ void Menu::SkillsSelect()
                     TableWord(maps, warp),
                     TableWord(maps, warp + sizeof(u16)),
                     TableWord(maps, warp + 2 * sizeof(u16)),
-                    kWarpEvent
+                    Menu::WarpEvent
                 );
                 this->SkillsLeave();
                 owner.menuState = Game::NoMenu;
@@ -939,7 +894,7 @@ void Menu::SkillsSelect()
                 return;
             }
 
-            if ((page.skill.flags & kWholeParty) == 0)
+            if ((page.skill.flags & Menu::WholeParty) == 0)
             {
                 ++page.stage;
                 this->code = static_cast<u16>(page.stage + 1);
@@ -1003,7 +958,7 @@ void Menu::SkillsSelect()
             if (index < this->towns.size())
             {
                 const MenuTown& town = this->towns[index];
-                this->Warp(town.map, town.x, town.y, kWarpEvent);
+                this->Warp(town.map, town.x, town.y, Menu::WarpEvent);
             }
 
             this->towns.clear();
@@ -1091,7 +1046,7 @@ void Menu::SkillsFrame()
     }
 
     if (this->code == kTownCode && x < static_cast<i32>(kTownsRight) && x > static_cast<i32>(kTownsLeft) &&
-        y < static_cast<i32>(kTownsBottom) && y > static_cast<i32>(kTownsTop) && (clicks & kLeftClicks) != 0)
+        y < static_cast<i32>(kTownsBottom) && y > static_cast<i32>(kTownsTop) && (clicks & Menu::LeftClicks) != 0)
     {
         const auto row = static_cast<i32>((uy - kTownsTop) / static_cast<u32>(kRowHeight));
 
@@ -1111,11 +1066,11 @@ void Menu::SkillsFrame()
     {
         bool rest = false;
 
-        if (uy < kDescribeBottom && uy > kDescribeTop && ux < kDescribeRight && ux > kDescribeLeft)
+        if (uy < Menu::DescribeBottom && uy > Menu::DescribeTop && ux < Menu::DescribeRight && ux > Menu::DescribeLeft)
         {
-            page.buttonOffset = kPressedOffset;
+            page.buttonOffset = Menu::PressedOffset;
 
-            if ((clicks & kLeftClicks) == 0)
+            if ((clicks & Menu::LeftClicks) == 0)
             {
                 rest = true;
             }
@@ -1125,7 +1080,7 @@ void Menu::SkillsFrame()
             }
         }
 
-        if (!rest && (clicks & kLeftClicks) != 0)
+        if (!rest && (clicks & Menu::LeftClicks) != 0)
         {
             if (y < kTabsBottom && y > kTabsTop && x < kTabsRight && x > kTabsLeft)
             {
@@ -1164,11 +1119,11 @@ void Menu::SkillsFrame()
                 {
                     page.row = row;
                     this->SkillsDescribe();
-                    owner.audio.PlaySound(kMoveSound, owner.config.soundVolume);
+                    owner.audio.PlaySound(SoundEffects::MoveSound, owner.config.soundVolume);
                     return;
                 }
 
-                if ((clicks & kDoubleClick) != 0)
+                if ((clicks & Menu::DoubleClick) != 0)
                 {
                     this->SkillsSelect();
                 }
@@ -1227,7 +1182,7 @@ void Menu::SkillsFrame()
 
                 if (row != this->townRow)
                 {
-                    if ((clicks & kLeftClicks) != 0)
+                    if ((clicks & Menu::LeftClicks) != 0)
                     {
                         this->townRow = row;
                     }
@@ -1235,7 +1190,7 @@ void Menu::SkillsFrame()
                     return;
                 }
 
-                if ((clicks & kDoubleClick) != 0)
+                if ((clicks & Menu::DoubleClick) != 0)
                 {
                     this->SkillsSelect();
                 }
@@ -1269,7 +1224,7 @@ void Menu::SkillsFrame()
         }
     }
 
-    if ((clicks & kLeftClicks) != 0 && page.stage == kChooseRole && y < kRoleRowsBottom && y > kRoleRowsTop &&
+    if ((clicks & Menu::LeftClicks) != 0 && page.stage == kChooseRole && y < kRoleRowsBottom && y > kRoleRowsTop &&
         x < kRoleRowsRight && x > kRoleRowsLeft)
     {
         const auto row = static_cast<i32>((uy - static_cast<u32>(kRoleRowsTop)) / static_cast<u32>(kRowHeight));
@@ -1297,7 +1252,7 @@ void Menu::SkillsFrame()
         return;
     }
 
-    if ((clicks & kLeftClicks) != 0 && page.stage == kSkillList && uy < kFacesBottom &&
+    if ((clicks & Menu::LeftClicks) != 0 && page.stage == kSkillList && uy < kFacesBottom &&
         uy > static_cast<u32>(kFacesTop) && ux < kFacesRight && ux > kFacesLeft)
     {
         const auto face = static_cast<u16>((uy - static_cast<u32>(kFacesTop)) / kFaceHeight);
@@ -1313,7 +1268,7 @@ void Menu::SkillsFrame()
         return;
     }
 
-    if ((clicks & kRightClick) != 0)
+    if ((clicks & Menu::RightClick) != 0)
     {
         this->SkillsCancel();
     }
@@ -1326,7 +1281,7 @@ void Menu::SkillsDraw()
 {
     Game& owner = this->game;
     SkillsPage& page = this->skills;
-    const auto color = static_cast<Pixel>(owner.painter.MakeColor(kTextRed, kTextGreen, kTextBlue));
+    const auto color = static_cast<Pixel>(owner.painter.MakeColor(Menu::TextRed, Menu::TextGreen, Menu::TextBlue));
     const auto never = static_cast<Pixel>(owner.painter.MakeColor(kNeverRed, kNeverGreen, kNeverBlue));
     const auto battleOnly = static_cast<Pixel>(owner.painter.MakeColor(kBattleRed, kBattleGreen, kBattleBlue));
     ActState& panel = owner.battleMessages.panelAct;
@@ -1364,7 +1319,7 @@ void Menu::SkillsDraw()
         kTabWidth * page.shownTabs + kTabsFrameLeft,
         kTabsFrameBottom,
         0,
-        kFrameBorder
+        Menu::FrameBorder
     );
     FillBox(owner.painter, kHelpBoxX, kHelpBoxY, kHelpBoxWidth, kHelpBoxHeight, 0, 0, 0, FillMode::Quarter);
     DrawWindowFrame(
@@ -1376,7 +1331,7 @@ void Menu::SkillsDraw()
         kHelpFrameRight,
         kHelpFrameBottom,
         0,
-        kFrameBorder
+        Menu::FrameBorder
     );
 
     for (int tab = 0, x = 0; tab < kShownTabs; ++tab, x += kTabWidth)
@@ -1397,7 +1352,7 @@ void Menu::SkillsDraw()
             shift + kTabTextY,
             kTabNames[static_cast<std::size_t>(tab)],
             tabColor,
-            kPanelStyle
+            TextFont::BoldShadow
         );
     }
 
@@ -1443,7 +1398,7 @@ void Menu::SkillsDraw()
                 shift + line + kListY,
                 WinFormat(kNameFormat, {ObjectName(node->record)}),
                 rowColor,
-                kPanelStyle
+                TextFont::BoldShadow
             );
 
             if (page.tab <= 1)
@@ -1469,14 +1424,14 @@ void Menu::SkillsDraw()
                         shift + line + kListY + kCostDown,
                         text,
                         rowColor,
-                        kPanelStyle
+                        TextFont::BoldShadow
                     );
                 }
             }
 
             this->buttonAct.id = kButtonAct;
-            this->buttonAct.action = kButtonAction;
-            owner.actDrawer.Draw(this->buttonAct, page.buttonOffset + kButtonX, page.buttonOffset + kButtonY);
+            this->buttonAct.action = Menu::ButtonAction;
+            owner.actDrawer.Draw(this->buttonAct, page.buttonOffset + Menu::ButtonX, page.buttonOffset + Menu::ButtonY);
 
             if (page.tab <= 1 && node->id != ItemNode::Empty)
             {
@@ -1505,9 +1460,9 @@ void Menu::SkillsDraw()
                     kHighlightColumn * column + kHighlightX,
                     line + kHighlightY,
                     kHighlightWidth,
-                    kHighlightHeight,
-                    kHighlightRed,
-                    kHighlightGreen,
+                    Menu::HighlightHeight,
+                    Menu::HighlightRed,
+                    Menu::HighlightGreen,
                     0,
                     FillMode::Gradient
                 );
@@ -1516,7 +1471,8 @@ void Menu::SkillsDraw()
     }
     else
     {
-        owner.largeFont.DrawText(owner.drawSurface, kNoneX, kNoneY, kEmptyName, kNoneColor, kPanelStyle);
+        owner.largeFont
+            .DrawText(owner.drawSurface, kNoneX, kNoneY, ItemNode::EmptyName, kNoneColor, TextFont::BoldShadow);
     }
 
     if (page.count > kRows)
@@ -1529,12 +1485,13 @@ void Menu::SkillsDraw()
             arrows = 1;
         }
 
-        if ((page.scrollArrows & (kNibble << kNibbleShift)) != 0)
+        if ((page.scrollArrows & (kNibble << Menu::ScrollNibbleShift)) != 0)
         {
-            const int down = (page.scrollArrows >> kNibbleShift) & kNibble;
+            const int down = (page.scrollArrows >> Menu::ScrollNibbleShift) & kNibble;
             arrows |= 2;
-            page.scrollArrows =
-                static_cast<u16>((page.scrollArrows & ~(kNibble << kNibbleShift)) | ((down - 1) << kNibbleShift));
+            page.scrollArrows = static_cast<u16>(
+                (page.scrollArrows & ~(kNibble << Menu::ScrollNibbleShift)) | ((down - 1) << Menu::ScrollNibbleShift)
+            );
         }
 
         const auto count = static_cast<double>(page.count);
@@ -1565,7 +1522,7 @@ void Menu::SkillsDraw()
             kRolesFrameRight,
             kRowHeight * page.roles + kRolesFrameTop,
             0,
-            kFrameBorder
+            Menu::FrameBorder
         );
 
         for (int member = 0, line = 0; member < Party::Roles; ++member)
@@ -1592,7 +1549,7 @@ void Menu::SkillsDraw()
                 shift + line + kRoleTextY,
                 std::string_view(name.data(), strnlen(name.data(), name.size())),
                 roleColor,
-                kPanelStyle
+                TextFont::BoldShadow
             );
 
             if (member == page.target)
@@ -1603,8 +1560,8 @@ void Menu::SkillsDraw()
                     line + kRoleHighlightY,
                     kRoleHighlightWidth,
                     kRoleHighlightHeight,
-                    kHighlightRed,
-                    kHighlightGreen,
+                    Menu::HighlightRed,
+                    Menu::HighlightGreen,
                     0,
                     FillMode::Gradient
                 );
@@ -1617,7 +1574,8 @@ void Menu::SkillsDraw()
     if (described != nullptr && described->id != ItemNode::Empty)
     {
         owner.mediumFont.SetClip(kHelpTextClipX, kHelpTextClipY, kHelpTextClipWidth, kHelpTextClipHeight);
-        owner.mediumFont.DrawText(owner.drawSurface, kHelpTextX, kHelpTextY, this->description, color, kPanelStyle);
+        owner.mediumFont
+            .DrawText(owner.drawSurface, kHelpTextX, kHelpTextY, this->description, color, TextFont::BoldShadow);
         owner.mediumFont.SetClip(0, 0, Display::Width, Display::Height);
     }
 
@@ -1643,7 +1601,7 @@ void Menu::SkillsDraw()
                 kMessageY + kMessageLineHeight * line,
                 std::string_view(start, strnlen(start, kMessageLineBytes)),
                 color,
-                kPanelStyle
+                TextFont::BoldShadow
             );
         }
     }
@@ -1657,9 +1615,9 @@ void Menu::SkillsDraw()
 
         if (half <= 0)
         {
-            if (page.descriptionTop > kDescriptionHidden)
+            if (page.descriptionTop > Menu::DescriptionHidden)
             {
-                page.descriptionTop = kDescriptionHidden;
+                page.descriptionTop = Menu::DescriptionHidden;
                 page.descriptionSlide = 0;
             }
         }
@@ -1692,14 +1650,14 @@ void Menu::SkillsDraw()
             kDescriptionFrameRight,
             kDescriptionFrameBottom,
             0,
-            kFrameBorder
+            Menu::FrameBorder
         );
         owner.DrawWrappedText(
             chosen != nullptr ? chosen->record.description.value_or(std::string()) : std::string(),
             kDescriptionTextX,
             top,
-            kDescriptionLines,
-            kDescriptionWidth
+            Menu::DescriptionLines,
+            Menu::DescriptionWidth
         );
     }
 }
@@ -1709,9 +1667,18 @@ void Menu::SkillsDrawTowns(Pixel color)
 {
     Game& owner = this->game;
     SkillsPage& page = this->skills;
-    this->DrawBox(kTownsBoxX, kTownsBoxY, kTownsBoxWidth, kTownsBoxHeight, kTownsBoxMode, 0, 0, kTownsBoxBlue);
+    this->DrawBox(
+        Menu::TownsBoxX,
+        Menu::TownsBoxY,
+        Menu::TownsBoxWidth,
+        Menu::TownsBoxHeight,
+        kTownsBoxMode,
+        0,
+        0,
+        Menu::TownsBoxBlue
+    );
 
-    for (int row = 0, y = kTownsY; row < this->townShown; ++row, y += kRowHeight)
+    for (int row = 0, y = Menu::TownsY; row < this->townShown; ++row, y += kRowHeight)
     {
         const auto index = static_cast<std::size_t>(row + this->townTop);
 
@@ -1720,18 +1687,19 @@ void Menu::SkillsDrawTowns(Pixel color)
             break;
         }
 
-        owner.largeFont.DrawText(owner.drawSurface, kTownsX, y + 2, this->towns[index].name, color, kPanelStyle);
+        owner.largeFont
+            .DrawText(owner.drawSurface, Menu::TownsX, y + 2, this->towns[index].name, color, TextFont::BoldShadow);
 
         if (row == this->townRow)
         {
             FillBox(
                 owner.painter,
-                kTownHighlightX,
+                Menu::TownHighlightX,
                 y,
-                kTownHighlightWidth,
-                kHighlightHeight,
-                kHighlightRed,
-                kHighlightGreen,
+                Menu::TownHighlightWidth,
+                Menu::HighlightHeight,
+                Menu::HighlightRed,
+                Menu::HighlightGreen,
                 0,
                 FillMode::Gradient
             );
@@ -1744,8 +1712,8 @@ void Menu::SkillsDrawTowns(Pixel color)
     }
 
     int arrows = 0;
-    const u16 upMask = kNibble << (2 * kNibbleShift);
-    const u16 downMask = kNibble << (3 * kNibbleShift);
+    const u16 upMask = kNibble << (2 * Menu::ScrollNibbleShift);
+    const u16 downMask = kNibble << (3 * Menu::ScrollNibbleShift);
 
     if ((page.scrollArrows & upMask) != 0)
     {
@@ -1756,14 +1724,14 @@ void Menu::SkillsDrawTowns(Pixel color)
 
     if ((page.scrollArrows & downMask) != 0)
     {
-        page.scrollArrows = static_cast<u16>(page.scrollArrows - (1u << (3 * kNibbleShift)));
+        page.scrollArrows = static_cast<u16>(page.scrollArrows - (1u << (3 * Menu::ScrollNibbleShift)));
         arrows |= 2;
     }
 
     const auto count = static_cast<double>(this->towns.size());
     const auto to = static_cast<float>(static_cast<double>(this->townShown + this->townTop) / count);
     const auto from = static_cast<float>(static_cast<double>(this->townTop) / count);
-    this->DrawScrollBar(kTownsBarX, kTownsBarY, kTownsBarHeight, arrows, from, to, this->townBar);
+    this->DrawScrollBar(Menu::TownsBarX, Menu::TownsBarY, Menu::TownsBarHeight, arrows, from, to, this->townBar);
 }
 
 // swd32.exe 0x0043BE40: the exit warp of map `map` in maps.dat table 0x16 (its map, x and y, then the maps it serves,
@@ -1881,7 +1849,7 @@ void Menu::Warp(u16 map, u16 x, u16 y, i16 event)
     leader.event = static_cast<u16>(event);
     leader.eventOffset = 0;
     leader.eventCursor = 0;
-    leader.id = kWarpLeader;
+    leader.id = Menu::WarpLeader;
     leader.flags = player.flags;
     leader.x = player.x;
     leader.y = player.y;

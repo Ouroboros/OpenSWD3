@@ -14,9 +14,6 @@ namespace swd3
 namespace
 {
 
-constexpr i32 kItemsBackground = 0x43;  // Menu::background action of the items page
-constexpr int kItemRows = 0xD;
-constexpr u16 kSaveItem = 0x2D9;
 constexpr u8 kUnkSettings = 0x64;  // written as unk14 by the settings
 constexpr int kBarBoxLeft = 4;     // DrawScrollBar
 constexpr int kBarBoxUp = 0xC;
@@ -252,17 +249,17 @@ std::string FitMenuList(MenuList& view, ItemLink& list, int rows, Database& data
 void Menu::ItemsAfterSave(int saved)
 {
     Game& owner = this->game;
-    this->background.action = kItemsBackground;
+    this->background.action = Menu::ItemsBackground;
     FreeItemList(owner.party.inventory);
     owner.party.inventory = std::move(this->savedInventory);
     this->itemObjects = std::move(this->savedItems);
-    FitMenuList(this->itemList, this->itemObjects, kItemRows, owner.database, owner.databases.mapsData);
+    FitMenuList(this->itemList, this->itemObjects, Menu::ItemRows, owner.database, owner.databases.mapsData);
     const ItemNode* chosen = ItemAfter(this->itemList.row + this->itemList.top, this->itemObjects);
     this->description = chosen != nullptr ? ObjectDescription(owner.databases.mapsData, chosen->id) : std::string();
 
     if (saved == 1)
     {
-        AddItem(this->itemObjects, kSaveItem, -1, ItemCountMode::Pending, owner.database);
+        AddItem(this->itemObjects, Menu::SaveItem, -1, ItemCountMode::Pending, owner.database);
     }
 }
 

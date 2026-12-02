@@ -294,6 +294,98 @@ public:
     static constexpr int ScriptSaveMode = 4;  // talk command SaveMenu
     static constexpr int ItemSaveMode = 5;    // the items page (0x004485F0)
     static constexpr int Tabs = 4;
+    // Shared menu flags, colours, clicks, scroll arrows and common panel constants.
+    static constexpr u32 GameSavedFlag = 2;  // Menu::flags: saved since the menu opened
+    static constexpr u32 TextRed = 0x19;
+    static constexpr u32 TextGreen = 0x17;
+    static constexpr u32 TextBlue = 0x11;
+    static constexpr u32 ShadowRed = 6;
+    static constexpr u32 ShadowGreen = 4;
+    static constexpr u32 ShadowBlue = 3;
+    static constexpr u32 ResistBlueRed = 2;
+    static constexpr u32 ResistBlueGreen = 0xE;
+    static constexpr u32 ResistBlueBlue = 0x1D;
+    static constexpr u32 ResistRedRed = 0x1C;
+    static constexpr u32 ResistRedGreen = 2;
+    static constexpr u32 ResistRedBlue = 2;
+    static constexpr u32 ResistGreenRed = 2;
+    static constexpr u32 ResistGreenGreen = 0x1C;
+    static constexpr u32 ResistGreenBlue = 0xD;
+    static constexpr u32 LossRed = 0x1A;
+    static constexpr int FrameBorder = static_cast<int>(0x80000008);
+    static constexpr int HighlightRed = 0x14;
+    static constexpr int HighlightGreen = 0xD;
+    static constexpr int HighlightHeight = 0x18;
+    static constexpr int DescriptionLines = 5;
+    static constexpr int DescriptionWidth = 0x168;
+    static constexpr i32 DescriptionHidden = 0x1E0;
+    static constexpr i32 PressedOffset = -1;
+    static constexpr u16 RoleMask = 3;
+    static constexpr i32 FaceAct = 0x232A;
+    static constexpr i32 FirstFaceAction = 0x2D;
+    static constexpr i32 PictureAction = 0x44;
+    static constexpr i32 ItemsBackground = 0x43;
+    static constexpr int ItemRows = 0xD;
+    static constexpr u16 SaveItem = 0x2D9;
+
+    // Menu::clicks bits.
+    static constexpr u32 LeftClick = 1;
+    static constexpr u32 DoubleClick = 2;
+    static constexpr u32 LeftClicks = 3;
+    static constexpr u32 RightClick = 4;
+    static constexpr u32 RightClicks = 0xC;
+    static constexpr u32 AnyClicks = 0xF;
+
+    // Scroll arrow state nibbles and arrow acts.
+    static constexpr u16 ScrollUp = 3;
+    static constexpr u16 ScrollDown = 0x30;
+    static constexpr u16 ScrollUpMask = 0xF;
+    static constexpr u16 ScrollDownMask = 0xF0;
+    static constexpr int ScrollNibbleShift = 4;
+    static constexpr u16 UpArrowAct = 0x2463;
+    static constexpr u16 DownArrowAct = 0x2465;
+
+    // Shared describe button of the items, equipment and skills pages.
+    static constexpr i32 ButtonAction = 0x20;
+    static constexpr int ButtonX = 0x21C;
+    static constexpr int ButtonY = 0x1D4;
+    static constexpr u32 DescribeTop = 0x1D0;
+    static constexpr u32 DescribeBottom = 0x1E0;
+    static constexpr u32 DescribeLeft = 0x216;
+    static constexpr u32 DescribeRight = 0x260;
+
+    // Shared resistance display formats of the equipment and status pages.
+    static constexpr std::u8string_view WeakFormat = u8"損%2d0%%";
+    static constexpr std::u8string_view ResistFormat = u8"抗%2d0%%";
+    static constexpr std::u8string_view AbsorbFormat = u8"吸%2d0%%";
+    static constexpr std::string_view NoResistance = "------";
+    static constexpr i32 AbsorbFrom = -0xA;
+
+    // Shared monster spirit/stamina multipliers of the altar and bestiary pages.
+    static constexpr int SpiritItemA = 2;
+    static constexpr int SpiritItemB = 3;
+    static constexpr int SpiritItemC = 5;
+    static constexpr int SpiritHealA = 2;
+    static constexpr int SpiritHealB = 4;
+    static constexpr int StaminaSkillA = 3;
+    static constexpr int StaminaSkillB = 5;
+
+    // Shared town warp list of the items and skills pages.
+    static constexpr i16 WarpEvent = 0x52;
+    static constexpr u16 WarpLeader = 1;
+    static constexpr u32 WholeParty = 1;
+    static constexpr int TownsBoxX = 0x190;
+    static constexpr int TownsBoxY = 0xC4;
+    static constexpr int TownsBoxWidth = 0xA2;
+    static constexpr int TownsBoxHeight = 0xD0;
+    static constexpr int TownsBoxBlue = 4;
+    static constexpr int TownsX = 0x190;
+    static constexpr int TownsY = 0xC2;
+    static constexpr int TownHighlightX = 0x18B;
+    static constexpr int TownHighlightWidth = 0xAC;
+    static constexpr int TownsBarX = 0x226;
+    static constexpr int TownsBarY = 0xD0;
+    static constexpr int TownsBarHeight = 0xB8;
     // swd32.exe 0x004A6A38: the tabs as the executable holds them.
     static constexpr std::array<MenuTab, Tabs> InitialTabs = {{
         {0, 0x17, 0x16, 0xB4, 0x6D, 0, 0, 0, 0x232B, 0, 0x232C, 0, 0x232A, 0},

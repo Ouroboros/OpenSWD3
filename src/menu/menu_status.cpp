@@ -20,8 +20,6 @@ namespace swd3
 namespace
 {
 
-constexpr u16 kRoleSound = 0x107;
-constexpr u16 kRoleMask = 3;
 constexpr std::size_t kResistanceSlots = 7;  // the slots whose resistances add up
 constexpr std::size_t kFirstMagicSlot = 7;
 constexpr std::size_t kLastMagicSlot = 8;
@@ -30,10 +28,6 @@ constexpr i32 kMagicScale = -1000;
 constexpr i32 kPercent = 100;
 constexpr i32 kTenth = 10;
 constexpr u16 kSubpageCode = 2;  // Menu::code the faces work on
-
-// The clicks (Menu::clicks).
-constexpr u32 kLeftClicks = 3;
-constexpr u32 kRightClick = 4;
 
 // The mouse areas.
 constexpr u32 kFacesTop = 0xA;
@@ -73,29 +67,9 @@ constexpr std::array<std::u8string_view, 5> kFirstColumn = {u8"火", u8"冰", u8
 constexpr std::array<std::u8string_view, 4> kSecondColumn = {u8"光", u8"暗", u8"電", u8"物"};
 constexpr std::string_view kNumberFormat = "%-d";
 constexpr std::string_view kBonusFormat = "%c%-3d";
-constexpr std::u8string_view kWeakFormat = u8"損%2d0%%";    // swd32.exe 0x004A6E40
-constexpr std::u8string_view kResistFormat = u8"抗%2d0%%";  // swd32.exe 0x004A6E34
-constexpr std::u8string_view kAbsorbFormat = u8"吸%2d0%%";  // swd32.exe 0x004A6E28
-constexpr std::string_view kNoResistance = "------";
-constexpr i32 kAbsorbFrom = -0xA;
 
 // The layout.
-constexpr u32 kTextRed = 0x19;
-constexpr u32 kTextGreen = 0x17;
-constexpr u32 kTextBlue = 0x11;
-constexpr u32 kBlueRed = 2;
-constexpr u32 kBlueGreen = 0xE;
-constexpr u32 kBlueBlue = 0x1D;
-constexpr u32 kRedRed = 0x1C;
-constexpr u32 kRedGreen = 2;
-constexpr u32 kRedBlue = 2;
-constexpr u32 kGreenRed = 2;
-constexpr u32 kGreenGreen = 0x1C;
-constexpr u32 kGreenBlue = 0xD;
 constexpr u32 kGainShade = 0x1F;
-constexpr u32 kLossRed = 0x1A;
-constexpr int kPanelStyle = 4;
-constexpr int kFrameBorder = static_cast<int>(0x80000008);
 constexpr int kNameBoxLeft = 0xD0;
 constexpr int kNameBoxTop = 0x3C;
 constexpr int kNameBoxRight = 0x13C;
@@ -116,8 +90,6 @@ constexpr int kRightBoxHeight = 0x140;
 constexpr int kRightFrameLeft = 0x18E;
 constexpr int kRightFrameRight = 0x26A;
 constexpr int kRightFrameBottom = 0x19A;
-constexpr i32 kFaceAct = 0x232A;
-constexpr i32 kFirstFaceAction = 0x2D;
 constexpr std::array<int, 3> kFaceX = {0x14A, 0x1AE, 0x212};
 constexpr int kTopY = 0x3E;
 constexpr std::array<int, 3> kTopX = {0x17C, 0x1E0, 0x244};
@@ -264,7 +236,7 @@ void Menu::StatusFrame()
     const auto x = static_cast<u32>(owner.state.pointerX);
     const auto y = static_cast<u32>(owner.state.pointerY);
 
-    if ((this->clicks & kLeftClicks) != 0 && this->code == kSubpageCode && y < kFacesBottom && y > kFacesTop &&
+    if ((this->clicks & Menu::LeftClicks) != 0 && this->code == kSubpageCode && y < kFacesBottom && y > kFacesTop &&
         x < kFacesRight && x > kFacesLeft)
     {
         const auto face = static_cast<u16>((y - kFacesTop) / kFaceHeight);
@@ -280,7 +252,7 @@ void Menu::StatusFrame()
         } while (this->roleTab != face);
     }
 
-    if ((this->clicks & kRightClick) != 0)
+    if ((this->clicks & Menu::RightClick) != 0)
     {
         this->StatusCancel();
     }
@@ -290,16 +262,16 @@ void Menu::StatusFrame()
 void Menu::StatusNext()
 {
     Game& owner = this->game;
-    u16 role = static_cast<u16>((this->roleTab + 1) & kRoleMask);
+    u16 role = static_cast<u16>((this->roleTab + 1) & Menu::RoleMask);
 
     while (this->tabs[role].role == Menu::NoRole)
     {
-        role = static_cast<u16>((role + 1) & kRoleMask);
+        role = static_cast<u16>((role + 1) & Menu::RoleMask);
     }
 
     this->roleTab = role;
     this->StatusCompute();
-    owner.audio.PlaySound(kRoleSound, owner.config.soundVolume);
+    owner.audio.PlaySound(SoundEffects::RoleSound, owner.config.soundVolume);
 }
 
 // swd32.exe 0x0044A160: the party role before (the Up key)
@@ -311,12 +283,12 @@ void Menu::StatusPrevious()
 
     do
     {
-        role = static_cast<u16>((role - 1) & kRoleMask);
+        role = static_cast<u16>((role - 1) & Menu::RoleMask);
     } while (this->tabs[role].role == Menu::NoRole);
 
     this->roleTab = role;
     this->StatusCompute();
-    owner.audio.PlaySound(kRoleSound, owner.config.soundVolume);
+    owner.audio.PlaySound(SoundEffects::RoleSound, owner.config.soundVolume);
 }
 
 // swd32.exe 0x0044A250: Escape: the page closes
@@ -347,7 +319,7 @@ void Menu::StatusDrawBonus(int bonus, int x, int y)
 
     if (bonus < 0)
     {
-        color = static_cast<Pixel>(owner.painter.MakeColor(kLossRed, 0, 0));
+        color = static_cast<Pixel>(owner.painter.MakeColor(Menu::LossRed, 0, 0));
     }
 
     owner.smallFont.DrawText(
@@ -356,7 +328,7 @@ void Menu::StatusDrawBonus(int bonus, int x, int y)
         y,
         WinFormat(kBonusFormat, {static_cast<i32>(bonus <= 0 ? '-' : '+'), std::abs(bonus)}),
         color,
-        kPanelStyle
+        TextFont::BoldShadow
     );
 }
 
@@ -370,10 +342,14 @@ void Menu::StatusDraw()
     Game& owner = this->game;
     const StatusPage& page = this->status;
     const std::size_t role = std::min<std::size_t>(this->roleTab, Party::Roles - 1);
-    const auto color = static_cast<Pixel>(owner.painter.MakeColor(kTextRed, kTextGreen, kTextBlue));
-    const auto blue = static_cast<Pixel>(owner.painter.MakeColor(kBlueRed, kBlueGreen, kBlueBlue));
-    const auto red = static_cast<Pixel>(owner.painter.MakeColor(kRedRed, kRedGreen, kRedBlue));
-    const auto green = static_cast<Pixel>(owner.painter.MakeColor(kGreenRed, kGreenGreen, kGreenBlue));
+    const auto color = static_cast<Pixel>(owner.painter.MakeColor(Menu::TextRed, Menu::TextGreen, Menu::TextBlue));
+    const auto blue =
+        static_cast<Pixel>(owner.painter.MakeColor(Menu::ResistBlueRed, Menu::ResistBlueGreen, Menu::ResistBlueBlue));
+    const auto red =
+        static_cast<Pixel>(owner.painter.MakeColor(Menu::ResistRedRed, Menu::ResistRedGreen, Menu::ResistRedBlue));
+    const auto green = static_cast<Pixel>(
+        owner.painter.MakeColor(Menu::ResistGreenRed, Menu::ResistGreenGreen, Menu::ResistGreenBlue)
+    );
     ActState& panel = owner.battleMessages.panelAct;
     DrawWindowFrame(
         owner.painter,
@@ -384,7 +360,7 @@ void Menu::StatusDraw()
         kNameBoxRight,
         kNameBoxBottom,
         0,
-        kFrameBorder
+        Menu::FrameBorder
     );
     const Party::Name& name = owner.party.names[role];
     owner.mediumFont.DrawText(
@@ -393,7 +369,7 @@ void Menu::StatusDraw()
         kNameY,
         std::string_view(name.data(), strnlen(name.data(), name.size())),
         color,
-        kPanelStyle
+        TextFont::BoldShadow
     );
     FillBox(owner.painter, kLeftBoxX, kLeftBoxY, kLeftBoxWidth, kLeftBoxHeight, 0, 0, 0, FillMode::Quarter);
     DrawWindowFrame(
@@ -405,7 +381,7 @@ void Menu::StatusDraw()
         kLeftFrameRight,
         kLeftFrameBottom,
         0,
-        kFrameBorder
+        Menu::FrameBorder
     );
     FillBox(owner.painter, kRightBoxX, kLeftBoxY, kRightBoxWidth, kRightBoxHeight, 0, 0, 0, FillMode::Quarter);
     DrawWindowFrame(
@@ -417,13 +393,13 @@ void Menu::StatusDraw()
         kRightFrameRight,
         kRightFrameBottom,
         0,
-        kFrameBorder
+        Menu::FrameBorder
     );
-    this->face.id = kFaceAct;
+    this->face.id = Menu::FaceAct;
 
     for (std::size_t index = 0; index < kFaceX.size(); ++index)
     {
-        this->face.action = kFirstFaceAction + static_cast<i32>(index);
+        this->face.action = Menu::FirstFaceAction + static_cast<i32>(index);
         owner.actDrawer.Draw(this->face, kFaceX[index], kTopY);
     }
 
@@ -442,7 +418,7 @@ void Menu::StatusDraw()
             kTopY,
             WinFormat(kNumberFormat, {top[index]}),
             color,
-            kPanelStyle
+            TextFont::BoldShadow
         );
     }
 
@@ -453,7 +429,7 @@ void Menu::StatusDraw()
     auto drawLine = [&](std::string_view text, int bonus)
     {
         const int y = kLinesY + kLineHeight * line++;
-        font.DrawText(owner.drawSurface, kLinesX, y, text, color, kPanelStyle);
+        font.DrawText(owner.drawSurface, kLinesX, y, text, color, TextFont::BoldShadow);
         // The gains line up after the values (the formats pad them to four digits).
         const auto width = static_cast<int>(text.size()) * font.Advance() / 2;
         this->StatusDrawBonus(bonus, kLinesX + width, y + kBonusDown);
@@ -511,7 +487,7 @@ void Menu::StatusDraw()
     std::string element = Big5(kElement);
     element += Big5(kRoleElements[role]);
     drawLine(element, 0);
-    owner.mediumFont.DrawText(owner.drawSurface, kTableX, kTableTop, kResistances, color, kPanelStyle);
+    owner.mediumFont.DrawText(owner.drawSurface, kTableX, kTableTop, kResistances, color, TextFont::BoldShadow);
 
     for (std::size_t line = 0; line < kFirstColumn.size(); ++line)
     {
@@ -521,7 +497,7 @@ void Menu::StatusDraw()
             kTableTop + kTableLine * static_cast<int>(line + 1),
             kFirstColumn[line],
             color,
-            kPanelStyle
+            TextFont::BoldShadow
         );
     }
 
@@ -533,7 +509,7 @@ void Menu::StatusDraw()
             kTableTop + kTableLine * static_cast<int>(line + 1),
             kSecondColumn[line],
             color,
-            kPanelStyle
+            TextFont::BoldShadow
         );
     }
 
@@ -546,25 +522,25 @@ void Menu::StatusDraw()
 
         if (value == 0)
         {
-            text = std::string(kNoResistance);
+            text = std::string(Menu::NoResistance);
             shade = color;
         }
 
         if (value > 0)
         {
-            text = WinFormat(kWeakFormat, {static_cast<i32>(value)});
+            text = WinFormat(Menu::WeakFormat, {static_cast<i32>(value)});
             shade = red;
         }
 
-        if (value < 0 && value > kAbsorbFrom)
+        if (value < 0 && value > Menu::AbsorbFrom)
         {
-            text = WinFormat(kResistFormat, {-static_cast<i32>(value)});
+            text = WinFormat(Menu::ResistFormat, {-static_cast<i32>(value)});
             shade = blue;
         }
 
-        if (value <= kAbsorbFrom)
+        if (value <= Menu::AbsorbFrom)
         {
-            text = WinFormat(kAbsorbFormat, {kAbsorbFrom - static_cast<i32>(value)});
+            text = WinFormat(Menu::AbsorbFormat, {Menu::AbsorbFrom - static_cast<i32>(value)});
             shade = green;
         }
 
@@ -575,7 +551,7 @@ void Menu::StatusDraw()
             kTableLine * (index % kValuesPerColumn) + kValuesTableY,
             text,
             shade,
-            kPanelStyle
+            TextFont::BoldShadow
         );
     }
 

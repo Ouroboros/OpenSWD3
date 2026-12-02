@@ -40,7 +40,6 @@ constexpr i32 kSortedGlow = 0x23;  // InventoryPage::glow counts on from here af
 constexpr i32 kSortedGlowEnd = 0x26;
 
 // The objects with their own use.
-constexpr u16 kSaveItem = 0x2D9;
 constexpr u16 kBestiaryItem = 0x318;
 constexpr u16 kTownWarpItem = 0x2B9;
 constexpr u16 kExitWarpItem = 0x2B8;
@@ -51,9 +50,7 @@ constexpr int kTownWarpBlocked = GameState::FileNameA;
 constexpr int kExitWarpBlocked = GameState::FileNameB;
 constexpr int kHomeBlocked = GameState::Unk17;
 constexpr int kNoWarpMap = 0x16;
-constexpr i16 kWarpEvent = 0x52;
 constexpr u16 kHomeEvent = 0x51;
-constexpr u16 kWarpLeader = 1;
 constexpr i32 kTownsShown = 8;
 constexpr u32 kTileMask = 0xF;
 constexpr int kTileShift = 4;
@@ -65,7 +62,6 @@ constexpr u16 kUsedOnRole = 2;
 constexpr u16 kRedUse = 1;
 constexpr u32 kKeptKind = 0x20;      // ObjectData::kind: cannot be discarded
 constexpr u32 kNotSpentKind = 0x80;  // not used up
-constexpr u32 kWholeParty = 1;       // SkillScript::flags: the object works on every party role
 // The kinds of the categories 1..6 (swd32.exe 0x0049E328; category 0 lists the pending counts).
 constexpr std::array<u32, 7> kCategoryKinds = {0x8000, 0x1003, 0x1C, 0x08000040, 0x700, 0x800, 0x20};
 constexpr i32 kCategories = 7;
@@ -81,37 +77,22 @@ constexpr i16 kGoneMap = 0x3E8;  // the map of a follower sent away
 constexpr u32 kFollowerFlagsKept = 0x3FFF;
 constexpr i32 kDirectionMask = 3;
 
-// The clicks (Menu::clicks).
-constexpr u32 kSingleClick = 1;
-constexpr u32 kDoubleClick = 2;
-constexpr u32 kLeftClicks = 3;
-constexpr u32 kRightClick = 4;
-constexpr u32 kRightClicks = 0xC;
-constexpr u32 kAnyClicks = 0xF;
-
 // The sounds.
-constexpr int kMoveSound = 0x2E;
 constexpr int kSortSound = 0x2D;
-constexpr int kChosenSound = 0x8B;
-constexpr int kRefusedSound = 0x8C;
 constexpr int kSpentSound = 0xB8;
 
 // The list.
-constexpr int kItemRows = 0xD;
 constexpr u16 kListDown = 0x30;  // InventoryPage::arrows: frames the list's arrows stay pressed (bits 0..3, 4..7)
 constexpr u16 kListUp = 3;
 constexpr u16 kTownsDown = 0x3000;  // the towns' (bits 8..11, 12..15)
 constexpr u16 kTownsUp = 0x300;
 constexpr u16 kNibble = 0xF;
-constexpr i32 kDescriptionHidden = 0x1E0;  // Menu::descriptionTop
-constexpr i32 kDescriptionOpen = 0x100;    // Menu::descriptionSlide
+constexpr i32 kDescriptionOpen = 0x100;  // Menu::descriptionSlide
 constexpr i32 kDescriptionClose = -0x100;
 constexpr i32 kMenuBackground = 0x34;  // Menu::background actions
-constexpr i32 kItemsBackground = 0x43;
-constexpr i32 kBackgroundFrame = 4;  // the frame of the page that switches to it
-constexpr i32 kGrowFrames = 5;       // the boxes grow in over five frames
-constexpr i32 kBarFrame = 4;         // the scroll bar from this frame
-constexpr i32 kPressedOffset = -1;   // Menu::buttonPress
+constexpr i32 kBackgroundFrame = 4;    // the frame of the page that switches to it
+constexpr i32 kGrowFrames = 5;         // the boxes grow in over five frames
+constexpr i32 kBarFrame = 4;           // the scroll bar from this frame
 
 // The mouse areas.
 constexpr int kFollowersLeft = 0x138;
@@ -189,9 +170,6 @@ constexpr std::size_t kNoticeLines = 3;  // a refusal is drawn in three lines of
 constexpr std::size_t kNoticeLineBytes = 0x10;
 
 // The drawing.
-constexpr u32 kTextRed = 0x19;
-constexpr u32 kTextGreen = 0x17;
-constexpr u32 kTextBlue = 0x11;
 constexpr u32 kGrayRed = 0xD;
 constexpr u32 kGrayGreen = 0xD;
 constexpr u32 kGrayBlue = 9;
@@ -202,10 +180,6 @@ constexpr u32 kTargetRed = 0x1B;
 constexpr u32 kTargetGreen = 0x15;
 constexpr u32 kTargetBlue = 0xE;
 constexpr int kDim = -8;
-constexpr int kPanelStyle = 4;
-constexpr int kFrameBorder = static_cast<int>(0x80000008);
-constexpr int kHighlightRed = 0x14;
-constexpr int kHighlightGreen = 0xD;
 constexpr int kOtherHighlightRed = 0xC;
 constexpr int kOtherHighlightGreen = 5;
 constexpr int kListBoxX = 0xD0;
@@ -240,7 +214,6 @@ constexpr int kCategoryIconY = 0x61;
 constexpr int kCategoryIconStep = 0x20;
 constexpr int kListClipGrowth = 0x13A;
 constexpr int kListClipTop = 0x7C;
-constexpr i32 kPictureAction = 0x44;
 constexpr int kPictureX = 0x204;
 constexpr int kPictureY = 0x76;
 constexpr int kHelpClipX = 0xD4;
@@ -249,9 +222,6 @@ constexpr int kHelpClipWidth = 0x188;
 constexpr int kHelpClipHeight = 0x19;
 constexpr int kHelpTextX = 0xDA;
 constexpr int kHelpTextY = 0x1C4;
-constexpr i32 kButtonAction = 0x20;
-constexpr int kButtonX = 0x21C;
-constexpr int kButtonY = 0x1D4;
 constexpr int kNameX = 0xDC;
 constexpr int kNameY = 0x80;
 constexpr int kCountX = 0x17A;
@@ -314,18 +284,6 @@ constexpr int kAskTextY = 0xA4;
 constexpr int kAskAnswersX = 0x1C2;
 constexpr int kAskAnswersY = 0xBD;
 constexpr int kAskHighlightY = 0xBB;
-constexpr int kTownsBoxX = 0x190;
-constexpr int kTownsBoxY = 0xC4;
-constexpr int kTownsBoxWidth = 0xA2;
-constexpr int kTownsBoxHeight = 0xD0;
-constexpr int kTownsBoxBlue = 4;
-constexpr int kTownsX = 0x190;
-constexpr int kTownsY = 0xC2;
-constexpr int kTownHighlightX = 0x18B;
-constexpr int kTownHighlightWidth = 0xAC;
-constexpr int kTownsBarX = 0x226;
-constexpr int kTownsBarY = 0xD0;
-constexpr int kTownsBarHeight = 0xB8;
 constexpr int kNoticeX = 0x12C;
 constexpr int kNoticeY = 0xF0;
 constexpr int kNoticeWidth = 0xB0;
@@ -371,7 +329,7 @@ void Menu::ItemsFit()
 {
     Game& owner = this->game;
     this->description =
-        FitMenuList(this->itemList, this->itemObjects, kItemRows, owner.database, owner.databases.mapsData);
+        FitMenuList(this->itemList, this->itemObjects, Menu::ItemRows, owner.database, owner.databases.mapsData);
 }
 
 // The view moved in the list (the first node and the rows shown again, the arrows pressed, the row described)
@@ -380,10 +338,10 @@ void Menu::ItemsMoved(u16 arrows)
 {
     Game& owner = this->game;
     SkipItems(this->itemList.top, this->itemObjects, this->itemList.first);
-    CountShown(this->itemList.first, this->itemList.shown, kItemRows);
+    CountShown(this->itemList.first, this->itemList.shown, Menu::ItemRows);
     this->itemsPage.arrows |= arrows;
     this->unk4FC200 = static_cast<u16>(this->itemList.row);
-    owner.audio.PlaySound(kMoveSound, owner.config.soundVolume);
+    owner.audio.PlaySound(SoundEffects::MoveSound, owner.config.soundVolume);
     this->ItemsDescribe();
 }
 
@@ -402,7 +360,7 @@ void Menu::ItemsEnter()
     page.category = 0;
     page.unk4FD160 = 0;
     this->descriptionSlide = 0;
-    this->descriptionTop = kDescriptionHidden;
+    this->descriptionTop = Menu::DescriptionHidden;
     this->itemList.first = nullptr;
     this->itemList.count = 0;
     this->itemList.top = 0;
@@ -462,7 +420,7 @@ void Menu::ItemsFrame()
     u32 clicks = this->clicks;
     this->buttonPress = 0;
 
-    if ((code == kNoTownWarpCode || code == kNoExitWarpCode) && (clicks & kAnyClicks) != 0)
+    if ((code == kNoTownWarpCode || code == kNoExitWarpCode) && (clicks & Menu::AnyClicks) != 0)
     {
         this->code = kListCode;
         return;
@@ -480,14 +438,14 @@ void Menu::ItemsFrame()
         {
             page.followerRow = static_cast<i32>(static_cast<u32>(y - kFollowersTop) / kFollowerHeight);
 
-            if ((clicks & kLeftClicks) != 0)
+            if ((clicks & Menu::LeftClicks) != 0)
             {
                 this->ItemsSelect();
                 return;
             }
         }
 
-        if ((clicks & kRightClick) == 0)
+        if ((clicks & Menu::RightClick) == 0)
         {
             boxes = false;
         }
@@ -507,14 +465,14 @@ void Menu::ItemsFrame()
         {
             page.unk4FD148 = (x - kChoicesLeft) / kChoiceWidth;
 
-            if ((clicks & kLeftClicks) != 0)
+            if ((clicks & Menu::LeftClicks) != 0)
             {
                 this->ItemsSelect();
                 return;
             }
         }
 
-        if ((clicks & kRightClick) == 0)
+        if ((clicks & Menu::RightClick) == 0)
         {
             boxes = false;
         }
@@ -535,13 +493,13 @@ void Menu::ItemsFrame()
         {
             page.discardChoice = (x - kDiscardLeft) / kDiscardWidth;
 
-            if ((clicks & kLeftClicks) != 0)
+            if ((clicks & Menu::LeftClicks) != 0)
             {
                 this->ItemsSelect();
                 return;
             }
 
-            if ((clicks & kRightClicks) != 0)
+            if ((clicks & Menu::RightClicks) != 0)
             {
                 this->ItemsCancel();
                 return;
@@ -553,9 +511,9 @@ void Menu::ItemsFrame()
         if (static_cast<u32>(y) < kButtonBottom && static_cast<u32>(y) > kButtonTop &&
             static_cast<u32>(x) < kButtonRight && static_cast<u32>(x) > kButtonLeft)
         {
-            this->buttonPress = kPressedOffset;
+            this->buttonPress = Menu::PressedOffset;
 
-            if ((clicks & kLeftClicks) != 0)
+            if ((clicks & Menu::LeftClicks) != 0)
             {
                 owner.input.PressKey(owner.config.keys[static_cast<std::size_t>(Button::F1)]);
                 code = this->code;
@@ -563,11 +521,11 @@ void Menu::ItemsFrame()
             }
         }
 
-        if (y < kModesBottom && y > kModesTop && x < kModesRight && x > kModesLeft && (clicks & kLeftClicks) != 0)
+        if (y < kModesBottom && y > kModesTop && x < kModesRight && x > kModesLeft && (clicks & Menu::LeftClicks) != 0)
         {
             if ((x - kModesLeft) / kModeWidth == 1)
             {
-                if ((clicks & kSingleClick) != 0)
+                if ((clicks & Menu::LeftClick) != 0)
                 {
                     this->mode = kSortMode;
                     this->ItemsSelect();
@@ -580,14 +538,14 @@ void Menu::ItemsFrame()
                     this->mode = kUseMode;
                 }
             }
-            else if ((clicks & kSingleClick) != 0)
+            else if ((clicks & Menu::LeftClick) != 0)
             {
                 const int step = (x - kModesLeft) / kModeStep;
 
                 if (static_cast<u32>(step % kModeSteps) < kModeGap)
                 {
                     this->mode = static_cast<u16>(step / kModeSteps + kUseMode);
-                    owner.audio.PlaySound(kMoveSound, owner.config.soundVolume);
+                    owner.audio.PlaySound(SoundEffects::MoveSound, owner.config.soundVolume);
                 }
             }
             else
@@ -601,7 +559,7 @@ void Menu::ItemsFrame()
 
     if (code == kListCode)
     {
-        if ((clicks & kLeftClicks) != 0 && y < kCategoriesBottom && y > kCategoriesTop && x < kCategoriesRight &&
+        if ((clicks & Menu::LeftClicks) != 0 && y < kCategoriesBottom && y > kCategoriesTop && x < kCategoriesRight &&
             x > kCategoriesLeft && page.category != (x - kCategoriesLeft) >> kCategoryShift)
         {
             page.category = (x - kCategoriesLeft) / kCategoryWidth + 1;
@@ -611,7 +569,7 @@ void Menu::ItemsFrame()
 
         if (y < kRowsBottom && y > kRowsTop && x < kRowsRight && x > kRowsLeft)
         {
-            if ((clicks & kSingleClick) != 0)
+            if ((clicks & Menu::LeftClick) != 0)
             {
                 const int row = (y - kRowsTop) / kRowHeight;
 
@@ -621,14 +579,14 @@ void Menu::ItemsFrame()
                     {
                         this->itemList.row = row;
                         this->ItemsDescribe();
-                        owner.audio.PlaySound(kMoveSound, owner.config.soundVolume);
+                        owner.audio.PlaySound(SoundEffects::MoveSound, owner.config.soundVolume);
                     }
 
                     return;
                 }
             }
 
-            if ((clicks & kDoubleClick) != 0)
+            if ((clicks & Menu::DoubleClick) != 0)
             {
                 this->ItemsSelect();
                 return;
@@ -643,7 +601,7 @@ void Menu::ItemsFrame()
         y -= page.unk4FD148;
         int role = 0;
 
-        if ((clicks & kLeftClicks) != 0)
+        if ((clicks & Menu::LeftClicks) != 0)
         {
             for (int step = y / kItemHeight; step > 0; --step)
             {
@@ -666,7 +624,7 @@ void Menu::ItemsFrame()
             return;
         }
 
-        if ((clicks & kRightClicks) != 0)
+        if ((clicks & Menu::RightClicks) != 0)
         {
             this->ItemsCancel();
             return;
@@ -682,7 +640,9 @@ void Menu::ItemsFrame()
         {
             towns = true;
         }
-        else if (this->itemList.count > kItemRows && static_cast<u32>(x) < kBarRight && static_cast<u32>(x) > kBarLeft)
+        else if (
+            this->itemList.count > Menu::ItemRows && static_cast<u32>(x) < kBarRight && static_cast<u32>(x) > kBarLeft
+        )
         {
             const MenuScrollBar& bar = this->scrollBar;
 
@@ -727,7 +687,7 @@ void Menu::ItemsFrame()
 
                 if (row == this->townRow)
                 {
-                    if ((this->clicks & kDoubleClick) != 0)
+                    if ((this->clicks & Menu::DoubleClick) != 0)
                     {
                         this->ItemsSelect();
                     }
@@ -735,7 +695,7 @@ void Menu::ItemsFrame()
                     return;
                 }
 
-                if ((this->clicks & kLeftClicks) != 0)
+                if ((this->clicks & Menu::LeftClicks) != 0)
                 {
                     this->townRow = row;
                 }
@@ -769,7 +729,7 @@ void Menu::ItemsFrame()
         return;
     }
 
-    if ((this->clicks & kRightClick) != 0)
+    if ((this->clicks & Menu::RightClick) != 0)
     {
         this->ItemsCancel();
     }
@@ -796,7 +756,7 @@ void Menu::ItemsDown()
                 break;
             }
 
-            this->descriptionTop = kDescriptionHidden;
+            this->descriptionTop = Menu::DescriptionHidden;
             this->descriptionSlide = 0;
             ListDown(this->itemList.count, this->itemList.top, this->itemList.row, this->itemList.shown);
             this->ItemsMoved(kListDown);
@@ -804,7 +764,7 @@ void Menu::ItemsDown()
 
         case kRoleCode:
             page.target = NextRole(this->tabs, page.target, 1);
-            owner.audio.PlaySound(kMoveSound, owner.config.soundVolume);
+            owner.audio.PlaySound(SoundEffects::MoveSound, owner.config.soundVolume);
             break;
 
         case kDiscardCode:
@@ -856,7 +816,7 @@ void Menu::ItemsUp()
                 break;
             }
 
-            this->descriptionTop = kDescriptionHidden;
+            this->descriptionTop = Menu::DescriptionHidden;
             this->descriptionSlide = 0;
             ListUp(this->itemList.top, this->itemList.row);
             this->ItemsMoved(kListUp);
@@ -864,7 +824,7 @@ void Menu::ItemsUp()
 
         case kRoleCode:
             page.target = NextRole(this->tabs, page.target, -1);
-            owner.audio.PlaySound(kMoveSound, owner.config.soundVolume);
+            owner.audio.PlaySound(SoundEffects::MoveSound, owner.config.soundVolume);
             break;
 
         case kDiscardCode:
@@ -916,13 +876,19 @@ void Menu::ItemsPageDown()
                 break;
             }
 
-            ListPageDown(this->itemList.count, this->itemList.top, this->itemList.row, this->itemList.shown, kItemRows);
+            ListPageDown(
+                this->itemList.count,
+                this->itemList.top,
+                this->itemList.row,
+                this->itemList.shown,
+                Menu::ItemRows
+            );
             this->ItemsMoved(kListDown);
             break;
 
         case kRoleCode:
             page.target = NextRole(this->tabs, Menu::Tabs, -1);
-            owner.audio.PlaySound(kMoveSound, owner.config.soundVolume);
+            owner.audio.PlaySound(SoundEffects::MoveSound, owner.config.soundVolume);
             break;
 
         case kDiscardCode:
@@ -976,13 +942,13 @@ void Menu::ItemsPageUp()
                 break;
             }
 
-            ListPageUp(this->itemList.top, this->itemList.row, kItemRows);
+            ListPageUp(this->itemList.top, this->itemList.row, Menu::ItemRows);
             this->ItemsMoved(kListUp);
             break;
 
         case kRoleCode:
             page.target = NextRole(this->tabs, -1, 1);
-            owner.audio.PlaySound(kMoveSound, owner.config.soundVolume);
+            owner.audio.PlaySound(SoundEffects::MoveSound, owner.config.soundVolume);
             break;
 
         case kDiscardCode:
@@ -1014,7 +980,7 @@ void Menu::ItemsCategory(int step)
 {
     Game& owner = this->game;
     InventoryPage& page = this->itemsPage;
-    this->descriptionTop = kDescriptionHidden;
+    this->descriptionTop = Menu::DescriptionHidden;
     this->descriptionSlide = 0;
     this->ItemsReturn();
 
@@ -1031,7 +997,7 @@ void Menu::ItemsCategory(int step)
     }
 
     this->ItemsFill();
-    owner.audio.PlaySound(kMoveSound, owner.config.soundVolume);
+    owner.audio.PlaySound(SoundEffects::MoveSound, owner.config.soundVolume);
     this->ItemsDescribe();
 }
 
@@ -1169,7 +1135,7 @@ void Menu::ItemsEnd()
             this->mode = kUseMode;
         }
 
-        owner.audio.PlaySound(kMoveSound, owner.config.soundVolume);
+        owner.audio.PlaySound(SoundEffects::MoveSound, owner.config.soundVolume);
     }
 
     this->itemsPage.glow = this->mode;
@@ -1193,14 +1159,14 @@ void Menu::ItemsUse(ItemNode& node)
 
     if ((node.record.data.usableBy & kUsableMask) == 0)
     {
-        owner.audio.PlaySound(kRefusedSound, owner.config.soundVolume);
+        owner.audio.PlaySound(SoundEffects::RefusedSound, owner.config.soundVolume);
         this->ItemsFit();
         return;
     }
 
     switch (node.id)
     {
-        case kSaveItem:
+        case Menu::SaveItem:
             this->ItemsSave();
             owner.menuMode = Menu::ItemSaveMode;
             owner.saveScreenPage = 1;
@@ -1218,7 +1184,7 @@ void Menu::ItemsUse(ItemNode& node)
             if (owner.state.GameFlag(kTownWarpBlocked) || owner.scene.townWarpAllowed != 1)
             {
                 this->code = kNoTownWarpCode;
-                owner.audio.PlaySound(kRefusedSound, owner.config.soundVolume);
+                owner.audio.PlaySound(SoundEffects::RefusedSound, owner.config.soundVolume);
                 return;
             }
 
@@ -1243,7 +1209,7 @@ void Menu::ItemsUse(ItemNode& node)
             if (warp == 0)
             {
                 this->code = kNoExitWarpCode;
-                owner.audio.PlaySound(kRefusedSound, owner.config.soundVolume);
+                owner.audio.PlaySound(SoundEffects::RefusedSound, owner.config.soundVolume);
                 return;
             }
 
@@ -1253,7 +1219,7 @@ void Menu::ItemsUse(ItemNode& node)
                 MapsWord(maps, warp),
                 MapsWord(maps, warp + sizeof(u16)),
                 MapsWord(maps, warp + 2 * sizeof(u16)),
-                kWarpEvent
+                Menu::WarpEvent
             );
             this->ItemsLeave();
             owner.menuState = Game::NoMenu;
@@ -1278,7 +1244,7 @@ void Menu::ItemsUse(ItemNode& node)
         {
             if (owner.currentMap == kNoWarpMap || owner.state.GameFlag(kHomeBlocked))
             {
-                owner.audio.PlaySound(kRefusedSound, owner.config.soundVolume);
+                owner.audio.PlaySound(SoundEffects::RefusedSound, owner.config.soundVolume);
                 return;
             }
 
@@ -1287,7 +1253,7 @@ void Menu::ItemsUse(ItemNode& node)
             leader.eventOffset = 0;
             leader.eventCursor = 0;
             leader.event = kHomeEvent;
-            leader.id = kWarpLeader;
+            leader.id = Menu::WarpLeader;
             leader.x = player.x;
             owner.scene.returnColumn = static_cast<i32>(static_cast<u32>(player.x) >> kTileShift);
             owner.scene.returnRow = static_cast<i32>(static_cast<u32>(player.y) >> kTileShift);
@@ -1309,10 +1275,10 @@ void Menu::ItemsUse(ItemNode& node)
     SkillScript& script = this->skills.skill;
     script = SkillScript{};
 
-    if (!owner.database.LoadSkill(script, node.record.data.skillScript) || (script.flags & kWholeParty) == 0)
+    if (!owner.database.LoadSkill(script, node.record.data.skillScript) || (script.flags & Menu::WholeParty) == 0)
     {
         this->code = kRoleCode;
-        owner.audio.PlaySound(kChosenSound, owner.config.soundVolume);
+        owner.audio.PlaySound(SoundEffects::ChosenSound, owner.config.soundVolume);
         this->ItemsFit();
         return;
     }
@@ -1379,7 +1345,7 @@ void Menu::ItemsSelect()
                 }
                 else
                 {
-                    owner.audio.PlaySound(kRefusedSound, owner.config.soundVolume);
+                    owner.audio.PlaySound(SoundEffects::RefusedSound, owner.config.soundVolume);
                 }
             }
 
@@ -1407,7 +1373,7 @@ void Menu::ItemsSelect()
                         this->code = kListCode;
                     }
 
-                    owner.audio.PlaySound(kChosenSound, owner.config.soundVolume);
+                    owner.audio.PlaySound(SoundEffects::ChosenSound, owner.config.soundVolume);
                 }
             }
             else if (this->mode == kDiscardMode && chosen != nullptr && chosen->id != ItemNode::Empty)
@@ -1419,7 +1385,7 @@ void Menu::ItemsSelect()
                 else
                 {
                     AddItem(this->itemObjects, chosen->id, -1, ItemCountMode::Pending, owner.database);
-                    owner.audio.PlaySound(kChosenSound, owner.config.soundVolume);
+                    owner.audio.PlaySound(SoundEffects::ChosenSound, owner.config.soundVolume);
                 }
             }
 
@@ -1491,7 +1457,7 @@ void Menu::ItemsSelect()
             if (index < this->towns.size())
             {
                 const MenuTown town = this->towns[index];
-                this->Warp(town.map, town.x, town.y, kWarpEvent);
+                this->Warp(town.map, town.x, town.y, Menu::WarpEvent);
             }
 
             this->ItemsFreeTowns();
@@ -1581,7 +1547,7 @@ void Menu::ItemsDrawNotice(Pixel color)
             kNoticeY + kNoticeLineHeight * static_cast<int>(line),
             part,
             color,
-            kPanelStyle
+            TextFont::BoldShadow
         );
     }
 }
@@ -1615,7 +1581,7 @@ void Menu::ItemsDrawFollowers(Pixel color, std::string& line)
         kFollowersFrameRight,
         kFollowerHeight * page.followers + kFollowersFrameTop,
         0,
-        kFrameBorder
+        Menu::FrameBorder
     );
 
     // One record for all of them, as the original: a follower missing from the table keeps the one before it (the
@@ -1636,7 +1602,7 @@ void Menu::ItemsDrawFollowers(Pixel color, std::string& line)
             shift + offset + kFollowerTextY,
             WinFormat(kFollowerFormat, {follower, line}),
             color,
-            kPanelStyle
+            TextFont::BoldShadow
         );
 
         if (page.followerRow == follower)
@@ -1647,8 +1613,8 @@ void Menu::ItemsDrawFollowers(Pixel color, std::string& line)
                 offset + kFollowerFaceY,
                 kFollowerHighlightWidth,
                 kRowHeight,
-                kHighlightRed,
-                kHighlightGreen,
+                Menu::HighlightRed,
+                Menu::HighlightGreen,
                 0,
                 FillMode::Gradient
             );
@@ -1681,19 +1647,20 @@ void Menu::ItemsDrawFollowers(Pixel color, std::string& line)
         kAskFrameRight,
         top + kAskFrameBottom,
         0,
-        kFrameBorder
+        Menu::FrameBorder
     );
     line = Big5(page.followerPresent != 0 ? kRecallQuestion : kCallQuestion);
-    owner.largeFont.DrawText(owner.drawSurface, kAskTextX, top + kAskTextY, line, color, kPanelStyle);
-    owner.largeFont.DrawText(owner.drawSurface, kAskAnswersX, top + kAskAnswersY, kConfirmGiveUp, color, kPanelStyle);
+    owner.largeFont.DrawText(owner.drawSurface, kAskTextX, top + kAskTextY, line, color, TextFont::BoldShadow);
+    owner.largeFont
+        .DrawText(owner.drawSurface, kAskAnswersX, top + kAskAnswersY, kConfirmGiveUp, color, TextFont::BoldShadow);
     FillBox(
         painter,
         (page.unk4FD148 != 0 ? kChoiceWidth : 0) + kChoicesLeft,
         top + kAskHighlightY,
         kChoiceWidth,
         kRowHeight,
-        kHighlightRed,
-        kHighlightGreen,
+        Menu::HighlightRed,
+        Menu::HighlightGreen,
         0,
         FillMode::Gradient
     );
@@ -1705,17 +1672,17 @@ void Menu::ItemsDrawTowns(Pixel color)
     Game& owner = this->game;
     InventoryPage& page = this->itemsPage;
     this->DrawBox(
-        kTownsBoxX,
-        kTownsBoxY,
-        kTownsBoxWidth,
-        kTownsBoxHeight,
+        Menu::TownsBoxX,
+        Menu::TownsBoxY,
+        Menu::TownsBoxWidth,
+        Menu::TownsBoxHeight,
         static_cast<int>(FillMode::Eighth),
         0,
         0,
-        kTownsBoxBlue
+        Menu::TownsBoxBlue
     );
 
-    for (int row = 0, y = kTownsY; row < this->townShown; ++row, y += kTownHeight)
+    for (int row = 0, y = Menu::TownsY; row < this->townShown; ++row, y += kTownHeight)
     {
         const auto index = static_cast<std::size_t>(this->townTop + row);
 
@@ -1724,18 +1691,19 @@ void Menu::ItemsDrawTowns(Pixel color)
             break;
         }
 
-        owner.largeFont.DrawText(owner.drawSurface, kTownsX, y + 2, this->towns[index].name, color, kPanelStyle);
+        owner.largeFont
+            .DrawText(owner.drawSurface, Menu::TownsX, y + 2, this->towns[index].name, color, TextFont::BoldShadow);
 
         if (row == this->townRow)
         {
             FillBox(
                 owner.painter,
-                kTownHighlightX,
+                Menu::TownHighlightX,
                 y,
-                kTownHighlightWidth,
+                Menu::TownHighlightWidth,
                 kRowHeight,
-                kHighlightRed,
-                kHighlightGreen,
+                Menu::HighlightRed,
+                Menu::HighlightGreen,
                 0,
                 FillMode::Gradient
             );
@@ -1767,7 +1735,7 @@ void Menu::ItemsDrawTowns(Pixel color)
     const auto count = static_cast<double>(this->towns.size());
     const auto to = static_cast<float>(static_cast<double>(this->townShown + this->townTop) / count);
     const auto from = static_cast<float>(static_cast<double>(this->townTop) / count);
-    this->DrawScrollBar(kTownsBarX, kTownsBarY, kTownsBarHeight, arrows, from, to, this->townBar);
+    this->DrawScrollBar(Menu::TownsBarX, Menu::TownsBarY, Menu::TownsBarHeight, arrows, from, to, this->townBar);
 }
 
 // swd32.exe 0x00447100: the items page (nothing while the save slots are shown; the bestiary when its book opened it).
@@ -1788,7 +1756,7 @@ void Menu::ItemsDraw()
         return;
     }
 
-    const auto color = static_cast<Pixel>(painter.MakeColor(kTextRed, kTextGreen, kTextBlue));
+    const auto color = static_cast<Pixel>(painter.MakeColor(Menu::TextRed, Menu::TextGreen, Menu::TextBlue));
     Pixel textColor = color;
     const auto gray = static_cast<Pixel>(painter.MakeColor(kGrayRed, kGrayGreen, kGrayBlue));
     const auto red = static_cast<Pixel>(painter.MakeColor(kRedRed, kRedGreen, kRedBlue));
@@ -1846,7 +1814,7 @@ void Menu::ItemsDraw()
             kListFrameRight,
             kListBoxGrowth * grownParts / kGrowParts + kListFrameTop,
             0,
-            kFrameBorder
+            Menu::FrameBorder
         );
         FillBox(painter, kHelpBoxX, kHelpBoxY, kHelpBoxWidth, kHelpBoxHeight, 0, 0, kHelpBoxBlue, FillMode::Quarter);
         DrawWindowFrame(
@@ -1858,7 +1826,7 @@ void Menu::ItemsDraw()
             kHelpFrameRight,
             kHelpFrameBottom,
             0,
-            kFrameBorder
+            Menu::FrameBorder
         );
         grown = grownParts;
     }
@@ -1889,7 +1857,7 @@ void Menu::ItemsDraw()
             raise + kTabY,
             kModeLabels[static_cast<std::size_t>(tab)],
             tabColor,
-            kPanelStyle
+            TextFont::BoldShadow
         );
     }
 
@@ -1929,17 +1897,24 @@ void Menu::ItemsDraw()
                 if (node->record.data.act != 0)
                 {
                     this->gauge.id = node->record.data.act;
-                    this->gauge.action = kPictureAction;
+                    this->gauge.action = Menu::PictureAction;
                     owner.actDrawer.Draw(this->gauge, kPictureX, kPictureY);
                 }
 
                 owner.mediumFont.SetClip(kHelpClipX, kHelpClipY, kHelpClipWidth, kHelpClipHeight);
-                owner.mediumFont
-                    .DrawText(owner.drawSurface, kHelpTextX, kHelpTextY, this->description, color, kPanelStyle);
+                owner.mediumFont.DrawText(
+                    owner.drawSurface,
+                    kHelpTextX,
+                    kHelpTextY,
+                    this->description,
+                    color,
+                    TextFont::BoldShadow
+                );
                 owner.mediumFont.SetClip(0, 0, Display::Width, Display::Height);
                 this->buttonAct.id = Scene::InterfaceAct;
-                this->buttonAct.action = kButtonAction;
-                owner.actDrawer.Draw(this->buttonAct, this->buttonPress + kButtonX, this->buttonPress + kButtonY);
+                this->buttonAct.action = Menu::ButtonAction;
+                owner.actDrawer
+                    .Draw(this->buttonAct, this->buttonPress + Menu::ButtonX, this->buttonPress + Menu::ButtonY);
                 shift = -1;
             }
 
@@ -1965,8 +1940,14 @@ void Menu::ItemsDraw()
 
             const i32 count = page.category == 0 ? node->pending : node->count;
             line = WinFormat(kNameFormat, {ObjectName(node->record)});
-            owner.largeFont
-                .DrawText(owner.drawSurface, shift + kNameX, offset + shift + kNameY, line, rowColor, kPanelStyle);
+            owner.largeFont.DrawText(
+                owner.drawSurface,
+                shift + kNameX,
+                offset + shift + kNameY,
+                line,
+                rowColor,
+                TextFont::BoldShadow
+            );
 
             if (node->id != ItemNode::Empty)
             {
@@ -1976,7 +1957,7 @@ void Menu::ItemsDraw()
                     offset + shift + kCountY,
                     WinFormat(kCountFormat, {count}),
                     rowColor,
-                    kPanelStyle
+                    TextFont::BoldShadow
                 );
             }
 
@@ -1989,8 +1970,8 @@ void Menu::ItemsDraw()
                     offset + kNameY,
                     kHighlightWidth,
                     kRowHeight,
-                    open ? kHighlightRed : kOtherHighlightRed,
-                    open ? kHighlightGreen : kOtherHighlightGreen,
+                    open ? Menu::HighlightRed : kOtherHighlightRed,
+                    open ? Menu::HighlightGreen : kOtherHighlightGreen,
                     0,
                     FillMode::Gradient
                 );
@@ -2000,7 +1981,7 @@ void Menu::ItemsDraw()
     else
     {
         line = Big5(kNoItems);
-        owner.largeFont.DrawText(owner.drawSurface, kNameX, kNameY, line, color, kPanelStyle);
+        owner.largeFont.DrawText(owner.drawSurface, kNameX, kNameY, line, color, TextFont::BoldShadow);
     }
 
     owner.largeFont.SetClip(0, 0, Display::Width, Display::Height);
@@ -2021,7 +2002,7 @@ void Menu::ItemsDraw()
             page.arrows = static_cast<u16>(page.arrows - (1u << 4));
         }
 
-        if (this->itemList.count > kItemRows)
+        if (this->itemList.count > Menu::ItemRows)
         {
             const auto count = static_cast<double>(this->itemList.count);
             const auto to = static_cast<float>(static_cast<double>(this->itemList.top + this->itemList.shown) / count);
@@ -2061,7 +2042,7 @@ void Menu::ItemsDraw()
             kRoleFrameRight,
             top + kRoleFrameBottom,
             0,
-            kFrameBorder
+            Menu::FrameBorder
         );
         int y = top;
 
@@ -2093,7 +2074,7 @@ void Menu::ItemsDraw()
                 y + shift + kRoleNameDown,
                 std::string_view(name.data(), strnlen(name.data(), name.size())),
                 textColor,
-                kPanelStyle
+                TextFont::BoldShadow
             );
 
             if (role == page.target && this->code == kRoleCode)
@@ -2104,8 +2085,8 @@ void Menu::ItemsDraw()
                     y + kRoleHighlightDown,
                     kRoleHighlightWidth,
                     kRoleHighlightHeight,
-                    kHighlightRed,
-                    kHighlightGreen,
+                    Menu::HighlightRed,
+                    Menu::HighlightGreen,
                     0,
                     FillMode::Gradient
                 );
@@ -2134,15 +2115,21 @@ void Menu::ItemsDraw()
             top + kDiscardTop,
             kDiscardWidth,
             kDiscardHighlightHeight,
-            kHighlightRed,
-            kHighlightGreen,
+            Menu::HighlightRed,
+            Menu::HighlightGreen,
             0,
             FillMode::Gradient
         );
+        owner.largeFont.DrawText(
+            owner.drawSurface,
+            kDiscardLeft,
+            top + kDiscardBoxY,
+            kDiscardQuestion,
+            textColor,
+            TextFont::BoldShadow
+        );
         owner.largeFont
-            .DrawText(owner.drawSurface, kDiscardLeft, top + kDiscardBoxY, kDiscardQuestion, textColor, kPanelStyle);
-        owner.largeFont
-            .DrawText(owner.drawSurface, kDiscardLeft, top + kDiscardAnswersY, kYesNo, textColor, kPanelStyle);
+            .DrawText(owner.drawSurface, kDiscardLeft, top + kDiscardAnswersY, kYesNo, textColor, TextFont::BoldShadow);
     }
 
     if (const ItemNode* chosen = ItemAfter(this->itemList.top + this->itemList.row, this->itemObjects);
@@ -2170,7 +2157,7 @@ void Menu::ItemsDraw()
 
     if (elapsed == kBackgroundFrame)
     {
-        this->background.action = kItemsBackground;
+        this->background.action = Menu::ItemsBackground;
     }
 }
 
@@ -2180,14 +2167,14 @@ void Menu::ItemsCountShown()
 {
     InventoryPage& page = this->itemsPage;
 
-    for (std::size_t row = 0; row < kItemRows; ++row)
+    for (std::size_t row = 0; row < Menu::ItemRows; ++row)
     {
         page.rowNumbers[row] = static_cast<u16>(InventoryPage::FirstRowNumber + row);
     }
 
     this->itemList.shown = 0;
 
-    for (const ItemNode* node = this->itemList.first; node != nullptr && this->itemList.shown < kItemRows;
+    for (const ItemNode* node = this->itemList.first; node != nullptr && this->itemList.shown < Menu::ItemRows;
          node = node->next.get())
     {
         ++this->itemList.shown;
