@@ -96,7 +96,8 @@ SDL3与FFmpeg由构建脚本自行下载源码并构建，不查找或复用本�
 - 类型（class、struct、enum class、别名）、函数与成员函数用 PascalCase，例如 `TextFont`、`DrawGlyph`。
 - 成员变量、局部变量与参数用 camelCase，不加前缀或后缀：不用 `m_`、`g_`、`s_`、尾下划线，也不用匈牙利前缀（`dw`、`n`、`p`、`lp`、`sz`、`b`、`h` 等）。
 - 不带限定名使用的常量（命名空间作用域与函数内的 `constexpr`）用 `k` 加 PascalCase，例如 `kTableEnd`；经类型限定使用的常量（类内 `static constexpr`、枚举值）用 PascalCase，不加 `k`，例如 `Display::Width`、`TalkWindow::Typed`。
-- 属于某个类型字段的取值（旗标位、掩码、模式、种类、特殊值）写在该类型内：成组的位与掩码写成类型内带底层类型的 `enum`（例如 `enum Flag : u32`，用法 `Role::Solid`），封闭的取值集合写成 `enum class`，单个特殊值写成 `static constexpr`。不为常量另建命名空间。
+- 属于某个类型字段的取值（旗标位、掩码、模式、种类、特殊值）写在该类型内：成组的位与掩码写成类型内带底层类型的 `enum`（例如 `enum Flag : u32`，用法 `Role::Solid`），封闭的取值集合写成 `enum class`，单个特殊值写成 `static constexpr`。跨文件共享常量遵循四层归属：L1 所属类型静态成员/枚举 → L2 封闭领域值表 → L3 既有模块内部头 → L4 单文件匿名命名空间私有；严禁新建大杂烩式 `*_constants.h` 或伪常量命名空间。
+- 具名常量只用于有领域含义的魔数，不为纯数学因子（如 `2`、`0.5`、`1`、`0`、`-1`）造 `kHalf`/`kTwo`/`kThird` 等无意义数字别名，也不为已有具名常量建纯透传别名（除非局部承载不同领域语义映射）；界面布局等单页内聚常量组留在各自 `.cpp` 内，不拆散硬抽。
 - 命名空间用小写（`swd3`）；文件与目录用小写下划线（`text_font.cpp`）。
 - 名字表达含义；原地址只写在注释里，不进入标识符。
 - 整数类型用项目别名（src/core/types.h）：`u8`、`u16`、`u32`、`u64`、`i8`、`i16`、`i32`、`i64`，不写 `std::uint16_t` 等；不用宽度随平台变化的 `long`、`unsigned long`，也不用返回它们的函数（如 `std::lround`，改用 `std::round` 再转换），只在 C 库或系统接口的参数处按签名转换；显示像素用 `Pixel`。有领域含义的值优先定义具名类型（结构体、`enum class` 或别名）。这些基础别名沿用标准库式的小写，是类型名 PascalCase 规则的例外。
@@ -106,7 +107,8 @@ SDL3与FFmpeg由构建脚本自行下载源码并构建，不查找或复用本�
 - 在成员函数内访问本类成员变量与成员函数一律显式写 `this->`，例如 `this->width`、`this->Present(screen)`。静态成员与类内常量用类名限定，例如 `Display::Width`。
 - 每个还原函数的定义前写 `// swd32.exe 0x<地址>` 注释，可附简要说明（行为、保留的原有BUG、偏差）。默认实现的构造函数也写出定义以附注释。
 - 用 C++ 类型转换（`static_cast` 等），不用 C 风格转换；不用裸 `new`／`delete` 与 `malloc`／`free`，用容器与 `std::unique_ptr`；不用宏（单元测试框架除外）。
-- 头文件用 `#pragma once`，不在头文件中写 `using namespace`。
+- 头文件用 `#pragma once`，不在头文件中写 `using namespace`。坚持显式细粒度 IWYU（Include What You Use），不新建 `*_common.h`/`*_all.h` 类模块聚合头；`#include` 按“自有配对头 → 标准库 → 第三方库 → 工程头”分组且组内按字典序排列（严格跳过平台顺序敏感头与 `#if`/`#ifdef` 条件编译块），定期排查并清理确认不再被引用的标准库头与项目头（可结合 `/opt/llvm/bin/clang-tidy --checks=-*,misc-include-cleaner -p build/linux` 检查，保留 `SDL3/SDL.h`、`SDL3/SDL_main.h` 等官方公共入口头，须经 Linux 与 Windows 双平台编译验证）；删除常量或函数时同步清理其说明注释以免遗留孤儿注释。
+- 跨文件重复辅助函数的收拢遵循“避免过度内联与避免过度抽象”平衡门槛：L1 所属类型成员函数满足 `≥ 5 行且 ≥ 2 处` 或 `≥ 3 处` 非平凡重复时收拢到所属类型；L3 模块工具头自由函数需满足 `≥ 5–8 行且 ≥ 3 处`；1–3 行短包装以及对位语义、判空或原样偏差敏感的片段留在本地。任何代码整理必须恪守零行为变更红线（保持浮点字面量/位语义、结构体布局与原样偏差不变）。
 - 字符串不用 `char*`／`const char*`／`char[]` 表示：参数与成员用 `std::string_view`、`std::string`，常量用 `constexpr std::string_view`。中文文本一律以繁体 UTF-8 的 `u8"…"` 字面量写出（`constexpr std::u8string_view kLeLe = u8"樂樂";`），不写八进制或十六进制转义；接口一律以 UTF-8（`std::u8string_view`／`std::u8string`）接收文本，不以 Big5 作参数：需要 Big5 的实现（如字形绘制、与游戏数据或 exe 字节比较）在内部经 `Big5()`（src/text/big5.h，CP950 表）转换，调试输出、错误框等直接使用 UTF-8；调用处不得写 `Big5(...)` 再传给接口。游戏数据中读出的 Big5 字节按数据处理，显示或输出前在接口内部转换。测试按转换结果与 exe 字节比对。只有系统 API 边界（SDL、fopen、getenv）可以就地取 `.c_str()`／`.data()`。
 - 缩进 4 空格，行宽 120；`switch` 的 `case` 缩进一级。
 - 大括号单独占一行（Allman），包括函数、类、命名空间、控制语句与 lambda；所有控制语句都带大括号，不写单行函数体或单行块。
