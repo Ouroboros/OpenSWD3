@@ -3,10 +3,10 @@
 #include <array>
 #include <memory>
 #include <string>
+#include <string_view>
 #include <vector>
 
 #include "core/types.h"
-#include "text/big5.h"
 
 namespace swd3
 {

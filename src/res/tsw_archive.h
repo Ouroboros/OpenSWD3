@@ -5,12 +5,12 @@
 #include <list>
 #include <memory>
 #include <string>
+#include <string_view>
 #include <vector>
 
 #include "core/types.h"
 #include "file/file.h"
 #include "pic/picture.h"
-#include "text/big5.h"
 
 namespace swd3
 {

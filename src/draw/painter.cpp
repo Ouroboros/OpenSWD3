@@ -185,13 +185,12 @@ void Painter::BuildBlitTables()
     rle(Painter::ScaledGlow, &Painter::BlitScaledGlow, &Painter::BlitScaledGlowMirrored);
     rle(Painter::Subtractive, &Painter::BlitSubtractive, &Painter::BlitSubtractiveMirrored);
 
-    constexpr u32 kRaw = Painter::RawBlitters;
-    this->blitters[kRaw + Painter::RawCopy] = &Painter::BlitRawCopy;
-    this->blitters[kRaw + (Painter::RawCopy | Painter::Mirror)] = &Painter::BlitRawCopyMirrored;
-    this->blitters[kRaw + Painter::RawKeyed] = &Painter::BlitRawKeyed;
-    this->blitters[kRaw + (Painter::RawKeyed | Painter::Mirror)] = &Painter::BlitRawKeyedMirrored;
-    this->blitters[kRaw + Painter::RawGradient] = &Painter::BlitRawGradient;
-    this->blitters[kRaw + Painter::RawTranslucent] = &Painter::BlitRawTranslucent;
+    this->blitters[Painter::RawBlitters + Painter::RawCopy] = &Painter::BlitRawCopy;
+    this->blitters[Painter::RawBlitters + (Painter::RawCopy | Painter::Mirror)] = &Painter::BlitRawCopyMirrored;
+    this->blitters[Painter::RawBlitters + Painter::RawKeyed] = &Painter::BlitRawKeyed;
+    this->blitters[Painter::RawBlitters + (Painter::RawKeyed | Painter::Mirror)] = &Painter::BlitRawKeyedMirrored;
+    this->blitters[Painter::RawBlitters + Painter::RawGradient] = &Painter::BlitRawGradient;
+    this->blitters[Painter::RawBlitters + Painter::RawTranslucent] = &Painter::BlitRawTranslucent;
 }
 
 // swd32.exe 0x00423400: PixelFormatInit. Detects the converter of the display format; masks of an unknown format

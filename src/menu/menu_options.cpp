@@ -11,6 +11,7 @@
 #include "menu/menu.h"
 #include "menu/menu_text.h"
 #include "menu/settings_constants.h"
+#include "text/big5.h"
 #include "ui/ui_draw.h"
 
 namespace swd3

@@ -1,7 +1,6 @@
 #pragma once
 
 #include "battle/smooth/smooth_draw.h"
-#include "core/types.h"
 
 namespace swd3
 {

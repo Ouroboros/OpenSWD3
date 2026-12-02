@@ -2,6 +2,7 @@
 
 #include <memory>
 #include <string>
+#include <string_view>
 
 #include <SDL3/SDL.h>
 
@@ -56,7 +57,6 @@
 #include "save/save_slots.h"
 #include "talk/talk.h"
 #include "talk/text_colors.h"
-#include "text/big5.h"
 #include "text/text_input.h"
 #include "ui/act_draw.h"
 

@@ -186,8 +186,6 @@ TEST_CASE("game init: the object descriptions of maps.dat")
     constexpr u16 kTalismanPaper = 0x300;
     constexpr std::u8string_view kStaminaCost = u8"消費：300點體力";
     constexpr std::u8string_view kPaperStart = u8"練符法寶專用的符紙";
-    constexpr std::u8string_view kNone = u8"無";
-    constexpr u16 kEmpty = 0xFFDC;
     std::vector<u8> maps = swd3test::ReadGameFile("maps.dat");
 
     if (maps.size() <= GameDatabases::MapsHeader)
@@ -199,5 +197,5 @@ TEST_CASE("game init: the object descriptions of maps.dat")
     maps.erase(maps.begin(), maps.begin() + GameDatabases::MapsHeader);
     CHECK(swd3::ObjectDescription(maps, kStaminaSkill) == swd3::Big5(kStaminaCost));
     CHECK(swd3::ObjectDescription(maps, kTalismanPaper).starts_with(swd3::Big5(kPaperStart)));
-    CHECK(swd3::ObjectDescription(maps, kEmpty) == swd3::Big5(kNone));
+    CHECK(swd3::ObjectDescription(maps, swd3::ItemNode::Empty) == swd3::Big5(swd3::ItemNode::EmptyName));
 }

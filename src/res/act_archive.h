@@ -3,12 +3,12 @@
 #include <array>
 #include <list>
 #include <string>
+#include <string_view>
 #include <vector>
 
 #include "core/types.h"
 #include "file/file.h"
 #include "res/act_state.h"
-#include "text/big5.h"
 
 namespace swd3
 {

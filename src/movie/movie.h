@@ -2,7 +2,6 @@
 
 #include <string>
 
-#include "core/types.h"
 #include "platform/media_decoder.h"
 
 namespace swd3

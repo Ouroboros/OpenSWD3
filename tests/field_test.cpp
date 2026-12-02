@@ -215,8 +215,6 @@ TEST_CASE("field view: the parts of a render scale are woven into its blocks")
 {
     using swd3::Display;
     using swd3::FieldView;
-    constexpr int kWidth = Display::Width;
-    constexpr int kHeight = Display::Height;
     constexpr std::size_t kPartStride = 0x1000;  // every pixel of every part a value of its own
     constexpr int kColumnStride = 7;
     int wrong = 0;
@@ -228,11 +226,11 @@ TEST_CASE("field view: the parts of a render scale are woven into its blocks")
 
         for (std::size_t part = 0; part < parts.size(); ++part)
         {
-            parts[part].Resize(kWidth, kHeight);
+            parts[part].Resize(Display::Width, Display::Height);
 
-            for (int y = 0; y < kHeight; ++y)
+            for (int y = 0; y < Display::Height; ++y)
             {
-                for (int x = 0; x < kWidth; ++x)
+                for (int x = 0; x < Display::Width; ++x)
                 {
                     parts[part].Row(y)[x] =
                         static_cast<swd3::u16>(part * kPartStride + static_cast<std::size_t>(y + x * kColumnStride));
@@ -249,9 +247,9 @@ TEST_CASE("field view: the parts of a render scale are woven into its blocks")
 
         std::vector<swd3::u16> woven(blocks * blocks * Display::Pixels);
         swd3::Weave(pointers, scale, woven);
-        const std::size_t pitch = blocks * kWidth;
+        const std::size_t pitch = blocks * Display::Width;
 
-        for (std::size_t y = 0; y < blocks * kHeight; ++y)
+        for (std::size_t y = 0; y < blocks * Display::Height; ++y)
         {
             for (std::size_t x = 0; x < pitch; ++x)
             {

@@ -12,6 +12,7 @@
 #include "menu/menu.h"
 #include "menu/menu_list.h"
 #include "platform/display.h"
+#include "text/big5.h"
 #include "ui/ui_draw.h"
 
 namespace swd3

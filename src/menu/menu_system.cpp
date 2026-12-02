@@ -14,6 +14,7 @@
 #include "menu/menu_text.h"
 #include "menu/settings_constants.h"
 #include "platform/display.h"
+#include "text/big5.h"
 #include "text/text_input.h"
 #include "ui/ui_draw.h"
 

@@ -119,8 +119,18 @@ TEST_CASE("path finder: a path around a wall, and the second search of one finde
     swd3test::RecordingReporter reporter;
     swd3::PathFinder finder(pool, map, reporter);
     std::vector<u8> directions(kDirections);
-    constexpr int kTile = MapHeader::TileSize;
-    CHECK_EQ(finder.FindPath(kStartX * kTile, kStartY * kTile, kGoalX * kTile, kStartY * kTile, 1, 1, directions), 1);
+    CHECK_EQ(
+        finder.FindPath(
+            kStartX * MapHeader::TileSize,
+            kStartY * MapHeader::TileSize,
+            kGoalX * MapHeader::TileSize,
+            kStartY * MapHeader::TileSize,
+            1,
+            1,
+            directions
+        ),
+        1
+    );
     int x = kStartX;
     int y = kStartY;
     int steps = 0;
@@ -144,7 +154,15 @@ TEST_CASE("path finder: a path around a wall, and the second search of one finde
     CHECK(steps > kGoalX - kStartX);  // longer than the way straight through the wall
     CHECK_EQ(finder.found, 1);
     CHECK_EQ(
-        finder.FindPath(kStartX * kTile, kStartY * kTile, kGoalX * kTile, (kStartY + 1) * kTile, 1, 1, directions),
+        finder.FindPath(
+            kStartX * MapHeader::TileSize,
+            kStartY * MapHeader::TileSize,
+            kGoalX * MapHeader::TileSize,
+            (kStartY + 1) * MapHeader::TileSize,
+            1,
+            1,
+            directions
+        ),
         0
     );
     finder.Reset();

@@ -9,11 +9,6 @@
 namespace swd3
 {
 
-namespace
-{
-
-}  // namespace
-
 // The background shifted by `shake` (right for a positive value), with its animation shifted along.
 void Game::ShakeBattleBackground(int shake)
 {

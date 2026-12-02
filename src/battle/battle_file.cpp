@@ -54,12 +54,11 @@ BattleFile::BattleFile(const Projector* projector)
     : projector(projector)
 {
     constexpr i32 kQuarters = 5;
-    constexpr i32 kQuarter = 4;
 
     for (std::size_t step = 0; step < BattleFile::Steps; ++step)
     {
         const auto index = static_cast<i32>(step);
-        this->unk3104[step] = {index, kQuarters * index / kQuarter};
+        this->unk3104[step] = {index, kQuarters * index / 4};
     }
 }
 

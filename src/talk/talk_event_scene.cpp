@@ -6,6 +6,7 @@
 #include "core/debug_log.h"
 #include "core/fault.h"
 #include "core/format.h"
+#include "file/file.h"
 #include "game/direction.h"
 #include "game/game.h"
 #include "platform/display.h"
@@ -13,6 +14,7 @@
 #include "talk/script_text.h"
 #include "talk/talk.h"
 #include "talk/talk_event.h"
+#include "text/big5.h"
 
 namespace swd3
 {

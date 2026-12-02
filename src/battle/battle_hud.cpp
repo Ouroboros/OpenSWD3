@@ -15,11 +15,6 @@
 namespace swd3
 {
 
-namespace
-{
-
-}  // namespace
-
 BattleHud::BattleHud(Painter& painter, TswArchive& archive, ActArchive& acts, Random& random, AudioManager& audio)
     : painter(painter),
       archive(archive),

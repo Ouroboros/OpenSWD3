@@ -3,7 +3,6 @@
 #include <cstddef>
 
 #include "battle/battle_state.h"
-#include "core/types.h"
 #include "platform/display.h"
 
 // The constants of the battle frame, its background and its role panels that battle_frame.cpp, battle_scene.cpp,

@@ -55,8 +55,6 @@ constexpr std::string_view kFlagSet = "@";
 constexpr std::string_view kFlagClear = " ";
 constexpr Pixel kFlagSetColor = 0xFF00;
 constexpr Pixel kCursorBackground = 0xFFFF;
-constexpr Pixel kNoBackground = 0xFFFE;
-constexpr int kPlainStyle = 1;
 
 // The slot prompt (Game::slotPrompt).
 constexpr i32 kBrowsing = 0;
@@ -461,11 +459,11 @@ void Game::DrawFlagView()
             }
 
             const std::string text = WinFormat(kFlagFormat, {flag});
-            this->mediumFont.DrawText(this->drawSurface, x, y, text, color, kPlainStyle);
+            this->mediumFont.DrawText(this->drawSurface, x, y, text, color, TextFont::Plain);
 
             if (flag == this->flagCursor)
             {
-                this->mediumFont.SetBackground(kNoBackground);
+                this->mediumFont.SetBackground(TextFont::NoBackground);
             }
 
             const bool set = this->state.GameFlag(flag);
@@ -475,7 +473,7 @@ void Game::DrawFlagView()
                 y,
                 set ? kFlagSet : kFlagClear,
                 set ? kFlagSetColor : Pixel{0},
-                kPlainStyle
+                TextFont::Plain
             );
 
             if (++flag >= kFlags)
@@ -1519,7 +1517,7 @@ void Game::DrawSlotsPage()
                 y + kPlaceTop + 1,
                 preview.location,
                 static_cast<Pixel>(this->textColors.primary[kPlaceColor]),
-                kPlainStyle
+                TextFont::Plain
             );
 
             for (int role = 0; role < Party::Roles; ++role)

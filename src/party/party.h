@@ -3,11 +3,11 @@
 #include <array>
 #include <memory>
 #include <span>
+#include <string_view>
 
 #include "core/types.h"
 #include "item/item_list.h"
 #include "org/fame.h"
-#include "text/big5.h"
 
 namespace swd3
 {

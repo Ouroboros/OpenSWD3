@@ -6,6 +6,7 @@
 
 #include "core/debug_log.h"
 #include "core/format.h"
+#include "file/file.h"
 #include "game/game.h"
 #include "platform/message_box.h"
 #include "talk/script_text.h"

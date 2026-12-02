@@ -8,6 +8,7 @@
 #include "platform/display.h"
 #include "platform/glyph_rasterizer.h"
 #include "platform/surface.h"
+#include "text/big5.h"
 
 namespace swd3
 {

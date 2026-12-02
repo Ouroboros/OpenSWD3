@@ -8,7 +8,6 @@
 #include <vector>
 
 #include "core/types.h"
-#include "file/file.h"
 #include "res/act_state.h"
 #include "talk/event_command.h"
 #include "ui/marching_rect.h"

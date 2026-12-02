@@ -16,6 +16,7 @@
 #include "role/path_script.h"
 #include "role/role_path.h"
 #include "talk/talk_event.h"
+#include "text/big5.h"
 
 namespace swd3
 {
