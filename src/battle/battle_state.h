@@ -8,6 +8,7 @@
 
 #include "battle/battle_file.h"
 #include "battle/battle_hud.h"
+#include "battle/battle_message.h"
 #include "battle/battle_unit.h"
 #include "core/types.h"
 #include "game/color_fade.h"
@@ -120,7 +121,45 @@ public:
     static constexpr u16 LearnedSound = 0x160;
     static constexpr u16 ShowNow = 0x64;  // BattleState::levelUpFrames: the new values show at once
     static constexpr u16 RollStart = 0x1E;
-    static constexpr i32 MenuOpened = 6;       // the confirm key of the menu
+    static constexpr i32 MenuOpened = 6;  // the confirm key of the menu
+    // Turn state machine, menu navigation and end-of-battle states shared across battle_turn*.cpp.
+    static constexpr i32 MenuState = 1;
+    static constexpr i32 ListState2 = 2;
+    static constexpr i32 TargetState = 3;
+    static constexpr i32 ListState4 = 4;
+    static constexpr i32 WaitState5 = 5;
+    static constexpr i32 LeaveState = 6;
+    static constexpr i32 TalkState = 7;
+    static constexpr i32 SkillListState = 8;
+    static constexpr i32 ListState1B = 0x1B;
+    static constexpr i32 WaitState1E = 0x1E;
+    static constexpr i32 EndCraft = 0x62;
+    static constexpr i32 EndVictory = 0x64;
+    static constexpr i32 EndLevelUps = 0x65;
+    static constexpr i32 EndLoot = 0x66;
+    static constexpr i32 LostQuietly = 0x68;  // ends with frameResult 0
+    static constexpr i32 EndStats = 0x6E;
+    static constexpr i32 EndNewSpell = 0x6F;
+    static constexpr i32 EndSpecials = 0x70;
+    static constexpr i32 EndMastery = 0x71;
+    static constexpr i32 SkillCommand = 4;
+    static constexpr i32 RefineMenuCommand = 6;
+    static constexpr i32 AimedCommand15 = 0x15;
+    static constexpr i32 TalkOrder = 0x63;
+    static constexpr i32 MenuFixedCommands = 5;
+    static constexpr i32 MenuStepMost = 10;
+    static constexpr i32 ListRows = 5;
+    static constexpr i32 EscortRows = 2;
+    static constexpr i32 OpenListRows = 4;
+    static constexpr int TurnPointer = 0x238F;
+    static constexpr int NoTurnPointer = 0x2393;
+    static constexpr u16 RetreatMark = 0x4000;
+    static constexpr int RefusalMessageX = 0x118;
+    static constexpr int RefusalMessageY = 0xA;
+    static constexpr int RefusalMessageFlags = BattleMessage::BlackBar | BattleMessage::Centered;
+    static constexpr i32 EndMessageFrames = 0x14;
+    static constexpr i32 EndPanelFrames = 0x96;
+    static constexpr i16 LearnedPose = 8;
     static constexpr int FieldHeight = 0x180;  // the rows of the battle field above the panels
     static constexpr std::size_t FieldPixels = static_cast<std::size_t>(Display::Width) * FieldHeight;
     static constexpr int BandRow = 0xC0;  // the grey band opens from this row
