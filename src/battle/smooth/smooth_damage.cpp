@@ -1,6 +1,5 @@
 #include "battle/smooth/smooth_damage.h"
 
-#include "battle/battle_damage_constants.h"
 #include "battle/smooth/smooth_unit.h"
 #include "game/game.h"
 
@@ -9,6 +8,9 @@ namespace swd3::smooth
 
 namespace
 {
+
+constexpr i16 kMagicFadeEnd = -0x20;
+constexpr i16 kMagicFadeStep = 8;
 
 constexpr int kSpellShadowShare = 3;
 constexpr std::size_t kSpellShadowShearShift = 2;
@@ -143,9 +145,9 @@ int DamageFrame::DrainSpellFrameAdvance(BattleRole& role, BattleUnit& target, Sc
     i32 damage = role.HitDamage(services, target, spirit, stamina);
     battle.lastDamage = damage;
 
-    if (damage >= kSpellMaxDamage)
+    if (damage >= BattleState::MaxHitDamage)
     {
-        damage = kSpellMaxDamage;
+        damage = BattleState::MaxHitDamage;
         battle.lastDamage = damage;
     }
 

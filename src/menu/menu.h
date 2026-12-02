@@ -3,14 +3,15 @@
 #include <array>
 #include <memory>
 #include <optional>
+#include <span>
 #include <string>
+#include <string_view>
 #include <vector>
 
 #include "config/config.h"
 #include "core/types.h"
 #include "item/item_list.h"
 #include "menu/menu_list.h"
-#include "menu/settings_constants.h"
 #include "org/object_record.h"
 #include "party/party.h"
 #include "res/act_state.h"
@@ -22,6 +23,13 @@ class Game;
 class Menu;
 class TextFont;
 class TextInput;
+
+// A setup opened from the settings (menu_options.cpp, menu_system.cpp): rows of choices, the last going back.
+enum class Setup : i32
+{
+    Display,
+    Battle,
+};
 
 // A role tab of the menus (0x1C bytes, four of them at 0x004A6A38): the role shown (0xFFFF: none), the box and the
 // three animations of the tab with their actions.
@@ -386,6 +394,70 @@ public:
     static constexpr int TownsBarX = 0x226;
     static constexpr int TownsBarY = 0xD0;
     static constexpr int TownsBarHeight = 0xB8;
+
+    // The tint of the map under the shop (shared by shop.cpp and game.cpp).
+    static constexpr int ShopTintRed = -4;
+    static constexpr int ShopTintGreen = -4;
+    static constexpr int ShopTintBlue = -8;
+
+    // Shared settings page constants of the system tab (menu_options.cpp) and the title page (menu_system.cpp).
+    static constexpr std::u8string_view LauncherSetup = u8"啟動畫面";
+    static constexpr std::u8string_view DisplaySetup = u8"顯示設定";
+    static constexpr std::u8string_view BattleSetup = u8"戰鬥設定";
+    static constexpr i32 LauncherRow = 0;  // the rebuild's launcher switch, above the original rows (deviations.md)
+    static constexpr i32 SoundRow = 1;
+    static constexpr i32 MusicRow = 2;
+    static constexpr i32 CacheRow = 3;
+    static constexpr i32 EffectsRow = 4;
+    static constexpr i32 TextSpeedRow = 5;
+    static constexpr i32 BattleSpeedRow = 6;
+    static constexpr i32 MinCache = 0x3C;  // cache size in megabytes: MinCache + CacheStep per step
+    static constexpr i32 CacheStep = 0x28;
+    static constexpr i32 CacheSteps = 2;
+    static constexpr i32 MaxCache = MinCache + CacheSteps * CacheStep;
+    static constexpr i32 SlowestText = 4;  // the text speed counts down to 0 from here
+    static constexpr i32 SampleDelayFactor = 2;
+    static constexpr i32 StepOff = 0x22;  // the actions of a step of a bar
+    static constexpr i32 StepOn = 0x23;
+    static constexpr int StepWidth = 0x10;
+    static constexpr int LineDrop = 6;
+    static constexpr int UnchosenTint = -6;  // choices not in use, and all of a row without effect
+    static constexpr i32 FrameRateRow = 3;
+    static constexpr i32 RenderScaleRow = 4;
+    static constexpr std::array<std::u8string_view, 7> DisplayLabels = {
+        u8"平滑畫面",
+        u8"地圖填滿",
+        u8"垂直同步",
+        u8"幀率上限",
+        u8"繪製倍率",
+        u8"道具提示",
+        u8"返回",
+    };
+
+    static constexpr std::array<std::u8string_view, 2> BattleLabels = {
+        u8"自動連擊",
+        u8"返回",
+    };
+
+    // The labels of the rows of `setup`, the last its going back.
+    static constexpr std::span<const std::u8string_view> SetupLabels(Setup setup)
+    {
+        return setup == Setup::Battle ? std::span<const std::u8string_view>(BattleLabels)
+                                      : std::span<const std::u8string_view>(DisplayLabels);
+    }
+
+    static constexpr i32 SetupBackRow(Setup setup)
+    {
+        return static_cast<i32>(SetupLabels(setup).size()) - 1;
+    }
+
+    // Whether row `row` of `setup` takes effect: on the display setup the frame rate and render scale only with smooth
+    // motion.
+    static constexpr bool SetupRowCounts(Setup setup, i32 row, bool smoothMotion)
+    {
+        return setup != Setup::Display || smoothMotion || (row != FrameRateRow && row != RenderScaleRow);
+    }
+
     // swd32.exe 0x004A6A38: the tabs as the executable holds them.
     static constexpr std::array<MenuTab, Tabs> InitialTabs = {{
         {0, 0x17, 0x16, 0xB4, 0x6D, 0, 0, 0, 0x232B, 0, 0x232C, 0, 0x232A, 0},

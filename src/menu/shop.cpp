@@ -10,7 +10,6 @@
 #include "font/text_font.h"
 #include "game/game.h"
 #include "menu/menu_list.h"
-#include "menu/shop_constants.h"
 #include "platform/display.h"
 #include "save/save_slots.h"
 #include "ui/ui_draw.h"
@@ -250,7 +249,7 @@ void Game::OpenShop()
     this->painter.UnlockSurface(*this->offscreen);
     const std::size_t pixels = static_cast<std::size_t>(Display::Width) * Display::Height;
     shop.shopScreen.assign(this->drawSurface, this->drawSurface + pixels);
-    this->painter.TintPixels(shop.shopScreen, kShopTintRed, kShopTintGreen, kShopTintBlue);
+    this->painter.TintPixels(shop.shopScreen, Menu::ShopTintRed, Menu::ShopTintGreen, Menu::ShopTintBlue);
     this->painter.GrayPixels(shop.shopScreen);
 
     shop.shopScreenSaved = shop.shopScreen;

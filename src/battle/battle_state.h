@@ -16,6 +16,7 @@
 #include "party/party.h"
 #include "pic/picture.h"
 #include "pic/projector.h"
+#include "platform/display.h"
 #include "platform/surface.h"
 #include "res/act_state.h"
 
@@ -98,7 +99,8 @@ public:
     static constexpr u16 ThrownObject = 0x300;
     static constexpr int FillFury = -1;
     static constexpr int FieldHeight = 0x180;  // the rows of the battle field above the panels
-    static constexpr int BandRow = 0xC0;       // the grey band opens from this row
+    static constexpr std::size_t FieldPixels = static_cast<std::size_t>(Display::Width) * FieldHeight;
+    static constexpr int BandRow = 0xC0;  // the grey band opens from this row
     static constexpr u16 BandFull = 0xC0;
     static constexpr u16 BandFastFrom = 0x14;  // below it the band doubles a frame, from it it grows by BandStep
     static constexpr u16 BandStep = 0x16;

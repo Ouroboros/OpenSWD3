@@ -1,7 +1,6 @@
 #include <array>
 #include <span>
 
-#include "battle/battle_frame_constants.h"
 #include "battle/smooth/smooth_battle.h"
 #include "game/game.h"
 #include "pic/picture_ops.h"
@@ -58,7 +57,7 @@ void Game::PrepareDarkenedCopies()
         this->painter.UnlockSurface(*copy);
         this->painter.SetSource(battle.background.data.data());
         this->painter.DrawPicture(0, 0, Display::Width, Display::Height, Painter::Copy);
-        const std::span<u16> field(this->drawSurface, kFieldPixels);
+        const std::span<u16> field(this->drawSurface, BattleState::FieldPixels);
         this->painter.ShiftRed(field, level * (battle.darkRed >> 1));
         this->painter.ShiftGreenPairs(field, level * (battle.darkGreen >> 1));
         this->painter.ShiftBluePairs(field, level * (battle.darkBlue >> 1));

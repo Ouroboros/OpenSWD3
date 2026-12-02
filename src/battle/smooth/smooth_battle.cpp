@@ -6,7 +6,6 @@
 #include <span>
 #include <string_view>
 
-#include "battle/battle_frame_constants.h"
 #include "battle/smooth/smooth_hud.h"
 #include "battle/smooth/smooth_messages.h"
 #include "battle/smooth/smooth_unit.h"
@@ -204,7 +203,7 @@ void BattleFrame::DrawBattleBackgroundAdvance(int shake, Scene& scene)
     ScenePainter painter(services, scene);
     BattleState& battle = game.battleState;
     Picture& background = battle.background;
-    const std::span<u16> field(game.drawSurface, kFieldPixels);
+    const std::span<u16> field(game.drawSurface, BattleState::FieldPixels);
 
     auto drawBackground = [&painter, &background](u32 mode)
     {

@@ -1,6 +1,5 @@
 #include <string_view>
 
-#include "battle/battle_damage_constants.h"
 #include "battle/smooth/smooth_damage.h"
 #include "game/game.h"
 
@@ -161,10 +160,10 @@ int Game::EnemyAttackFrame(BattleUnit& enemy, BattleUnit& target)
 }
 
 // A strike of EnemyAttackFrame (inline twice in the original): unless the enemy has struck this turn the target may
-// evade by `chance`; the Strikes bit raises its flag 26B8; a hit's damage (at most kSpellMaxDamage) is counted and
-// shown on the target, or counted and shown on the enemy when the target reflects it (`attackFirst`: the attack act's
-// strike marks the enemy before it pushes the number). A hit that does not drain counts on the target. `chance` keeps
-// the drain kind of the attack act's strike (as in the original).
+// evade by `chance`; the Strikes bit raises its flag 26B8; a hit's damage (at most BattleState::MaxHitDamage) is
+// counted and shown on the target, or counted and shown on the enemy when the target reflects it (`attackFirst`: the
+// attack act's strike marks the enemy before it pushes the number). A hit that does not drain counts on the target.
+// `chance` keeps the drain kind of the attack act's strike (as in the original).
 void Game::EnemyStrike(BattleUnit& enemy, BattleUnit& target, u16 bits, u16& chance, bool attackFirst)
 {
     BattleState& battle = this->battleState;
@@ -190,10 +189,10 @@ void Game::EnemyStrike(BattleUnit& enemy, BattleUnit& target, u16 bits, u16& cha
     i16 damage = enemy.EnemyHitDamage(services, target);
     battle.lastDamage = damage;
 
-    if (damage >= kSpellMaxDamage)
+    if (damage >= BattleState::MaxHitDamage)
     {
-        damage = static_cast<i16>(kSpellMaxDamage);
-        battle.lastDamage = kSpellMaxDamage;
+        damage = static_cast<i16>(BattleState::MaxHitDamage);
+        battle.lastDamage = BattleState::MaxHitDamage;
     }
 
     battle.hitDamage += damage;

@@ -1,6 +1,5 @@
 #include "battle/smooth/smooth_hit.h"
 
-#include "battle/battle_hit_constants.h"
 #include "battle/smooth/smooth_unit.h"
 #include "game/game.h"
 
@@ -9,6 +8,11 @@ namespace swd3::smooth
 
 namespace
 {
+
+constexpr i8 kHitFadeEnd = -0x20;
+constexpr i8 kHitFadeStep = 4;
+constexpr i32 kRippleHold = 0x28;
+constexpr u16 kRippleSound = 0x142;
 
 constexpr u16 kAllHitNudge = 0x1000;
 constexpr int kHitPan = 0x10;
