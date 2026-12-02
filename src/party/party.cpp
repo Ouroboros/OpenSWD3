@@ -61,7 +61,6 @@ constexpr std::u8string_view kLeLe = u8"樂樂";           // 0x004A7124
 constexpr u16 kPlainObjectLimit = 0x1B;  // ApplyObject: ObjectData::category up to it applies by useKind
 constexpr u16 kVitalsObject = 0;         // ObjectData::useKind
 constexpr u16 kMaximaObject = 0x100;
-constexpr u16 kPercentObject = 0x200;
 constexpr int kPercent = 100;
 constexpr std::u8string_view kDaMi = u8"大米";           // 0x004A711C
 constexpr std::u8string_view kZhenMeng = u8"真夢";       // 0x004A7114
@@ -436,7 +435,7 @@ void ApplyObject(RoleRecord& record, const ObjectData& object, Database& databas
         addBonus(record.defenseBonus, object.defenseBonusUp);
     }
 
-    if (object.useKind == kPercentObject)
+    if (object.useKind == ObjectData::HealPercentBit)
     {
         const i16 maxHitPoints = record.maxHitPoints;
         const i16 maxSpirit = record.maxSpirit;

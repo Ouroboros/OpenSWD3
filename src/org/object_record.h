@@ -16,10 +16,20 @@ namespace swd3
 // screens, the rest are placeholders.
 struct ObjectData
 {
-    static constexpr u16 FirstRoleBit = 0x8000;  // in `usableBy`: the bit of the first role, the others below it
-    static constexpr u32 UnkKind20 = 0x20;       // in `kind`: scripted acts and absorbs do not affect it
-    static constexpr u32 Absorbable = 0x800;     // in `kind`: an ordinary monster (蟹精魔機, 黏怪, 吸血殭屍, ...)
-    static constexpr u32 UnkKind8000 = 0x8000;   // in `kind`: cleared on a skill learnt by a talk command
+    static constexpr u16 FirstRoleBit = 0x8000;    // in `usableBy`: the bit of the first role, the others below it
+    static constexpr u16 UseScopeMask = 0xF;       // in `usableBy`: low nibble (0 never, 1 battle only, >=2 field too)
+    static constexpr u16 FieldUsable = 2;          // in `usableBy`: usable outside battle
+    static constexpr u32 UnkKind20 = 0x20;         // in `kind`: scripted acts/absorbs ignore it; cannot be discarded
+    static constexpr u32 ReusableKind = 0x80;      // in `kind`: not spent when used
+    static constexpr u32 Absorbable = 0x800;       // in `kind`: an ordinary monster (蟹精魔機, 黏怪, 吸血殭屍, ...)
+    static constexpr u32 UnkKind8000 = 0x8000;     // in `kind`: cleared on a skill learnt by a talk command
+    static constexpr u32 RefinedKind = 0x8000000;  // in `kind`: refined / counted battle item
+    static constexpr u16 SpiritCostBit = 0x8000;   // in `costBits`: low 15 bits are a spirit cost
+    static constexpr u16 SpiritCostMask = 0x7FFF;
+    static constexpr u16 StaminaCostBit = 0x4000;  // in `costBits`: low 14 bits are a stamina cost
+    static constexpr u16 StaminaCostMask = 0x3FFF;
+    static constexpr u16 ListedCostBit = 0x2000;  // in `costBits`: listed object / returns no item
+    static constexpr u16 HealPercentBit = 0x200;  // in `useKind`: heals are percentages
 
     std::array<char, 0x20> name = {};  // +0x00 tag 0x3E8 (a longer name runs into the next fields)
     u32 kind = 0;                      // +0x20 tag 0x19

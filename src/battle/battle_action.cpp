@@ -33,7 +33,6 @@ constexpr int kEscortCommand = 0xF;
 constexpr int kCoinCommand = 0x16;
 constexpr int kStealCommand = 0x17;
 constexpr int kPoseCommand = 0x18;
-constexpr int kControlCommand = 0x19;
 constexpr int kTimingCommand = 0x1A;
 constexpr int kDirectCommand = 0x1B;
 constexpr int kHideCommand = 0x1C;
@@ -557,7 +556,7 @@ int Game::RoleCommandFrame(BattleRole& unit, int role, int target, u16 command)
         case kPoseCommand:
             return this->PoseSweepFrame(unit);
 
-        case kControlCommand:
+        case BattleState::ControlCommand:
             return this->ControlFrame(unit, role, target);
 
         case kTimingCommand:

@@ -40,13 +40,7 @@ constexpr int kFirstExtraTabFlag = 0x15;  // two flags a role add the fourth and
 constexpr int kTabFlagsPerRole = 2;
 // swd32.exe 0x00499CDC: the skill kind (ObjectData::category) of each tab; kind 0 shows on every tab.
 constexpr std::array<u16, 5> kTabKinds = {0x1C, 0x1B, 0x1F, 0x1D, 0x1E};
-constexpr u16 kSpiritCost = 0x8000;  // ObjectData::costBits: the cost in spirit (bit 15) or stamina (bit 14)
-constexpr u16 kSpiritMask = 0x7FFF;
-constexpr u16 kStaminaCost = 0x4000;
-constexpr u16 kStaminaMask = 0x3FFF;
 constexpr u16 kCostBits = 0xC000;
-constexpr u16 kUseMask = 0xF;  // ObjectData::usableBy's low nibble: 0 never, 1 in battle only, 2 and up also here
-constexpr u16 kFieldUse = 2;
 constexpr u16 kBattleOnly = 1;
 constexpr u16 kExitWarp = 0x619;
 constexpr u16 kTownWarp = 0x61E;
@@ -220,25 +214,25 @@ bool PayCost(RoleRecord& role, u16 cost)
     int costs = 0;
     int paid = 0;
 
-    if ((cost & kSpiritCost) != 0)
+    if ((cost & ObjectData::SpiritCostBit) != 0)
     {
         ++costs;
 
-        if (role.spirit >= (cost & kSpiritMask))
+        if (role.spirit >= (cost & ObjectData::SpiritCostMask))
         {
             ++paid;
-            role.spirit = static_cast<i16>(role.spirit - (cost & kSpiritMask));
+            role.spirit = static_cast<i16>(role.spirit - (cost & ObjectData::SpiritCostMask));
         }
     }
 
-    if ((cost & kStaminaCost) != 0)
+    if ((cost & ObjectData::StaminaCostBit) != 0)
     {
         ++costs;
 
-        if (role.stamina >= (cost & kStaminaMask))
+        if (role.stamina >= (cost & ObjectData::StaminaCostMask))
         {
             ++paid;
-            role.stamina = static_cast<i16>(role.stamina - (cost & kStaminaMask));
+            role.stamina = static_cast<i16>(role.stamina - (cost & ObjectData::StaminaCostMask));
         }
     }
 
@@ -251,17 +245,17 @@ bool CanPay(const RoleRecord& role, u16 cost)
     int costs = 0;
     int met = 0;
 
-    if ((cost & kSpiritCost) != 0)
+    if ((cost & ObjectData::SpiritCostBit) != 0)
     {
         costs = 1;
-        met = role.spirit >= (cost & kSpiritMask) ? 1 : 0;
+        met = role.spirit >= (cost & ObjectData::SpiritCostMask) ? 1 : 0;
     }
 
-    if ((cost & kStaminaCost) != 0)
+    if ((cost & ObjectData::StaminaCostBit) != 0)
     {
         ++costs;
 
-        if (role.stamina >= (cost & kStaminaMask))
+        if (role.stamina >= (cost & ObjectData::StaminaCostMask))
         {
             ++met;
         }
@@ -838,8 +832,8 @@ void Menu::SkillsSelect()
 
             const ObjectData& data = chosen->record.data;
 
-            if (static_cast<i16>(role.condition) < 0 || (data.usableBy & kUseMask) < kFieldUse ||
-                !CanPay(role, data.costBits))
+            if (static_cast<i16>(role.condition) < 0 ||
+                (data.usableBy & ObjectData::UseScopeMask) < ObjectData::FieldUsable || !CanPay(role, data.costBits))
             {
                 refuse();
                 return;
@@ -858,7 +852,7 @@ void Menu::SkillsSelect()
                 }
 
                 const std::vector<u8>& maps = owner.databases.mapsData;
-                role.spirit = static_cast<i16>(role.spirit - (data.costBits & kSpiritMask));
+                role.spirit = static_cast<i16>(role.spirit - (data.costBits & ObjectData::SpiritCostMask));
                 this->Warp(
                     TableWord(maps, warp),
                     TableWord(maps, warp + sizeof(u16)),
@@ -951,8 +945,9 @@ void Menu::SkillsSelect()
         case kChooseTown:
         {
             const ItemNode* chosen = ItemAfter(page.top + page.row, page.list);
-            role.spirit =
-                static_cast<i16>(role.spirit - ((chosen != nullptr ? chosen->record.data.costBits : 0) & kSpiritMask));
+            role.spirit = static_cast<i16>(
+                role.spirit - ((chosen != nullptr ? chosen->record.data.costBits : 0) & ObjectData::SpiritCostMask)
+            );
             const std::size_t index = static_cast<std::size_t>(this->townTop + this->townRow);
 
             if (index < this->towns.size())
@@ -1371,7 +1366,7 @@ void Menu::SkillsDraw()
                 shift = -1;
             }
 
-            const u16 use = node->record.data.usableBy & kUseMask;
+            const u16 use = node->record.data.usableBy & ObjectData::UseScopeMask;
 
             if (use == kBattleOnly)
             {
@@ -1406,14 +1401,14 @@ void Menu::SkillsDraw()
                 const u16 cost = node->record.data.costBits;
                 std::string text;
 
-                if ((cost & kSpiritCost) != 0)
+                if ((cost & ObjectData::SpiritCostBit) != 0)
                 {
-                    text = WinFormat(kCostFormat, {static_cast<i32>(cost & kSpiritMask)});
+                    text = WinFormat(kCostFormat, {static_cast<i32>(cost & ObjectData::SpiritCostMask)});
                 }
 
-                if ((cost & kStaminaCost) != 0)
+                if ((cost & ObjectData::StaminaCostBit) != 0)
                 {
-                    text = WinFormat(kCostFormat, {static_cast<i32>(cost & kStaminaMask)});
+                    text = WinFormat(kCostFormat, {static_cast<i32>(cost & ObjectData::StaminaCostMask)});
                 }
 
                 if ((cost & kCostBits) != 0)

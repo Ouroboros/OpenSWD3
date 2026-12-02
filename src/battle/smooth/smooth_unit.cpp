@@ -31,7 +31,6 @@ namespace
 {
 
 constexpr int kInvisibleShadowTint = -1;
-constexpr u32 kWalksHome = 4;  // accessoryCommands bit 2 (Steal): a party role walks home after its attack
 constexpr i32 kEnemyHomeAction = 0x24;
 constexpr u16 kSecondHomePose = 2;
 constexpr int kHurtFlash = 0x10;  // the red flash over the picture
@@ -96,7 +95,6 @@ constexpr i16 kRecoilFadeStep = 2;
 constexpr i16 kRecoilFadeEnd = -0x20;  // DrawRecoil: the tint at which a waiting recoil act is over
 constexpr i8 kAdditiveTrailFade = 3;   // an additive act's images fade by 3 a frame, the others by 1
 constexpr i16 kAdditiveTrailLevel = 0x18;
-constexpr i32 kQueuedMaxDamage = 0x270F;
 constexpr int kTrailBlue = -12;
 constexpr int kTrailCentre = 0xC;
 constexpr u8 kTrailDelay = 2;  // a new image every third frame
@@ -266,7 +264,7 @@ int UnitFrame::HomeAdvance(BattleServices& services, const BattleUnit& target, i
 
     if (unit.kind != 0)
     {
-        if ((unit.accessoryCommands & kWalksHome) == 0 &&
+        if ((unit.accessoryCommands & BattleUnit::AccessoryBit17) == 0 &&
             (unit.command.flags & (UnitCommand::UnkFlag8 | UnitCommand::UnkFlag20)) == 0)
         {
             return 1;
@@ -366,7 +364,7 @@ int UnitFrame::HomeAdvance(BattleServices& services, const BattleUnit& target, i
         line = LineWalker{};
         pose = ActState{};
         act = ActState{};
-        unit.accessoryCommands &= ~kWalksHome;
+        unit.accessoryCommands &= ~BattleUnit::AccessoryBit17;
         return 1;
     }
 
@@ -2705,9 +2703,9 @@ int UnitFrame::QueuedAdvance(BattleServices& services, BattleUnit& target, i32 a
             i32 damage = unit.HitDamage(services, target, spirit, stamina);
             battle.lastDamage = damage;
 
-            if (damage >= kQueuedMaxDamage)
+            if (damage >= BattleState::MaxHitDamage)
             {
-                damage = kQueuedMaxDamage;
+                damage = BattleState::MaxHitDamage;
                 battle.lastDamage = damage;
             }
 

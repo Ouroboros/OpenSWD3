@@ -233,6 +233,11 @@ public:
         SpiritFan = 0x40,
     };
 
+    // BattleUnit::accessoryCommands bits shared across battle_role.cpp, battle_unit.cpp and smooth_unit.cpp.
+    static constexpr u32 AccessoryBit17 = 0x4;  // Steal: a party role walks home after its attack
+    static constexpr u32 AccessoryBit19 = 0x10;
+    static constexpr u32 AccessoryBit1D = 0x100;  // AttackDown does not cut the attack
+
     static constexpr u16 AimNone = 0x8000;  // GetWord29A2: the role aims at no enemy
     static constexpr std::size_t ClearedNameBytes = 0x10;
     static constexpr double CounterPercent = 100.0;  // swd32.exe 0x00499D28

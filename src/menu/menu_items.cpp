@@ -55,12 +55,8 @@ constexpr u16 kHomeEvent = 0x51;
 constexpr i32 kTownsShown = 8;
 
 // The objects (ObjectData).
-constexpr u16 kUseMask = 0xF;  // the low bits of usableBy: 0 not usable, 1 (red), 2 and up on a role
 constexpr u16 kUsableMask = 6;
-constexpr u16 kUsedOnRole = 2;
 constexpr u16 kRedUse = 1;
-constexpr u32 kKeptKind = 0x20;      // ObjectData::kind: cannot be discarded
-constexpr u32 kNotSpentKind = 0x80;  // not used up
 // The kinds of the categories 1..6 (swd32.exe 0x0049E328; category 0 lists the pending counts).
 constexpr std::array<u32, 7> kCategoryKinds = {0x8000, 0x1003, 0x1C, 0x08000040, 0x700, 0x800, 0x20};
 constexpr i32 kCategories = 7;
@@ -1338,7 +1334,7 @@ void Menu::ItemsSelect()
             {
                 page.discardChoice = 1;
 
-                if ((chosen->record.data.kind & kKeptKind) == 0)
+                if ((chosen->record.data.kind & ObjectData::UnkKind20) == 0)
                 {
                     this->code = kDiscardCode;
                 }
@@ -1358,7 +1354,8 @@ void Menu::ItemsSelect()
 
             if (this->mode == kUseMode)
             {
-                if (chosen != nullptr && (chosen->record.data.usableBy & kUseMask) >= kUsedOnRole)
+                if (chosen != nullptr &&
+                    (chosen->record.data.usableBy & ObjectData::UseScopeMask) >= ObjectData::FieldUsable)
                 {
                     ApplyObject(
                         owner.party.roles[static_cast<std::size_t>(std::clamp(page.target, 0, Menu::Tabs - 1))],
@@ -1366,7 +1363,7 @@ void Menu::ItemsSelect()
                         owner.database
                     );
 
-                    if ((chosen->record.data.kind & kNotSpentKind) == 0 &&
+                    if ((chosen->record.data.kind & ObjectData::ReusableKind) == 0 &&
                         AddItem(this->itemObjects, chosen->id, -1, ItemCountMode::Pending, owner.database) == nullptr)
                     {
                         this->code = kListCode;
@@ -1377,7 +1374,7 @@ void Menu::ItemsSelect()
             }
             else if (this->mode == kDiscardMode && chosen != nullptr && chosen->id != ItemNode::Empty)
             {
-                if ((chosen->record.data.kind & kKeptKind) != 0)
+                if ((chosen->record.data.kind & ObjectData::UnkKind20) != 0)
                 {
                     owner.audio.PlaySound(kSpentSound, owner.config.soundVolume);
                 }
@@ -1918,7 +1915,7 @@ void Menu::ItemsDraw()
             }
 
             Pixel rowColor = color;
-            const u16 use = node->record.data.usableBy & kUseMask;
+            const u16 use = node->record.data.usableBy & ObjectData::UseScopeMask;
 
             if (use == 0)
             {

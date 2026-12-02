@@ -48,12 +48,11 @@ constexpr u32 kRoleGaugeSpread = 0x8C;
 constexpr i16 kSpeedMask = 0x7FFF;  // the speed of a command with bit 15 set
 constexpr i32 kUnkBlock38 = 0x38;
 constexpr u32 kCommandStatusBit = 0x10000000;  // command +0x08 bit 28
-constexpr u16 kAccessoryValueMask = 0x3FFF;
-constexpr u32 kHealRoll = 0xA;         // ChooseHeal: a roll of 0..4 picks the first way, 5..9 the second
-constexpr u8 kDefeatPoses = 10;        // a defeated unit takes a pose of 1..kDefeatPoses
-constexpr u8 kFallbackDefeatPose = 6;  // or this one when none was taken
-constexpr u16 kTurnFlashFall = 8;      // the tint pulse falls from here after ResetTurn
-constexpr int kResetClearsGuard = 8;   // ResetTurn mode bit
+constexpr u32 kHealRoll = 0xA;                 // ChooseHeal: a roll of 0..4 picks the first way, 5..9 the second
+constexpr u8 kDefeatPoses = 10;                // a defeated unit takes a pose of 1..kDefeatPoses
+constexpr u8 kFallbackDefeatPose = 6;          // or this one when none was taken
+constexpr u16 kTurnFlashFall = 8;              // the tint pulse falls from here after ResetTurn
+constexpr int kResetClearsGuard = 8;           // ResetTurn mode bit
 
 constexpr u32 kEvadeRoll = 10;       // evade chances are in tenths
 constexpr u16 kInvisibleEvades = 9;  // an invisible unit evades 9 times in kEvadeRoll
@@ -1034,9 +1033,8 @@ constexpr i32 kEffectAct = 0x2AF8;
 
 // The damage of a hit (HitDamage).
 constexpr std::size_t kResistances = 9;
-constexpr u32 kAttackFromBonus = 9;        // accessoryCommands bits: the attack is the battle record's bonus (enraged)
-constexpr u32 kAttackDownIgnored = 0x100;  // accessoryCommands bit: AttackDown does not cut the attack
-constexpr u32 kLevelShare = 3;             // the attack roll is 1..level / kLevelShare + kLevelRollBase
+constexpr u32 kAttackFromBonus = 9;  // accessoryCommands bits: the attack is the battle record's bonus (enraged)
+constexpr u32 kLevelShare = 3;       // the attack roll is 1..level / kLevelShare + kLevelRollBase
 constexpr u32 kLevelRollBase = 3;
 constexpr int kAttackBuffPercent = 30;
 constexpr int kEnragedPercent = 60;  // an enraged attack: 60% plus proficiency percent of 40%
@@ -1079,13 +1077,6 @@ constexpr std::size_t kPoisonResistance = 4;  // RoleRecord::resistances: the re
 constexpr i16 kPoisonElement = 5;
 constexpr u32 kStaminaDrainBits = 0x2000000;
 constexpr i16 kStaminaDrain = 10;
-constexpr u16 kAccessory19 = 0x19;
-constexpr u32 kAccessory19Bit = 0x10;
-constexpr u16 kAccessory1C = 0x1C;
-constexpr u16 kAccessory1D = 0x1D;
-constexpr u32 kAccessory1DBit = 0x100;
-constexpr u16 kAccessory20 = 0x20;
-constexpr u16 kSpiritFanKind = 0x39;
 constexpr int kDrainLeft = 0x32;
 constexpr int kDrainDown = 0x28;
 constexpr u16 kDrainSpeed = 0x28;
@@ -1130,8 +1121,7 @@ constexpr u16 kDelayedCommand = 0xC8;
 
 // EnemyHitDamage.
 constexpr u16 kSacrificeAilment = 0x8000;  // the ailment landed, the attacker falls (inferred)
-constexpr int kSacrificeDamage = 0x270F;
-constexpr u32 kEnemySpreadRoll = 5;  // the bonus of other commands rolls below (level + unk5C) / (5..9)
+constexpr u32 kEnemySpreadRoll = 5;        // the bonus of other commands rolls below (level + unk5C) / (5..9)
 constexpr u32 kEnemySpreadBase = 5;
 constexpr u32 kGuardCutRoll = 0x1E;  // a guard cuts 10..39%
 constexpr u32 kGuardCutBase = 10;
@@ -1154,7 +1144,6 @@ constexpr u32 kRefineObjects = 3;
 constexpr u32 kRefineRoll = 100;
 constexpr u16 kRefineChance = 0x3C;
 constexpr u16 kSureRefine = 0x5A;
-constexpr u32 kRefinedKind = 0x8000000;
 
 // StepGauge.
 constexpr std::size_t kAgilityShare = 2;  // the gauge fills by a quarter of the agility a tick
@@ -1854,7 +1843,7 @@ void BattleUnit::ExpireEffects(BattleServices& services, int clearAll)
                 case SkillScript::AttackDown:
                     this->Announce(services, BattleMessages::AttackDownEnd, kAnnounceFlags);
                     this->status &= ~BattleUnit::AttackDown;
-                    this->accessoryCommands &= ~kAttackDownIgnored;
+                    this->accessoryCommands &= ~BattleUnit::AccessoryBit1D;
                     break;
 
                 case SkillScript::Invisible:
@@ -2556,7 +2545,7 @@ u16 BattleUnit::AccessoryValue(u16 kind) const
     {
         if (accessory.data.actionKind == kind)
         {
-            return static_cast<u16>(accessory.data.costBits & kAccessoryValueMask);
+            return static_cast<u16>(accessory.data.costBits & ObjectData::StaminaCostMask);
         }
     }
 
@@ -2935,7 +2924,7 @@ i16 BattleUnit::HitDamage(BattleServices& services, BattleUnit& target, i16& spi
             raise += kAttackBuffPercent * attack / kPercent;
         }
 
-        if ((this->status & BattleUnit::AttackDown) != 0 && (this->accessoryCommands & kAttackDownIgnored) == 0)
+        if ((this->status & BattleUnit::AttackDown) != 0 && (this->accessoryCommands & BattleUnit::AccessoryBit1D) == 0)
         {
             cut = kAttackBuffPercent * attack / kPercent;
         }
@@ -4351,20 +4340,20 @@ int BattleUnit::CanUseAccessory(u16 kind)
 
     switch (kind)
     {
-        case kAccessory19:
-            this->accessoryCommands |= kAccessory19Bit;
+        case static_cast<u16>(AccessoryKind::Unk19):
+            this->accessoryCommands |= BattleUnit::AccessoryBit19;
             return 1;
 
-        case kAccessory1C:
+        case static_cast<u16>(AccessoryKind::Unk1C):
             return (this->status & BattleUnit::Invisible) != 0 ? 0 : 1;
 
-        case kAccessory1D:
-            return (this->accessoryCommands & kAccessory1DBit) != 0 ? 0 : 1;
+        case static_cast<u16>(AccessoryKind::Unk1D):
+            return (this->accessoryCommands & BattleUnit::AccessoryBit1D) != 0 ? 0 : 1;
 
-        case kAccessory20:
+        case static_cast<u16>(AccessoryKind::Unk20):
             return (this->status & BattleUnit::Barrier) != 0 ? 0 : 1;
 
-        case kSpiritFanKind:
+        case static_cast<u16>(AccessoryKind::SpiritFan):
             return (this->equipmentFlags & BattleUnit::SpiritFan) != 0 ? 1 : 0;
 
         default:
@@ -4922,7 +4911,7 @@ i16 BattleUnit::EnemyHitDamage(BattleServices& services, BattleUnit& target)
 
                 if ((ailment & kSacrificeAilment) != 0)
                 {
-                    this->Damage(services, kSacrificeDamage, 0, 0);
+                    this->Damage(services, BattleState::MaxHitDamage, 0, 0);
                     i32 hitPoints = 0;
                     i32 maximum = 0;
                     target.GetHitPoints(hitPoints, maximum);
@@ -5069,14 +5058,16 @@ i16 BattleUnit::EnemyHitDamage(BattleServices& services, BattleUnit& target)
 // each kFanShare of it, guards against more ailments (all at full proficiency).
 bool BattleUnit::FanGuards(BattleServices& services, u16 ailment)
 {
-    if (this->CanUseAccessory(kSpiritFanKind) != 1)
+    if (this->CanUseAccessory(static_cast<u16>(AccessoryKind::SpiritFan)) != 1)
     {
         return false;
     }
 
     CounterList& proficiency = services.party.fame.lists[Fame::ProficiencyList];
     this->StepAccessoryCounters(proficiency, kFanStep);
-    const auto level = static_cast<u16>(this->AccessoryProficiency(kSpiritFanKind, proficiency)) / kFanShare;
+    const auto level =
+        static_cast<u16>(this->AccessoryProficiency(static_cast<u16>(AccessoryKind::SpiritFan), proficiency)) /
+        kFanShare;
 
     if (level == kFanGuards.size())
     {
@@ -5281,7 +5272,7 @@ u16 BattleUnit::FinishProficiency(CounterList& list)
 // swd32.exe 0x00476600: a refinable enemy (MissedMark) turned into one of its objects by a role of `level` with the
 // talisman brush proficiency `proficiency`: below 50 its first object, 50..79 one of the first two, 80..100 one of
 // three at random; a roll of 0..99 below 60 (90 when `level` is at least the enemy's) loads it into `object` and ends
-// the mark. The object's actionKind when it is of kind bit kRefinedKind; 0 otherwise.
+// the mark. The object's actionKind when it is of kind bit ObjectData::RefinedKind; 0 otherwise.
 u16 BattleUnit::RefineTalisman(BattleServices& services, Database& database, u16 proficiency, u8 level)
 {
     if ((this->marks & BattleUnit::MissedMark) == 0)
@@ -5320,7 +5311,7 @@ u16 BattleUnit::RefineTalisman(BattleServices& services, Database& database, u16
     database.LoadObject(this->object, item);
     this->marks = static_cast<u16>(this->marks & ~BattleUnit::MissedMark);
 
-    if ((this->object.data.kind & kRefinedKind) == 0)
+    if ((this->object.data.kind & ObjectData::RefinedKind) == 0)
     {
         return 0;
     }
