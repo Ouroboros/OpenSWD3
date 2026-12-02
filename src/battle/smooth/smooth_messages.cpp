@@ -2,7 +2,6 @@
 
 #include "battle/battle_hud.h"
 #include "battle/battle_message.h"
-#include "battle/battle_message_constants.h"
 #include "battle/battle_services.h"
 #include "battle/battle_state.h"
 #include "battle/smooth/smooth_hud.h"
@@ -19,6 +18,16 @@ namespace swd3::smooth
 
 namespace
 {
+
+constexpr int kFrameThickness = 8;
+constexpr int kFrameBorder = BattleMessage::Frame | kFrameThickness;
+constexpr int kShadeMargin = 4;
+constexpr int kResistShadeY = 0x56;
+constexpr int kResultShadeY = 0xB0;
+constexpr int kShadeBlue = 4;
+constexpr int kShadeExtra = 0x28;
+constexpr int kShadeGreen = 4;
+constexpr int kShadeRed = 0;
 
 constexpr u32 kBlack = 0xFF;
 
@@ -266,7 +275,7 @@ void MessagesFrame::Advance(MessagesView& view)
             message.y *= kRiseAcceleration;
             step(MessageStep::Kind::Box, message.slideX - half, message.slideY - kMessageTextDown);
             step(MessageStep::Kind::Text, message.slideX, message.slideY)->text = message.Text();
-            keep = message.slideY > kRiseStart;
+            keep = message.slideY > BattleMessages::RiseStart;
         }
 
         if (keep)

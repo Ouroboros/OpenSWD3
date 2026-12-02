@@ -49,6 +49,7 @@ public:
     // The marks of the timing bar (swd32.exe 0x004A74D0).
     static constexpr std::array<u16, 3> TimingMarks = {20, 40, 55};
     static constexpr u32 InitialCoinDelay = 0x10001;
+    static constexpr u16 NotLoaded = 0xFFFF;
 
     BattleHud(Painter& painter, TswArchive& archive, ActArchive& acts, Random& random, AudioManager& audio);
 

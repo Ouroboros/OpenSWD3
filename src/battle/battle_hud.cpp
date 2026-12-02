@@ -1,7 +1,6 @@
 #include "battle/battle_hud.h"
 
 #include "audio/audio_manager.h"
-#include "battle/battle_hud_constants.h"
 #include "battle/battle_services.h"
 #include "battle/smooth/smooth_hud.h"
 #include "draw/painter.h"
@@ -295,7 +294,7 @@ int BattleHud::FreeAnimation(BattleAnimation& animation)
 int BattleHud::LoadAnimation(BattleAnimation& animation, int, int x, int y, u16 id, u16 divisor)
 {
     std::array<u16, BattleAnimation::Pictures> loaded = {};
-    loaded.fill(kNotLoaded);
+    loaded.fill(BattleHud::NotLoaded);
     ActState& state = animation.act;
     animation.id = id;
     animation.x = x;
@@ -317,7 +316,7 @@ int BattleHud::LoadAnimation(BattleAnimation& animation, int, int x, int y, u16 
 
         const u16 frame = state.picture;
 
-        if (frame < BattleAnimation::Pictures && loaded[frame] == kNotLoaded)
+        if (frame < BattleAnimation::Pictures && loaded[frame] == BattleHud::NotLoaded)
         {
             animation.pictures[frame] = this->archive.LoadPictureDirect(state.frame, state.picture);
             loaded[frame] = frame;

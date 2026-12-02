@@ -3,7 +3,6 @@
 #include <string>
 
 #include "battle/battle_hud.h"
-#include "battle/battle_message_constants.h"
 #include "battle/battle_state.h"
 #include "battle/smooth/smooth_messages.h"
 #include "draw/painter.h"
@@ -172,7 +171,7 @@ void BattleMessages::Append(std::unique_ptr<BattleMessage> message, int x, int y
     if ((flags & BattleMessage::Rise) != 0)
     {
         message->y = kRiseSpeed;
-        message->slideY = kRiseStart;
+        message->slideY = BattleMessages::RiseStart;
     }
 
     std::unique_ptr<BattleMessage>* link = &this->messages;

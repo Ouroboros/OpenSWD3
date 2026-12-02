@@ -5,7 +5,6 @@
 #include "audio/audio_manager.h"
 #include "battle/battle_message.h"
 #include "battle/battle_role.h"
-#include "battle/battle_role_constants.h"
 #include "battle/battle_services.h"
 #include "battle/battle_state.h"
 #include "battle/smooth/smooth_projector.h"
@@ -22,6 +21,36 @@ namespace swd3::smooth
 
 namespace
 {
+
+constexpr i32 kAttackAction = 0x28;
+constexpr std::size_t kFlightAct = 1;      // the slot act a flying follow-up uses
+constexpr i32 kForcedAttackAction = 0x30;  // unk2A8C 1 of a forced unit
+constexpr i16 kSlotFadeEnd = -0x20;
+constexpr i16 kSlotFadeStep = 4;
+constexpr i32 kBoomerangAct = 0x1BF3;
+constexpr i16 kBoomerangBack = 0x20;
+constexpr i16 kBoomerangOut = 0x1C;
+constexpr u16 kBoomerangShake = 7;
+constexpr u16 kBoomerangSound = 0x114;
+constexpr i32 kCastPose = 0x2D;
+constexpr i32 kCaughtAction = 1;     // CatchAct: the thrown act flying back
+constexpr i32 kChargeAction = 0x28;  // past magicAction
+constexpr int kDashLength = 150;
+constexpr i32 kGlowAction = 0x24;
+constexpr u16 kGlowEndSound = 0x6A;
+constexpr i16 kGlowPeak = 0x3E;
+constexpr u16 kHitCast = 0x8000;       // AttackPose: the cast act with bit 15 tells that the attack hits
+constexpr u32 kMirroredOnce = 0x8000;  // ActState::unknown1C: the act was mirrored already
+constexpr u16 kPoseDone = 2;
+constexpr int kShadowLeft = 5;
+constexpr u16 kStepBackSound = 0x2F;
+constexpr u16 kSwarmSound = 0x3E;
+constexpr int kTargetPan = 0x10;
+constexpr i32 kTargetPose = 0x2B;
+constexpr i32 kThrownAct = 0x186B;
+constexpr i16 kBeamGlowEnd = -0x1E;
+constexpr i32 kImpactAct = 0x1F88;
+constexpr i32 kRiseAct = 0x17FE;
 
 constexpr i32 kCriticalAction = 0x29;
 constexpr i32 kForcedAttackAction2 = 0x31;  // unk2A8C 2
@@ -394,7 +423,7 @@ int RoleFrame::AttackAdvance(BattleServices& services, BattleUnit& target, int s
         static_cast<i32>(role.actId),
         battle.criticalAttack,
         static_cast<u32>(role.extraAttacks),
-        (role.accessoryCommands & kRepeatAttack) != 0 ? 1 : 0,
+        (role.accessoryCommands & BattleRole::RepeatAttack) != 0 ? 1 : 0,
         static_cast<u32>(role.commandA)
     );
 
@@ -402,7 +431,7 @@ int RoleFrame::AttackAdvance(BattleServices& services, BattleUnit& target, int s
     {
         if (role.extraAttacks == 0)
         {
-            role.accessoryCommands &= ~kRepeatAttack;
+            role.accessoryCommands &= ~BattleRole::RepeatAttack;
         }
 
         if (role.extraAttacks != 0)
@@ -458,17 +487,17 @@ int RoleFrame::CastAtAdvance(BattleServices& services, const BattleUnit& target,
         }
     }
 
-    const int shadowHeight = role.picture->height / kShadowShare;
+    const int shadowHeight = role.picture->height / BattleUnit::ShadowShare;
     DrawOptions& options = painter.Options();
     options.scaleHeight = shadowHeight;
-    options.shear = role.picture->height >> kShadowShearShift;
-    const int tint = role.autoControl == 1 ? kFaintShadowTint : kShadowTint;
+    options.shear = role.picture->height >> BattleUnit::ShadowShearShift;
+    const int tint = role.autoControl == 1 ? kFaintShadowTint : BattleUnit::ShadowTint;
     options.tintRed = tint;
     options.tintGreen = tint;
     options.tintBlue = tint;
     services.audio.PlaySound(act.view, services.config.soundVolume);
     const int x = role.placement.x - offsetX;
-    services.audio.SetSoundPan(act.view, x >= kPanCentre ? kTargetPan : -kTargetPan);
+    services.audio.SetSoundPan(act.view, x >= BattleUnit::PanCentre ? kTargetPan : -kTargetPan);
     role.shadowMode = (flags & (Painter::RleSource | Painter::Mirror | Painter::Flip)) | Painter::Shadow;
     act.view = 0;
     painter.DrawPicture(x, role.placement.y - shadowHeight, role.picture->width, role.picture->height, role.shadowMode);
@@ -975,13 +1004,13 @@ u16 RoleFrame::AttackPoseAdvance(BattleServices& services, Scene& scene)
         }
     }
 
-    const int shadowHeight = role.picture->height / kShadowShare;
+    const int shadowHeight = role.picture->height / BattleUnit::ShadowShare;
     DrawOptions& options = painter.Options();
     options.scaleHeight = shadowHeight;
-    options.tintRed = kShadowTint;
-    options.tintGreen = kShadowTint;
-    options.tintBlue = kShadowTint;
-    options.shear = role.picture->height >> kShadowShearShift;
+    options.tintRed = BattleUnit::ShadowTint;
+    options.tintGreen = BattleUnit::ShadowTint;
+    options.tintBlue = BattleUnit::ShadowTint;
+    options.shear = role.picture->height >> BattleUnit::ShadowShearShift;
     services.audio.PlaySound(act.view, services.config.soundVolume);
     services.audio.SetSoundPan(act.view, -kTargetPan);
     act.view = 0;
@@ -1055,16 +1084,16 @@ int RoleFrame::PoseAtTargetAdvance(BattleServices& services, const BattleUnit& t
     target.GetDrawPosition(targetX, targetY);
     const auto x = static_cast<i16>(targetX - static_cast<u16>(act.x));
     const auto y = static_cast<i16>(targetY - static_cast<u16>(act.y));
-    const int shadowHeight = role.picture->height / kShadowShare;
+    const int shadowHeight = role.picture->height / BattleUnit::ShadowShare;
     DrawOptions& options = painter.Options();
     options.scaleHeight = shadowHeight;
-    options.shear = role.picture->height >> kShadowShearShift;
-    const int tint = role.autoControl == 1 ? kFaintShadowTint : kShadowTint;
+    options.shear = role.picture->height >> BattleUnit::ShadowShearShift;
+    const int tint = role.autoControl == 1 ? kFaintShadowTint : BattleUnit::ShadowTint;
     options.tintRed = tint;
     options.tintGreen = tint;
     options.tintBlue = tint;
     services.audio.PlaySound(act.view, services.config.soundVolume);
-    services.audio.SetSoundPan(act.view, x > kPanCentre ? kTargetPan : -kTargetPan);
+    services.audio.SetSoundPan(act.view, x > BattleUnit::PanCentre ? kTargetPan : -kTargetPan);
     role.shadowMode = (act.flags & (Painter::RleSource | Painter::Mirror | Painter::Flip)) | Painter::Shadow;
     act.view = 0;
     painter.DrawPicture(
@@ -1198,17 +1227,17 @@ int RoleFrame::DirectAttackAdvance(BattleServices& services, BattleUnit& target,
 
     target.GetDrawPosition(targetX, targetY);
     const auto shadowY = static_cast<i16>(targetY - static_cast<u16>(act.y));
-    const int shadowHeight = role.picture->height / kShadowShare;
+    const int shadowHeight = role.picture->height / BattleUnit::ShadowShare;
     DrawOptions& options = painter.Options();
     options.scaleHeight = shadowHeight;
-    options.shear = role.picture->height >> kShadowShearShift;
-    const int tint = role.autoControl == 1 ? kFaintShadowTint : kShadowTint;
+    options.shear = role.picture->height >> BattleUnit::ShadowShearShift;
+    const int tint = role.autoControl == 1 ? kFaintShadowTint : BattleUnit::ShadowTint;
     options.tintRed = tint;
     options.tintGreen = tint;
     options.tintBlue = tint;
     services.audio.PlaySound(act.view, services.config.soundVolume);
     const int x = role.placement.x - static_cast<i16>(role.actOffsetX);
-    services.audio.SetSoundPan(act.view, x >= kPanCentre ? kTargetPan : -kTargetPan);
+    services.audio.SetSoundPan(act.view, x >= BattleUnit::PanCentre ? kTargetPan : -kTargetPan);
     role.shadowMode = (role.frameFlags & (Painter::RleSource | Painter::Mirror | Painter::Flip)) | Painter::Shadow;
     act.view = 0;
     painter.DrawPicture(x, act.y + shadowY - shadowHeight, role.picture->width, role.picture->height, role.shadowMode);
@@ -1224,9 +1253,9 @@ int RoleFrame::DirectAttackAdvance(BattleServices& services, BattleUnit& target,
         i32 damage = role.HitDamage(services, target, spirit, stamina);
         battle.lastDamage = damage;
 
-        if (damage >= kMaxDamage)
+        if (damage >= BattleState::MaxHitDamage)
         {
-            damage = kMaxDamage;
+            damage = BattleState::MaxHitDamage;
             battle.lastDamage = damage;
         }
 
@@ -1727,17 +1756,17 @@ int RoleFrame::BoomerangFrameAdvance(BattleServices& services, BattleUnit& targe
         }
     }
 
-    const int shadowHeight = role.picture->height / kShadowShare;
+    const int shadowHeight = role.picture->height / BattleUnit::ShadowShare;
     DrawOptions& options = painter.Options();
     options.scaleHeight = shadowHeight;
-    options.shear = role.picture->height >> kShadowShearShift;
-    const int tint = role.autoControl == 1 ? kFaintShadowTint : kShadowTint;
+    options.shear = role.picture->height >> BattleUnit::ShadowShearShift;
+    const int tint = role.autoControl == 1 ? kFaintShadowTint : BattleUnit::ShadowTint;
     options.tintRed = tint;
     options.tintGreen = tint;
     options.tintBlue = tint;
     services.audio.PlaySound(act.view, services.config.soundVolume);
     const int x = role.placement.x - static_cast<i16>(role.actOffsetX);
-    services.audio.SetSoundPan(act.view, x >= kPanCentre ? kTargetPan : -kTargetPan);
+    services.audio.SetSoundPan(act.view, x >= BattleUnit::PanCentre ? kTargetPan : -kTargetPan);
     role.shadowMode = (role.frameFlags & (Painter::RleSource | Painter::Mirror | Painter::Flip)) | Painter::Shadow;
     act.view = 0;
     painter.DrawPicture(x, role.placement.y - shadowHeight, role.picture->width, role.picture->height, role.shadowMode);
@@ -1992,15 +2021,15 @@ int RoleFrame::BeamSpellFrameAdvance(BattleServices& services, BattleUnit& targe
     if (role.stage == 0)
     {
         services.audio.PlaySound(magic.view, services.config.soundVolume);
-        services.audio.SetSoundPan(magic.view, x >= kPanCentre ? kTargetPan : -kTargetPan);
+        services.audio.SetSoundPan(magic.view, x >= BattleUnit::PanCentre ? kTargetPan : -kTargetPan);
         magic.view = 0;
-        const int shadowHeight = role.picture->height / kShadowShare;
+        const int shadowHeight = role.picture->height / BattleUnit::ShadowShare;
         DrawOptions& options = painter.Options();
         options.scaleHeight = shadowHeight;
-        options.tintRed = kShadowTint;
-        options.tintGreen = kShadowTint;
-        options.tintBlue = kShadowTint;
-        options.shear = role.picture->height >> kShadowShearShift;
+        options.tintRed = BattleUnit::ShadowTint;
+        options.tintGreen = BattleUnit::ShadowTint;
+        options.tintBlue = BattleUnit::ShadowTint;
+        options.shear = role.picture->height >> BattleUnit::ShadowShearShift;
         role.shadowMode = (flags & (Painter::RleSource | Painter::Mirror | Painter::Flip)) | Painter::Shadow;
         painter.DrawPicture(
             x - kShadowLeft,
@@ -2060,7 +2089,7 @@ int RoleFrame::BeamSpellFrameAdvance(BattleServices& services, BattleUnit& targe
         }
 
         services.audio.PlaySound(rise.view, services.config.soundVolume);
-        services.audio.SetSoundPan(rise.view, x >= kPanCentre ? kTargetPan : -kTargetPan);
+        services.audio.SetSoundPan(rise.view, x >= BattleUnit::PanCentre ? kTargetPan : -kTargetPan);
         rise.view = 0;
 
         if (role.slotTint > 0)
@@ -2095,9 +2124,9 @@ int RoleFrame::BeamSpellFrameAdvance(BattleServices& services, BattleUnit& targe
             i32 damage = role.HitDamage(services, target, spirit, stamina);
             battle.lastDamage = damage;
 
-            if (damage >= kMaxDamage)
+            if (damage >= BattleState::MaxHitDamage)
             {
-                damage = kMaxDamage;
+                damage = BattleState::MaxHitDamage;
                 battle.lastDamage = damage;
             }
 
@@ -2218,9 +2247,9 @@ int RoleFrame::AbsorbFrameAdvance(BattleServices& services, Scene& scene)
     BattleRole& role = this->role;
     ParticleEffect& effect = role.absorb;
     ++role.absorbFrames;
-    effect.tintRed = kAbsorbTint;
-    effect.tintGreen = kAbsorbTint;
-    effect.tintBlue = kAbsorbTint;
+    effect.tintRed = BattleRole::AbsorbTint;
+    effect.tintGreen = BattleRole::AbsorbTint;
+    effect.tintBlue = BattleRole::AbsorbTint;
     role.absorbing = 1;
 
     if (ExplosionFrame(services.state.projector)

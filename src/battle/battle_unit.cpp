@@ -13,7 +13,6 @@
 #include "battle/battle_role.h"
 #include "battle/battle_services.h"
 #include "battle/battle_state.h"
-#include "battle/battle_unit_constants.h"
 #include "battle/smooth/smooth_unit.h"
 #include "config/config.h"
 #include "core/format.h"
@@ -177,7 +176,7 @@ void BattleUnit::GetShadowRect(BattleServices& services, UnitRect& rect)
     }
 
     ActState state;
-    state.action = kShadowAction;
+    state.action = BattleUnit::ShadowAction;
     state.id = this->actId;
 
     if (this->mainAct.action != 0)
@@ -187,7 +186,7 @@ void BattleUnit::GetShadowRect(BattleServices& services, UnitRect& rect)
 
     if (this->defeated == 1)
     {
-        state.action = kDefeatedShadowAction;
+        state.action = BattleUnit::DefeatedShadowAction;
     }
 
     services.acts.Run(state);
@@ -331,7 +330,7 @@ int BattleUnit::SetCommand(int command)
 // swd32.exe 0x00478770
 void BattleUnit::ClearFlag26B8()
 {
-    this->unk26B8 &= ~kFlag26B8;
+    this->unk26B8 &= ~BattleUnit::Flag26B8Bit;
 }
 
 // swd32.exe 0x00478780: not while status bit 25 is set; raising it again restarts the stagger (hurtStep, +0x2A78)
@@ -349,13 +348,13 @@ void BattleUnit::RaiseFlag26B8()
         this->attackAct.position = 0;
     }
 
-    this->unk26B8 |= kFlag26B8;
+    this->unk26B8 |= BattleUnit::Flag26B8Bit;
 }
 
 // swd32.exe 0x004787C0
 int BattleUnit::Flag26B8() const
 {
-    return (this->unk26B8 & kFlag26B8) != 0 ? 1 : 0;
+    return (this->unk26B8 & BattleUnit::Flag26B8Bit) != 0 ? 1 : 0;
 }
 
 // swd32.exe 0x004787D0: stores at the current count without advancing it
@@ -1123,7 +1122,7 @@ constexpr u32 kFirstSkillRoll = 6;
 constexpr u8 kItemWaitTurns = 7;
 constexpr u8 kSkillWaitTurns = 5;
 constexpr u32 kNoForcedStatus = 0x10000000;  // in UnitCommand::unk08: a forced unit (autoControl) does not choose it
-constexpr i32 kFirstItemAction = 0x2C;       // the ready poses of an act kReadyAct by the object used
+constexpr i32 kFirstItemAction = 0x2C;       // the ready poses of an act BattleUnit::ReadyAct by the object used
 constexpr i32 kSecondItemAction = 0x2D;
 constexpr i32 kThirdItemAction = 0x2E;
 constexpr i32 kHealAction = 0x2F;
@@ -3267,7 +3266,10 @@ void BattleUnit::AimAction(BattleServices& services, BattleUnit& target, ActStat
 
     this->ClearMoveAxes(this->aimX, this->aimY);
     services.audio.PlaySound(act.view, services.config.soundVolume);
-    services.audio.SetSoundPan(act.view, static_cast<i16>(targetX) >= kPanCentre ? kFadePan : -kFadePan);
+    services.audio.SetSoundPan(
+        act.view,
+        static_cast<i16>(targetX) >= BattleUnit::PanCentre ? BattleUnit::FadePan : -BattleUnit::FadePan
+    );
     act.view = 0;
 
     if ((act.target & ActState::Quakes) != 0)
@@ -3750,7 +3752,7 @@ int BattleUnit::DefeatFrame(BattleServices& services)
         case kRisingPose:
             return this->DefeatRising(services, picture, x, y);
 
-        case kBurstPose:
+        case BattleUnit::BurstPose:
         case kSweepPose:
             return this->DefeatBurst(services, picture, x, y);
 
@@ -3761,7 +3763,7 @@ int BattleUnit::DefeatFrame(BattleServices& services)
             return this->DefeatSplitColumns(services, picture, x, y);
 
         case kFillPose:
-        case kBlueFillPose:
+        case BattleUnit::BlueFillPose:
             return this->DefeatFill(services, picture, x, y);
 
         case kFadePose:
@@ -3829,7 +3831,7 @@ void BattleUnit::StartDefeatDraw(BattleServices& services, const Picture& pictur
 {
     if (this->glowLevel == 0)
     {
-        services.audio.PlaySound(kDefeatSound, services.config.soundVolume);
+        services.audio.PlaySound(BattleUnit::DefeatSound, services.config.soundVolume);
     }
 
     services.painter.SetSource(picture.data.data());
@@ -3998,7 +4000,7 @@ int BattleUnit::DefeatSlide(BattleServices& services, const Picture& picture)
 }
 
 // Pose 50: the picture hops (BattleUnit::HopHeights) upside down, more transparent each frame, for 15 frames; the
-// cast act's sound plays first (the stand act's sound set to kDefeatSound).
+// cast act's sound plays first (the stand act's sound set to BattleUnit::DefeatSound).
 int BattleUnit::DefeatHop(BattleServices& services, const Picture& picture, int x, int y)
 {
     smooth::Scene scene;
@@ -4232,8 +4234,9 @@ BattleUnit::Stride BattleUnit::FlightStride(
                 stride.flown = 1;
             }
 
-            stride.flown =
-                static_cast<i16>(stride.flown <= kFlightDoubling ? 2 * stride.flown : stride.flown + kFlightGrowth);
+            stride.flown = static_cast<i16>(
+                stride.flown <= BattleUnit::FlightDoubling ? 2 * stride.flown : stride.flown + BattleUnit::FlightGrowth
+            );
         }
         else
         {
@@ -4248,7 +4251,7 @@ BattleUnit::Stride BattleUnit::FlightStride(
 
             if (line.fromX + line.x == line.toX && line.fromY + line.y == line.toY)
             {
-                stride.taken = kArrived;
+                stride.taken = BattleUnit::Arrived;
                 break;
             }
 
@@ -4258,7 +4261,7 @@ BattleUnit::Stride BattleUnit::FlightStride(
 
     stride.x = line.fromX + line.x;
     stride.y = line.fromY + line.y;
-    stride.arrived = stride.taken == kArrived;
+    stride.arrived = stride.taken == BattleUnit::Arrived;
     return stride;
 }
 
@@ -4410,10 +4413,10 @@ void BattleUnit::StartDrainEffect(BattleServices& services, int slot, BattleUnit
     effect.lifeBase = kDrainLife;
     effect.bursts = static_cast<u16>(this->absorbSource->height >> 1);
     effect.divisor = kDrainDivisor;
-    effect.tintRed = kDrainTint;
-    effect.tintGreen = kDrainTint;
-    effect.tintBlue = kDrainTint;
-    effect.flags = kStripFlags;
+    effect.tintRed = BattleUnit::DrainTint;
+    effect.tintGreen = BattleUnit::DrainTint;
+    effect.tintBlue = BattleUnit::DrainTint;
+    effect.flags = BattleUnit::StripFlags;
 
     if (source.Mirrored() == 1)
     {
@@ -4519,7 +4522,7 @@ void BattleUnit::MoveIdle(BattleServices& services)
         return;
     }
 
-    if (this->drawAtSaved == kRising)
+    if (this->drawAtSaved == BattleUnit::Rising)
     {
         this->placement.y = static_cast<i16>(this->placement.y - kRiseStep);
 
@@ -4533,7 +4536,7 @@ void BattleUnit::MoveIdle(BattleServices& services)
         return;
     }
 
-    if (this->drawAtSaved == kDropping)
+    if (this->drawAtSaved == BattleUnit::Dropping)
     {
         this->placement.y = static_cast<i16>(this->placement.y + kDropStep);
         const i16 home = this->savedPlacement.y;
@@ -4680,7 +4683,7 @@ int BattleUnit::ChooseCommand(BattleServices& services, Database& database, u32&
             act = this->object.data.act;
             --count;
 
-            if (this->actId == kReadyAct)
+            if (this->actId == BattleUnit::ReadyAct)
             {
                 this->readyAction = readyAction;
             }
@@ -4823,7 +4826,7 @@ int BattleUnit::ChooseCommand(BattleServices& services, Database& database, u32&
         this->commandFlags = static_cast<u16>(this->commandFlags | BattleUnit::UnkCommandFlag8000);
         this->SetCommand(BattleUnit::UnkCommand2);
 
-        if (this->actId == kReadyAct)
+        if (this->actId == BattleUnit::ReadyAct)
         {
             this->readyAction = kHealAction;
         }

@@ -4,7 +4,6 @@
 
 #include "audio/audio_manager.h"
 #include "battle/battle_hud.h"
-#include "battle/battle_hud_constants.h"
 #include "battle/battle_services.h"
 #include "battle/battle_state.h"
 #include "core/words.h"
@@ -22,6 +21,8 @@ namespace swd3::smooth
 
 namespace
 {
+
+constexpr int kCoinStep = 0x32;
 
 constexpr int kArrowAct = 0x2392;
 constexpr int kBodyInset = 4;
@@ -815,7 +816,7 @@ int HudFrame::PlayAnimationShiftedAdvance(BattleAnimation& animation, int, int a
     BattleServices& services = *hud.services;
     ScenePainter painter(services, scene);
     std::array<u16, BattleAnimation::Pictures> shown = {};
-    shown.fill(kNotLoaded);
+    shown.fill(BattleHud::NotLoaded);
 
     if (animation.id == 0)
     {
@@ -836,7 +837,7 @@ int HudFrame::PlayAnimationShiftedAdvance(BattleAnimation& animation, int, int a
     {
         const u16 frame = state.picture;
 
-        if (frame < BattleAnimation::Pictures && shown[frame] == kNotLoaded)
+        if (frame < BattleAnimation::Pictures && shown[frame] == BattleHud::NotLoaded)
         {
             shown[frame] = frame;
             Picture* picture = animation.pictures[frame].get();

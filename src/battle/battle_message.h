@@ -62,22 +62,23 @@ class BattleMessages
 
 public:
     // The texts of the battle (Big5 in the executable; UTF-8 here, converted where drawn).
-    static constexpr std::u8string_view AttackDownEnd = u8"%s降低攻擊力效果解除";       // swd32.exe 0x004A8038
-    static constexpr std::u8string_view AttackDown = u8"%s降低攻擊力30%%";              // swd32.exe 0x004A7E7C
-    static constexpr std::u8string_view AttackUpEnd = u8"%s增加攻擊力效果解除";         // swd32.exe 0x004A8008
-    static constexpr std::u8string_view AttackUp = u8"%s增加30%%攻擊力";                // swd32.exe 0x004A7E58
-    static constexpr std::u8string_view BarrierEnd = u8"%s護罩效果解除";                // swd32.exe 0x004A8060
-    static constexpr std::u8string_view BarrierStart = u8"%s護罩效果啟動";              // swd32.exe 0x004A7E90
-    static constexpr std::u8string_view DarkAttackUpEnd = u8"%s增加暗系攻擊效果解除";   // swd32.exe 0x004A80CC
-    static constexpr std::u8string_view DarkResistUp = u8"%s增加50%%暗系抗力";          // swd32.exe 0x004A7ED8
-    static constexpr std::u8string_view DefenseDownEnd = u8"%s降低防禦力效果解除";      // swd32.exe 0x004A80E4
-    static constexpr std::u8string_view DefenseDown = u8"%s降低防禦力30%%";             // swd32.exe 0x004A7EA0
-    static constexpr std::u8string_view DefenseUpEnd = u8"%s增加防禦力效果解除";        // swd32.exe 0x004A8020
-    static constexpr std::u8string_view DefenseUp = u8"%s增加30%%防禦力";               // swd32.exe 0x004A7E34
-    static constexpr std::u8string_view FireAttackUpEnd = u8"%s增加火系攻擊效果解除";   // swd32.exe 0x004A8088
-    static constexpr std::u8string_view FireResistUp = u8"%s增加50%%火系抗力";          // swd32.exe 0x004A7F28
-    static constexpr std::u8string_view IceAttackUpEnd = u8"%s增加冰系攻擊效果解除";    // swd32.exe 0x004A8070
-    static constexpr std::u8string_view InvisibleEnd = u8"%s隱形效果解除";              // swd32.exe 0x004A8050
+    static constexpr std::u8string_view AttackDownEnd = u8"%s降低攻擊力效果解除";      // swd32.exe 0x004A8038
+    static constexpr std::u8string_view AttackDown = u8"%s降低攻擊力30%%";             // swd32.exe 0x004A7E7C
+    static constexpr std::u8string_view AttackUpEnd = u8"%s增加攻擊力效果解除";        // swd32.exe 0x004A8008
+    static constexpr std::u8string_view AttackUp = u8"%s增加30%%攻擊力";               // swd32.exe 0x004A7E58
+    static constexpr std::u8string_view BarrierEnd = u8"%s護罩效果解除";               // swd32.exe 0x004A8060
+    static constexpr std::u8string_view BarrierStart = u8"%s護罩效果啟動";             // swd32.exe 0x004A7E90
+    static constexpr std::u8string_view DarkAttackUpEnd = u8"%s增加暗系攻擊效果解除";  // swd32.exe 0x004A80CC
+    static constexpr std::u8string_view DarkResistUp = u8"%s增加50%%暗系抗力";         // swd32.exe 0x004A7ED8
+    static constexpr std::u8string_view DefenseDownEnd = u8"%s降低防禦力效果解除";     // swd32.exe 0x004A80E4
+    static constexpr std::u8string_view DefenseDown = u8"%s降低防禦力30%%";            // swd32.exe 0x004A7EA0
+    static constexpr std::u8string_view DefenseUpEnd = u8"%s增加防禦力效果解除";       // swd32.exe 0x004A8020
+    static constexpr std::u8string_view DefenseUp = u8"%s增加30%%防禦力";              // swd32.exe 0x004A7E34
+    static constexpr std::u8string_view FireAttackUpEnd = u8"%s增加火系攻擊效果解除";  // swd32.exe 0x004A8088
+    static constexpr std::u8string_view FireResistUp = u8"%s增加50%%火系抗力";         // swd32.exe 0x004A7F28
+    static constexpr std::u8string_view IceAttackUpEnd = u8"%s增加冰系攻擊效果解除";   // swd32.exe 0x004A8070
+    static constexpr std::u8string_view InvisibleEnd = u8"%s隱形效果解除";             // swd32.exe 0x004A8050
+    static constexpr i32 RiseStart = -0x20;  // a rising message starts here and is gone above it
     static constexpr std::u8string_view InvisibleStart = u8"%s隱形效果啟動";            // swd32.exe 0x004A7E6C
     static constexpr std::u8string_view LightAttackUpEnd = u8"%s增加光系攻擊效果解除";  // swd32.exe 0x004A80A0
     static constexpr std::u8string_view LightResistUp = u8"%s增加50%%光系抗力";         // swd32.exe 0x004A7EEC

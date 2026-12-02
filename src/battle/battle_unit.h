@@ -236,6 +236,25 @@ public:
     static constexpr u16 AimNone = 0x8000;  // GetWord29A2: the role aims at no enemy
     static constexpr std::size_t ClearedNameBytes = 0x10;
     static constexpr double CounterPercent = 100.0;  // swd32.exe 0x00499D28
+    static constexpr u16 ShadowAction = 0x24;
+    static constexpr u16 DefeatedShadowAction = 0x33;
+    static constexpr u32 Flag26B8Bit = 0x80000000u;
+    static constexpr int FadePan = 0x10;
+    static constexpr int PanCentre = 0x140;  // the sound pans right from the middle of the 640-pixel screen
+    static constexpr int ShadowShare = 3;    // the shadow is a third of the picture height high
+    static constexpr std::size_t ShadowShearShift = 2;
+    static constexpr int ShadowTint = -6;
+    static constexpr u16 Rising = 2;       // lifts to the top
+    static constexpr u16 Dropping = 3;     // drops back to its saved place
+    static constexpr u16 ReadyAct = 0x1C;  // an act whose ready pose is readyAction
+    static constexpr i32 FlightDoubling = 0x20;
+    static constexpr i32 FlightGrowth = 0x30;
+    static constexpr int Arrived = -1;
+    static constexpr u8 BlueFillPose = 0xA;
+    static constexpr u8 BurstPose = 2;
+    static constexpr u16 DefeatSound = 0x31;
+    static constexpr i32 DrainTint = 5;
+    static constexpr u16 StripFlags = ParticleEffect::WithinRange | ParticleEffect::Mixed;
 
     // A unit in battle (0x2B28 bytes in the original; the base of BattleRole and BattleEnemy). Offsets of the original
     // are given for reference; fields not yet named keep their offset. BattleUnit::status bits, named by the texts the

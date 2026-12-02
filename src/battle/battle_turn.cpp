@@ -1,4 +1,3 @@
-#include "battle/battle_turn_constants.h"
 #include "battle/smooth/smooth_turn.h"
 #include "core/fault.h"
 #include "core/log.h"
@@ -261,7 +260,7 @@ constexpr i32 kRefineOrder = 0xE;
 // here.
 std::u8string_view AccessoryCommandName(u16 kind)
 {
-    const auto at = static_cast<std::size_t>(kind - kFirstAccessoryCommand);
+    const auto at = static_cast<std::size_t>(kind - BattleState::FirstAccessoryCommand);
     return at < BattleState::AccessoryCommandNames.size() ? BattleState::AccessoryCommandNames[at]
                                                           : std::u8string_view{};
 }
@@ -1401,15 +1400,15 @@ void Game::MenuRight()
     {
         i32 command = battle.menuCommand;
 
-        if (command + kMenuColumn <= battle.listedCommands + kMenuFixedCommands)
+        if (command + BattleState::MenuColumn <= battle.listedCommands + kMenuFixedCommands)
         {
-            command += kMenuColumn;
+            command += BattleState::MenuColumn;
             battle.menuCommand = command;
         }
 
         if (battle.commandEnabled[static_cast<std::size_t>(command - 1)] == 0)
         {
-            battle.menuCommand = command - kMenuColumn;
+            battle.menuCommand = command - BattleState::MenuColumn;
         }
 
         this->audio.PlaySound(kBackSound, this->config.soundVolume);
@@ -1417,7 +1416,7 @@ void Game::MenuRight()
 
     if (battle.result == kListState2)
     {
-        if (++battle.listPage >= kListPages)
+        if (++battle.listPage >= BattleState::ListPages)
         {
             battle.listPage = 0;
         }
@@ -1459,15 +1458,15 @@ void Game::MenuLeft()
     {
         i32 command = battle.menuCommand;
 
-        if (command - kMenuColumn >= 1)
+        if (command - BattleState::MenuColumn >= 1)
         {
-            command -= kMenuColumn;
+            command -= BattleState::MenuColumn;
             battle.menuCommand = command;
         }
 
         if (battle.commandEnabled[static_cast<std::size_t>(command - 1)] == 0)
         {
-            battle.menuCommand = command + kMenuColumn;
+            battle.menuCommand = command + BattleState::MenuColumn;
         }
 
         this->audio.PlaySound(kBackSound, this->config.soundVolume);
@@ -1477,7 +1476,7 @@ void Game::MenuLeft()
     {
         if (--battle.listPage < 0)
         {
-            battle.listPage = kListPages - 1;
+            battle.listPage = BattleState::ListPages - 1;
         }
 
         battle.pageListRow = 1;
@@ -1505,7 +1504,7 @@ void Game::MenuLeft()
 }
 
 // swd32.exe 0x00464E90: the command menu of the current role: the four commands and guard enabled; then the accessory
-// commands (kinds kFirstAccessoryCommand..kLastAccessoryCommand of the two accessory slots, named by
+// commands (kinds BattleState::FirstAccessoryCommand..kLastAccessoryCommand of the two accessory slots, named by
 // AccessoryCommandNames) after them, for battle role 0 in the party first the spirit pact (kSpiritPact, with
 // UnkPanel2) of the first party role's slots, otherwise of its own party role's. A role without MarkBit8Clear loses
 // command 2, one without HasBlock38 command 4; a MarkBit1 role keeps command 2 and guard only (the cursor on 2 unless
@@ -1521,7 +1520,7 @@ void Game::BuildCommandMenu()
 
     auto add = [&battle, &listed](u16 kind, std::u8string_view name)
     {
-        battle.commandEnabled[kFixedCommands + listed] = 1;
+        battle.commandEnabled[BattleState::FixedCommands + listed] = 1;
         battle.commandKinds[listed] = kind;
         battle.commandNames[listed] = name;
         ++listed;
@@ -1538,7 +1537,7 @@ void Game::BuildCommandMenu()
             // An empty slot holds the empty entry; a missing one is read through a null pointer in the original.
             const u16 kind = node != nullptr ? node->record.data.actionKind : u16{0};
 
-            if (kind >= kFirstAccessoryCommand && kind <= kLastAccessoryCommand)
+            if (kind >= BattleState::FirstAccessoryCommand && kind <= kLastAccessoryCommand)
             {
                 add(kind, AccessoryCommandName(kind));
             }
@@ -1931,11 +1930,11 @@ void Game::DrawItemList(int x, int y, int cursor, int top)
 }
 
 // swd32.exe 0x00467710: the 戰鬥勝利 panel. The first time (the gold not yet given, bit 15 of unk53BF12): the music
-// and the sounds stop, kVictorySound plays; each enemy's drop is added to the inventory as pending and to the loot
-// list (a new object at the end, at most LootSlots of them); each party role standing (not forced) below the level
-// cap (timingWindow) gains unk53BF14 experience, every worn accessory unk53BF16 proficiency (accessoryGained when one
-// counts), its battle count 1 (2 against three enemies or more), its effects end and its main act restarts; then the
-// gold is given. Once the panel has grown, the experience, the gold and the proficiency are shown.
+// and the sounds stop, BattleState::VictorySound plays; each enemy's drop is added to the inventory as pending and to
+// the loot list (a new object at the end, at most LootSlots of them); each party role standing (not forced) below the
+// level cap (timingWindow) gains unk53BF14 experience, every worn accessory unk53BF16 proficiency (accessoryGained when
+// one counts), its battle count 1 (2 against three enemies or more), its effects end and its main act restarts; then
+// the gold is given. Once the panel has grown, the experience, the gold and the proficiency are shown.
 void Game::DrawVictoryPanel()
 {
     smooth::Scene scene;
@@ -1956,7 +1955,7 @@ void Game::DrawLevelUpPanel()
 // level cap) levels up: the record is kept in levelUpBefore, the next level's maxima and attributes (LevelUp of both
 // levels; a skill learned sets learnedPending) are added to it as the difference, hit points, spirit and stamina
 // refilled, its level and experience mark taken; levelUpRole becomes the role and the level-up sound plays. Otherwise
-// levelUpRole is kNoLevelUp. unk53C4C8 is set either way.
+// levelUpRole is BattleState::NoLevelUp. unk53C4C8 is set either way.
 void Game::CheckLevelUps()
 {
     BattleState& battle = this->battleState;
@@ -1978,7 +1977,7 @@ void Game::CheckLevelUps()
         if (record.level >= battle.timingWindow ||
             (this->database.LoadLevelEntry(role + 1, next, needed), record.totalExperience < static_cast<i32>(needed)))
         {
-            battle.levelUpRole = kNoLevelUp;
+            battle.levelUpRole = BattleState::NoLevelUp;
             continue;
         }
 
@@ -2022,7 +2021,7 @@ void Game::CheckLevelUps()
         record.ailmentChance = static_cast<i16>(record.ailmentChance + after.ailmentChance - before.ailmentChance);
         record.evasion = static_cast<i16>(record.evasion + after.evasion - before.evasion);
         battle.levelUpRole = static_cast<u8>(index);
-        this->audio.StopSound(kVictorySound);
+        this->audio.StopSound(BattleState::VictorySound);
         this->audio.PlaySound(kLevelUpSound, this->config.soundVolume);
         break;
     }
@@ -2036,7 +2035,7 @@ void Game::DrawNewSpell()
     this->DrawLearnedBox(kNewSpellLine, false);
 }
 
-// swd32.exe 0x00468AD0: the box of a new special skill (%s學到新絕招), with kLearnedSound as it opens
+// swd32.exe 0x00468AD0: the box of a new special skill (%s學到新絕招), with BattleState::LearnedSound as it opens
 void Game::DrawNewSpecial()
 {
     this->DrawLearnedBox(kNewSpecialLine, true);
@@ -2133,9 +2132,10 @@ void Game::LearnSpecials()
 }
 
 // swd32.exe 0x00467F00: the stats of the role that levelled up (levelUpRole): its name over a frame of the seven values
-// before the level-up (levelUpBefore); once grown, after kRollStart frames (levelUpFrames, kShowNow shows at once) each
-// value that rose shows " ==> " and the new value less a roll that counts down a point a frame (kRollSound each point),
-// one after another: the maxima first, then the attributes (strength does not wait for the maxima, as in the original).
+// before the level-up (levelUpBefore); once grown, after BattleState::RollStart frames (levelUpFrames,
+// BattleState::ShowNow shows at once) each value that rose shows " ==> " and the new value less a roll that counts down
+// a point a frame (kRollSound each point), one after another: the maxima first, then the attributes (strength does not
+// wait for the maxima, as in the original).
 void Game::DrawLevelUpStats()
 {
     smooth::Scene scene;
@@ -2466,7 +2466,7 @@ void Game::MenuDown()
     // The list cursor of states 2, 4 and 0x1B (inline in the original): false when it stopped at the end.
     auto listDown = [](i32& cursor, i32& scroll, i32 entries)
     {
-        if (++cursor <= kListRowsShown)
+        if (++cursor <= BattleState::ListRowsShown)
         {
             if (cursor <= entries)
             {
@@ -2477,14 +2477,14 @@ void Game::MenuDown()
             return false;
         }
 
-        cursor = kListRowsShown;
+        cursor = BattleState::ListRowsShown;
 
-        if (++scroll + kListRowsShown <= entries)
+        if (++scroll + BattleState::ListRowsShown <= entries)
         {
             return true;
         }
 
-        scroll = entries - kListRowsShown;
+        scroll = entries - BattleState::ListRowsShown;
 
         return false;
     };
@@ -3037,7 +3037,7 @@ int Game::MouseHover()
         battle.thumbPressY = 0;
         battle.thumbDragOffset = 0;
         battle.thumbDragged = 0;
-        return battle.roleListEntries > kListRowsShown;
+        return battle.roleListEntries > BattleState::ListRowsShown;
     };
 
     switch (battle.result)
@@ -3070,8 +3070,8 @@ int Game::MouseHover()
                 inside(y, top + kMenuHitTop, top + kMenuHitBottom))
             {
                 const auto index = static_cast<int>(
-                    static_cast<u32>(y - top - kMenuHitTop) / kMenuRowHeight +
-                    kMenuColumn * (static_cast<u32>(x - left - kMenuHitLeft) / kMenuHitColumn)
+                    static_cast<u32>(y - top - kMenuHitTop) / BattleState::MenuRowHeight +
+                    BattleState::MenuColumn * (static_cast<u32>(x - left - kMenuHitLeft) / kMenuHitColumn)
                 );
 
                 if (index < battle.listedCommands + kMenuFixedCommands)
@@ -3080,7 +3080,7 @@ int Game::MouseHover()
                         this->battleRoles[static_cast<std::size_t>(battle.currentUnit - BattleState::FirstRoleUnit)];
 
                     if (battle.commandEnabled[static_cast<std::size_t>(index)] == 0 ||
-                        (index >= kMenuColumn &&
+                        (index >= BattleState::MenuColumn &&
                          (role.CanUseAccessory(battle.MenuKindWord(static_cast<std::size_t>(index))) == 0 ||
                           battle.commandEnabled[static_cast<std::size_t>(index)] == 0)))
                     {
@@ -3111,7 +3111,7 @@ int Game::MouseHover()
 
             if (inside(y, kTabsHitTop, kTabsHitBottom))
             {
-                const int tab = band(x, kTabsHitFirst, kTabWidth, kSpellTabsEnd);
+                const int tab = band(x, kTabsHitFirst, BattleState::TabWidth, kSpellTabsEnd);
 
                 if (tab >= 0)
                 {
@@ -3122,7 +3122,7 @@ int Game::MouseHover()
 
             if (inside(x, kListHitLeft, kSpellListRight))
             {
-                const int row = band(y, kListHitFirst, kListRowHeight, kListHitEnd);
+                const int row = band(y, kListHitFirst, BattleState::ListRowHeight, kListHitEnd);
 
                 if (row >= 0 && battle.listScroll + row + 1 <= static_cast<i8>(battle.listEntries))
                 {
@@ -3142,7 +3142,7 @@ int Game::MouseHover()
 
             if (inside(y, kTabsHitTop, kTabsHitBottom))
             {
-                const int tab = band(x, kTabsHitFirst, kTabWidth, kItemTabsEnd);
+                const int tab = band(x, kTabsHitFirst, BattleState::TabWidth, kItemTabsEnd);
 
                 if (tab >= 0)
                 {
@@ -3157,7 +3157,7 @@ int Game::MouseHover()
 
             if (inside(x, kListHitLeft, kItemListRight))
             {
-                const int row = band(y, kListHitFirst, kListRowHeight, kListHitEnd);
+                const int row = band(y, kListHitFirst, BattleState::ListRowHeight, kListHitEnd);
 
                 if (row >= 0 && battle.roleListScroll + row + 1 <= battle.roleListEntries)
                 {
@@ -3181,7 +3181,7 @@ int Game::MouseHover()
                 return 0;
             }
 
-            const int row = band(y, kEscortHitFirst, kSpecialRowHeight, kEscortHitEnd);
+            const int row = band(y, kEscortHitFirst, BattleState::SpecialRowHeight, kEscortHitEnd);
 
             if (row < 0)
             {
@@ -3208,7 +3208,7 @@ int Game::MouseHover()
                 return 0;
             }
 
-            const int row = band(y, kSpecialHitFirst, kListBarHeight, kSpecialHitEnd);
+            const int row = band(y, kSpecialHitFirst, BattleState::ListBarHeight, kSpecialHitEnd);
 
             if (row < 0 || row + 1 > static_cast<i8>(battle.specialCount))
             {
@@ -3231,7 +3231,7 @@ int Game::MouseHover()
         {
             if (inside(x, kListHitLeft, kThrowListRight))
             {
-                const int row = band(y, kListHitFirst, kListRowHeight, kListHitEnd);
+                const int row = band(y, kListHitFirst, BattleState::ListRowHeight, kListHitEnd);
 
                 if (row >= 0 && battle.roleListScroll + row + 1 <= battle.roleListEntries)
                 {
@@ -3265,7 +3265,7 @@ int Game::HoverRefineCell()
     const int y = this->state.pointerY;
     int column = 0;
 
-    for (int right = kRefineHitFirst;; right += kRefineColumnWidth, ++column)
+    for (int right = kRefineHitFirst;; right += BattleState::RefineColumnWidth, ++column)
     {
         if (right >= kRefineHitEnd)
         {
@@ -3282,10 +3282,10 @@ int Game::HoverRefineCell()
         int row = 0;
         int bottom = kRefineRowFirst;
 
-        while (static_cast<u32>(y) <= static_cast<u32>(bottom - kListRowHeight) ||
+        while (static_cast<u32>(y) <= static_cast<u32>(bottom - BattleState::ListRowHeight) ||
                static_cast<u32>(y) >= static_cast<u32>(bottom))
         {
-            bottom += kListRowHeight;
+            bottom += BattleState::ListRowHeight;
             ++row;
 
             if (bottom >= kRefineRowEnd)
@@ -3300,7 +3300,7 @@ int Game::HoverRefineCell()
             continue;
         }
 
-        const int cell = kRefineRows * column + row + 1;
+        const int cell = BattleState::RefineRows * column + row + 1;
 
         if (battle.roleListRow != cell)
         {
@@ -3679,7 +3679,7 @@ void Game::ConfirmCommand()
 {
     BattleState& battle = this->battleState;
 
-    if (battle.choiceReady == 0 || battle.menuGrow < kMenuOpened)
+    if (battle.choiceReady == 0 || battle.menuGrow < BattleState::MenuOpened)
     {
         return;
     }
@@ -3815,7 +3815,7 @@ void Game::ConfirmCommand()
             battle.unk53BF88 = 1;
             break;
 
-        case kControlCommand:
+        case BattleState::ControlCommand:
             battle.unk53BCDC |= kControlMark;
             battle.result = kTargetState;
             break;
@@ -4384,7 +4384,7 @@ void Game::ConfirmTalk()
     }
 
     battle.result = kTargetState;
-    battle.menuCommand = kControlCommand;
+    battle.menuCommand = BattleState::ControlCommand;
 
     if (this->battleEnemies[static_cast<std::size_t>(battle.actingEnemy)].IsDefeated())
     {
@@ -4473,8 +4473,9 @@ void Game::ConfirmThrow()
     const auto unit = static_cast<std::size_t>(battle.currentUnit - BattleState::FirstRoleUnit);
     u16 kind = 0;
     u32 act = static_cast<u32>(battle.unk4FE5D4[unit]);
-    const int chosen = this->battleRoles[unit]
-                           .SelectObject(this->database, this->errors, kThrowCategory, battle.listCursor, act, kind);
+    const int chosen =
+        this->battleRoles[unit]
+            .SelectObject(this->database, this->errors, BattleState::ThrowCategory, battle.listCursor, act, kind);
     battle.unk4FE5D4[unit] = static_cast<i32>(act);
 
     if (chosen == 0)
@@ -4558,7 +4559,7 @@ void Game::ConfirmEnd()
             battle.endFrames = 0;
             messages.craftSucceeded = 0;
             battle.result = kBattleWon;
-            battle.levelUpRole = kNoLevelUp;
+            battle.levelUpRole = BattleState::NoLevelUp;
             return;
 
         case kEndVictory:
@@ -4578,11 +4579,11 @@ void Game::ConfirmEnd()
             {
                 messages.panelHeight = 0;
 
-                if (battle.levelUpRole == kNoLevelUp)
+                if (battle.levelUpRole == BattleState::NoLevelUp)
                 {
                     if (messages.lootCount != 0)
                     {
-                        this->audio.PlaySound(kLearnedSound, this->config.soundVolume);
+                        this->audio.PlaySound(BattleState::LearnedSound, this->config.soundVolume);
                     }
 
                     battle.endFrames = 0;
@@ -4642,7 +4643,7 @@ void Game::ConfirmEnd()
                     );
                 }
 
-                this->audio.PlaySound(kLearnedSound, this->config.soundVolume);
+                this->audio.PlaySound(BattleState::LearnedSound, this->config.soundVolume);
                 battle.endFrames = 0;
                 battle.result = kEndNewSpell;
             }
@@ -4650,7 +4651,7 @@ void Game::ConfirmEnd()
             {
                 battle.levelUpPending = 0;
                 battle.endFrames = 0;
-                battle.levelUpRole = kNoLevelUp;
+                battle.levelUpRole = BattleState::NoLevelUp;
                 battle.result = kEndLevelUps;
             }
 
@@ -4663,7 +4664,7 @@ void Game::ConfirmEnd()
                 battle.levelUpPending = 0;
                 battle.learnedPending = 0;
                 battle.endFrames = 0;
-                battle.levelUpRole = kNoLevelUp;
+                battle.levelUpRole = BattleState::NoLevelUp;
                 battle.result = kEndLevelUps;
             }
 
@@ -4676,7 +4677,7 @@ void Game::ConfirmEnd()
                 messages.panelHeight = 0;
                 battle.learnedPending = 0;
                 battle.endFrames = 0;
-                battle.levelUpRole = kNoLevelUp;
+                battle.levelUpRole = BattleState::NoLevelUp;
             }
 
             return;
@@ -4746,15 +4747,15 @@ void Game::ConfirmKey()
 
     if (battle.result == kEndStats)
     {
-        if (battle.levelUpFrames < kRollStart)
+        if (battle.levelUpFrames < BattleState::RollStart)
         {
-            battle.levelUpFrames = kRollStart - 1;
+            battle.levelUpFrames = BattleState::RollStart - 1;
             return;
         }
 
-        if (battle.levelUpFrames == kRollStart)
+        if (battle.levelUpFrames == BattleState::RollStart)
         {
-            battle.levelUpFrames = kShowNow;
+            battle.levelUpFrames = BattleState::ShowNow;
             return;
         }
     }
@@ -4798,7 +4799,7 @@ void Game::ConfirmKey()
     BattleEnemy& enemy = this->battleEnemies[static_cast<std::size_t>(static_cast<i16>(battle.controlledEnemy))];
     std::string name;
 
-    for (int choice = 0; choice < kControlObjects; ++choice)
+    for (int choice = 0; choice < BattleState::ControlObjects; ++choice)
     {
         u32 id = static_cast<u32>(battle.orderedSkill);
 
@@ -4810,7 +4811,7 @@ void Game::ConfirmKey()
         battle.orderedSkill = static_cast<i32>(id);
     }
 
-    for (int choice = 0; choice < kControlSkills; ++choice)
+    for (int choice = 0; choice < BattleState::ControlSkills; ++choice)
     {
         if (enemy.SkillName(this->database, choice, name) == 1)
         {
@@ -4859,7 +4860,7 @@ void Game::BattleKeys()
 
             if (battle.commandEnabled[static_cast<std::size_t>(command - 1)] == 1)
             {
-                battle.menuGrow = kMenuOpened;
+                battle.menuGrow = BattleState::MenuOpened;
                 battle.choiceReady = 1;
                 battle.menuCommand = command;
                 this->ConfirmKey();
@@ -4886,7 +4887,7 @@ void Game::BattleKeys()
                     battle.result = kMenuState;
                 }
 
-                battle.menuGrow = kMenuOpened;
+                battle.menuGrow = BattleState::MenuOpened;
                 battle.choiceReady = 1;
                 battle.menuCommand = BattleState::GuardCommand;
                 this->ConfirmKey();
@@ -5311,7 +5312,7 @@ void Game::DrawBattleMenu()
         hud.scrollCount = count;
         hud.scrollFirst = first;
 
-        if (count > kListRowsShown)
+        if (count > BattleState::ListRowsShown)
         {
             hud.DrawScrollBar(
                 kListScrollBar,
@@ -5582,7 +5583,7 @@ void Game::BattleEndFrame()
 
     auto noLevelRole = [&battle]
     {
-        return battle.levelUpRole == kNoLevelUp;
+        return battle.levelUpRole == BattleState::NoLevelUp;
     };
 
     switch (battle.result)
@@ -5755,7 +5756,7 @@ void Game::BattleEndFrame()
 
                 if (!noLevelRole())
                 {
-                    this->audio.PlaySound(kLearnedSound, this->config.soundVolume);
+                    this->audio.PlaySound(BattleState::LearnedSound, this->config.soundVolume);
 
                     if (!levelRole().IsDefeated())
                     {
@@ -5782,7 +5783,7 @@ void Game::BattleEndFrame()
 
                 if (!noLevelRole())
                 {
-                    this->audio.PlaySound(kLearnedSound, this->config.soundVolume);
+                    this->audio.PlaySound(BattleState::LearnedSound, this->config.soundVolume);
 
                     if (!levelRole().IsDefeated())
                     {
@@ -5797,7 +5798,7 @@ void Game::BattleEndFrame()
 
                     if (messages.lootCount != 0)
                     {
-                        this->audio.PlaySound(kLearnedSound, this->config.soundVolume);
+                        this->audio.PlaySound(BattleState::LearnedSound, this->config.soundVolume);
                     }
 
                     return;
