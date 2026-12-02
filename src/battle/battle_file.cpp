@@ -1,7 +1,5 @@
 #include "battle/battle_file.h"
 
-#include <algorithm>
-
 #include "core/byte_reader.h"
 #include "file/file.h"
 

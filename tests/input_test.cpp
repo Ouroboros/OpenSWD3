@@ -1,4 +1,3 @@
-#include <array>
 #include <vector>
 
 #include <SDL3/SDL_scancode.h>

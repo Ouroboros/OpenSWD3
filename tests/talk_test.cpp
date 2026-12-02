@@ -1,6 +1,5 @@
 #include <array>
 #include <cstdio>
-#include <cstring>
 #include <string_view>
 #include <utility>
 #include <vector>

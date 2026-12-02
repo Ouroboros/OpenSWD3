@@ -8,7 +8,6 @@
 #include "battle/battle_turn_constants.h"
 #include "battle/smooth/smooth_hud.h"
 #include "battle/smooth/smooth_messages.h"
-#include "core/fault.h"
 #include "core/format.h"
 #include "crt/msvc.h"
 #include "draw/painter.h"
@@ -16,9 +15,7 @@
 #include "game/game.h"
 #include "item/item_list.h"
 #include "org/fame.h"
-#include "pic/picture_ops.h"
 #include "platform/display.h"
-#include "platform/system_info.h"
 #include "text/big5.h"
 #include "ui/ui_draw.h"
 

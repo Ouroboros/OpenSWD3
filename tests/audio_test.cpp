@@ -1,10 +1,10 @@
-#include <SDL3/SDL.h>
-
 #include <algorithm>
 #include <cstdio>
 #include <cstring>
 #include <string_view>
 #include <vector>
+
+#include <SDL3/SDL.h>
 
 #include "audio/audio_manager.h"
 #include "config/config.h"

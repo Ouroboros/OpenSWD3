@@ -1,7 +1,6 @@
 #include "res/tsw_archive.h"
 
 #include <algorithm>
-#include <cstdio>
 #include <cstring>
 #include <new>
 

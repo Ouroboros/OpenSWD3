@@ -1,9 +1,8 @@
 #include "battle/battle_state.h"
 
-#include "core/words.h"
-
 #include <algorithm>
 
+#include "core/words.h"
 #include "crt/msvc.h"
 
 namespace swd3

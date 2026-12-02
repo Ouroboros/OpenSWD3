@@ -1,13 +1,13 @@
 #include "platform/audio_device.h"
 
-#include <SDL3/SDL.h>
-
 #include <algorithm>
 #include <chrono>
 #include <cstdio>
 #include <cstring>
 #include <limits>
 #include <string_view>
+
+#include <SDL3/SDL.h>
 
 #include "core/byte_reader.h"
 #include "core/log.h"

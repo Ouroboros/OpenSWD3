@@ -1,3 +1,5 @@
+#include "talk/talk_event.h"
+
 #include <algorithm>
 #include <climits>
 #include <cstring>
@@ -8,7 +10,6 @@
 #include "platform/message_box.h"
 #include "talk/script_text.h"
 #include "talk/talk.h"
-#include "talk/talk_event.h"
 
 namespace swd3
 {

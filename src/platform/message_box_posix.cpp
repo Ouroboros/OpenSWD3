@@ -1,8 +1,8 @@
 #include "platform/message_box.h"
 
-#include "core/log.h"
-
 #include <cstdio>
+
+#include "core/log.h"
 
 namespace swd3
 {

@@ -1,5 +1,3 @@
-#include "game/game.h"
-
 #include <algorithm>
 #include <cmath>
 #include <format>
@@ -12,6 +10,7 @@
 #include "core/format.h"
 #include "core/log.h"
 #include "crt/msvc.h"
+#include "game/game.h"
 #include "game/screenshot.h"
 #include "platform/display.h"
 #include "platform/surface.h"

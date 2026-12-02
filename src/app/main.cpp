@@ -1,9 +1,6 @@
-#include <algorithm>
 #include <filesystem>
-#include <optional>
 #include <string>
 #include <system_error>
-#include <vector>
 
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_main.h>

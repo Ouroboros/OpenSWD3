@@ -1,6 +1,5 @@
 #include "org/level.h"
 
-#include <array>
 #include <cstring>
 #include <span>
 #include <vector>
@@ -9,7 +8,6 @@
 #include "core/byte_reader.h"
 #include "org/database.h"
 #include "party/party.h"
-#include "text/big5.h"
 
 namespace swd3
 {

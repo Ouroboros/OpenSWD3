@@ -1,8 +1,8 @@
 #include "platform/file_system.h"
 
-#include <SDL3/SDL.h>
-
 #include <array>
+
+#include <SDL3/SDL.h>
 
 #include "core/format.h"
 

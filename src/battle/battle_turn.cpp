@@ -1,9 +1,7 @@
 #include "battle/battle_turn_constants.h"
 #include "battle/smooth/smooth_turn.h"
 #include "core/fault.h"
-#include "core/format.h"
 #include "core/log.h"
-#include "crt/msvc.h"
 #include "font/text_font.h"
 #include "game/game.h"
 #include "item/item_list.h"
@@ -11,8 +9,6 @@
 #include "pic/picture_ops.h"
 #include "platform/display.h"
 #include "platform/system_info.h"
-#include "text/big5.h"
-#include "ui/ui_draw.h"
 
 namespace swd3
 {

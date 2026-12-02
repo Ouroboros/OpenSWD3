@@ -1,21 +1,15 @@
 #include "battle/battle_message.h"
-#include "text/big5.h"
 
-#include <array>
-#include <cstring>
 #include <string>
 
 #include "battle/battle_hud.h"
 #include "battle/battle_message_constants.h"
 #include "battle/battle_state.h"
 #include "battle/smooth/smooth_messages.h"
-#include "core/format.h"
-#include "crt/msvc.h"
 #include "draw/painter.h"
 #include "font/text_font.h"
-#include "org/object_record.h"
-#include "platform/display.h"
 #include "res/act_archive.h"
+#include "text/big5.h"
 #include "ui/ui_draw.h"
 
 namespace swd3

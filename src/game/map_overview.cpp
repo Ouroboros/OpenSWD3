@@ -1,10 +1,10 @@
 #include "game/map_overview.h"
 
-#include <SDL3/SDL.h>
-
 #include <algorithm>
 #include <cmath>
 #include <string>
+
+#include <SDL3/SDL.h>
 
 #include "core/log.h"
 #include "draw/painter.h"

@@ -1,6 +1,6 @@
-#include <SDL3/SDL.h>
-
 #include <cstdio>
+
+#include <SDL3/SDL.h>
 
 #include "game_data.h"
 #include "movie/movie.h"

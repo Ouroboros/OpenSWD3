@@ -1,8 +1,6 @@
 #include <algorithm>
 #include <climits>
 #include <cstdio>
-#include <fstream>
-#include <functional>
 #include <map>
 #include <string>
 #include <vector>

@@ -1,8 +1,5 @@
 #pragma once
 
-#include <array>
-#include <utility>
-
 #include "core/types.h"
 
 // The constants of the hit frames that battle_hit.cpp and smooth/smooth_hit.cpp share.

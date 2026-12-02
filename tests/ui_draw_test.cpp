@@ -1,8 +1,6 @@
 #include <cstdio>
-#include <fstream>
 #include <functional>
 #include <map>
-#include <memory>
 #include <string>
 
 #include "core/format.h"

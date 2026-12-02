@@ -2,7 +2,6 @@
 
 // tsw archive scenarios shared by the legacy golden generator and the TswArchive test (see draw_scenarios.h).
 
-#include <cstdint>
 #include <functional>
 #include <string>
 #include <vector>

@@ -7,7 +7,6 @@
 #include "crt/msvc.h"
 #include "game/game.h"
 #include "pic/picture_ops.h"
-#include "text/big5.h"
 
 namespace swd3
 {

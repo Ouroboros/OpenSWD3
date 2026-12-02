@@ -1,6 +1,5 @@
 #include "battle/smooth/smooth_role.h"
 
-#include <algorithm>
 #include <array>
 
 #include "audio/audio_manager.h"
@@ -13,12 +12,8 @@
 #include "battle/smooth/smooth_unit.h"
 #include "config/config.h"
 #include "core/log.h"
-#include "core/words.h"
 #include "draw/painter.h"
-#include "org/database.h"
 #include "pic/rle.h"
-#include "platform/display.h"
-#include "random/random.h"
 #include "res/act_archive.h"
 #include "res/tsw_archive.h"
 

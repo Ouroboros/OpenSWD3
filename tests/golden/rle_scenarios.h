@@ -2,7 +2,6 @@
 
 // RLE codec scenarios shared by the legacy golden generator and the RleCodec test (see draw_scenarios.h).
 
-#include <cstdint>
 #include <fstream>
 #include <functional>
 #include <string>

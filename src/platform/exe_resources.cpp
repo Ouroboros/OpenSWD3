@@ -1,7 +1,6 @@
 #include "platform/exe_resources.h"
 
 #include <climits>
-#include <cstring>
 #include <string>
 #include <string_view>
 #include <utility>

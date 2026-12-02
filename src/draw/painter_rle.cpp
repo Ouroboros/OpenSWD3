@@ -7,7 +7,6 @@
 #include "core/words.h"
 #include "draw/painter.h"
 #include "pic/rle.h"
-#include "platform/display.h"
 
 namespace swd3
 {

@@ -1,8 +1,8 @@
 #include "launcher/launcher.h"
-#include "core/format.h"
 
 #include <utility>
 
+#include "core/format.h"
 #include "game/game_state.h"
 #include "platform/exe_resources.h"
 #include "platform/shell.h"

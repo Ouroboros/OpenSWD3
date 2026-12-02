@@ -1,6 +1,5 @@
 #include "res/act_archive.h"
 
-#include <cstdio>
 #include <cstring>
 
 #include "core/byte_reader.h"

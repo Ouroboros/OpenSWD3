@@ -10,11 +10,9 @@
 
 #include "core/debug_log.h"
 #include "core/fault.h"
-#include "core/format.h"
 #include "core/words.h"
 #include "crt/msvc.h"
 #include "game/game.h"
-#include "platform/system_info.h"
 #include "role/path_script.h"
 #include "role/role_path.h"
 #include "talk/talk_event.h"

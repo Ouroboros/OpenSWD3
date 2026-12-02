@@ -1,7 +1,5 @@
 #include "battle/smooth/smooth_damage.h"
 
-#include <string_view>
-
 #include "battle/battle_damage_constants.h"
 #include "battle/smooth/smooth_unit.h"
 #include "game/game.h"

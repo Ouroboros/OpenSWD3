@@ -1,10 +1,10 @@
 #include "platform/display.h"
 
-#include <SDL3/SDL.h>
-
 #include <algorithm>
 #include <cmath>
 #include <cstring>
+
+#include <SDL3/SDL.h>
 
 #include "core/log.h"
 #include "core/types.h"

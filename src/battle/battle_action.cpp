@@ -1,10 +1,9 @@
-#include "game/game.h"
-
 #include <algorithm>
 #include <type_traits>
 
 #include "core/format.h"
 #include "core/log.h"
+#include "game/game.h"
 #include "platform/display.h"
 
 namespace swd3

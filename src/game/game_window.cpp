@@ -1,6 +1,6 @@
-#include <SDL3/SDL.h>
-
 #include <string>
+
+#include <SDL3/SDL.h>
 
 #include "battle/battle_items.h"
 #include "core/debug_log.h"

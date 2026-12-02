@@ -1,9 +1,8 @@
 #include "pic/projector.h"
 
-#include "battle/smooth/smooth_projector.h"
-
 #include <cmath>
 
+#include "battle/smooth/smooth_projector.h"
 #include "crt/msvc.h"
 #include "draw/painter.h"
 #include "gfx/graphics.h"

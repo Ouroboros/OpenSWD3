@@ -1,5 +1,4 @@
 #include "game/game.h"
-#include "core/format.h"
 
 #include <array>
 #include <filesystem>
@@ -11,6 +10,7 @@
 #include <SDL3/SDL.h>
 
 #include "core/debug_log.h"
+#include "core/format.h"
 #include "crt/msvc.h"
 #include "game/screenshot.h"
 #include "menu/shop_constants.h"

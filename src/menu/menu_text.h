@@ -1,10 +1,10 @@
 #pragma once
 
-#include "text/big5.h"
-
 #include <algorithm>
 #include <array>
 #include <string>
+
+#include "text/big5.h"
 
 // The texts of the menus (Big5 in the executable; u8 here, converted where drawn).
 namespace swd3::menu_text

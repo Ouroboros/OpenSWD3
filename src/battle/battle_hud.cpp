@@ -4,8 +4,6 @@
 #include "battle/battle_hud_constants.h"
 #include "battle/battle_services.h"
 #include "battle/smooth/smooth_hud.h"
-#include "core/words.h"
-#include "crt/msvc.h"
 #include "draw/painter.h"
 #include "pic/picture.h"
 #include "pic/picture_ops.h"

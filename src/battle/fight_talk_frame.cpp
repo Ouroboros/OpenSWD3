@@ -1,5 +1,3 @@
-#include "game/game.h"
-
 #include <algorithm>
 #include <cstring>
 
@@ -7,6 +5,7 @@
 #include "core/fault.h"
 #include "core/format.h"
 #include "core/spline.h"
+#include "game/game.h"
 
 namespace swd3
 {

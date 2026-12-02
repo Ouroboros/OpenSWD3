@@ -1,15 +1,9 @@
 #include "talk/talk.h"
 
-#include <climits>
-#include <span>
-#include <string>
-
 #include "battle/smooth/smooth_talk.h"
 #include "core/debug_log.h"
 #include "game/direction.h"
 #include "game/game.h"
-#include "talk/script_text.h"
-#include "talk/talk_constants.h"
 #include "talk/talk_event.h"
 #include "ui/ui_draw.h"
 

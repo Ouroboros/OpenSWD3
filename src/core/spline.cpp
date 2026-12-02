@@ -1,7 +1,6 @@
 #include "core/spline.h"
 
 #include <algorithm>
-#include <cmath>
 
 #include "crt/msvc.h"
 

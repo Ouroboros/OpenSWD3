@@ -25,7 +25,6 @@
 #include "random/random.h"
 #include "res/act_archive.h"
 #include "res/tsw_archive.h"
-#include "text/big5.h"
 
 namespace swd3
 {

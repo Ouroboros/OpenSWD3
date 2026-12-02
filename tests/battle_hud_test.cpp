@@ -1,10 +1,9 @@
-#include <SDL3/SDL.h>
-
 #include <cstdio>
-#include <fstream>
 #include <functional>
 #include <map>
 #include <string>
+
+#include <SDL3/SDL.h>
 
 #include "audio/audio_manager.h"
 #include "battle/battle_hud.h"

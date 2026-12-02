@@ -1,6 +1,5 @@
 #include "role/role_path.h"
 
-#include <climits>
 #include <cmath>
 #include <cstdlib>
 #include <span>
@@ -8,7 +7,6 @@
 #include "core/debug_log.h"
 #include "core/fault.h"
 #include "core/format.h"
-#include "core/words.h"
 #include "crt/msvc.h"
 #include "game/game.h"
 #include "map/blocking_map.h"

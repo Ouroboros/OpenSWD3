@@ -1,30 +1,22 @@
-#include "battle/battle_unit.h"
+#include "battle/smooth/smooth_unit.h"
 
 #include <algorithm>
 #include <cstdlib>
 #include <cstring>
 #include <optional>
-#include <string>
 #include <utility>
 
 #include "audio/audio_manager.h"
-#include "battle/battle_enemy.h"
 #include "battle/battle_hud.h"
 #include "battle/battle_message.h"
-#include "battle/battle_role.h"
 #include "battle/battle_services.h"
 #include "battle/battle_state.h"
+#include "battle/battle_unit.h"
 #include "battle/battle_unit_constants.h"
 #include "battle/smooth/smooth_projector.h"
-#include "battle/smooth/smooth_unit.h"
 #include "config/config.h"
-#include "core/format.h"
-#include "core/words.h"
-#include "crt/msvc.h"
 #include "draw/draw_placer.h"
 #include "draw/painter.h"
-#include "org/database.h"
-#include "org/fame.h"
 #include "party/party.h"
 #include "pic/picture.h"
 #include "pic/rle.h"

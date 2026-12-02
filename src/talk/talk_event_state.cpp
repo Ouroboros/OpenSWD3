@@ -4,7 +4,6 @@
 #include <cstring>
 
 #include "core/debug_log.h"
-#include "core/format.h"
 #include "game/game.h"
 #include "item/item_list.h"
 #include "talk/script_text.h"

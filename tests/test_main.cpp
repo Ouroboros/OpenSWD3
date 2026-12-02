@@ -1,5 +1,3 @@
-#include <cstring>
-
 #include "test.h"
 
 namespace swd3test

@@ -1,6 +1,5 @@
 #include "ui/ui_draw.h"
 
-#include <array>
 #include <span>
 
 #include "core/words.h"

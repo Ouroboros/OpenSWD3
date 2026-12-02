@@ -1,6 +1,5 @@
 #include "text/big5.h"
 
-#include <array>
 #include <climits>
 #include <cstddef>
 
