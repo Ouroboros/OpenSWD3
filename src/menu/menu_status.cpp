@@ -53,11 +53,8 @@ constexpr std::u8string_view kReactionFormat = u8"   反應  %-4d";
 constexpr std::u8string_view kSpecialFormat = u8"   絕技  %d/%s";  // the points and those needed (kNoNeeded: none left)
 constexpr std::string_view kNoNeeded = "--";
 // The special points of a role's battle block (Game::LearnSpecials): the points, the points the next special needs,
-// the next special (kNoSpecial: none left).
-constexpr std::size_t kSpecialPoints = 1;
+// the next special (RoleBattleBlock::NoSpecial: none left).
 constexpr std::size_t kNeededPoints = 2;
-constexpr std::size_t kNextSpecial = 3;
-constexpr i32 kNoSpecial = -1;
 constexpr std::u8string_view kElement = u8"   屬性  ";  // swd32.exe 0x004A7190
 // swd32.exe 0x004A718C, 0x004A7188, 0x004A7184, 0x004A7180: the element of each role.
 constexpr std::array<std::u8string_view, Party::Roles> kRoleElements = {u8"火", u8"暗", u8"風", u8"光"};
@@ -480,9 +477,10 @@ void Menu::StatusDraw()
 
     // The special points toward the next special skill.
     const RoleBattleBlock& block = owner.party.battleBlocks[role];
-    const bool learnt = block.values[kNextSpecial] == kNoSpecial || block.values[kNeededPoints] <= 0;
+    const bool learnt =
+        block.values[RoleBattleBlock::NextSpecial] == RoleBattleBlock::NoSpecial || block.values[kNeededPoints] <= 0;
     const std::string needed = learnt ? std::string(kNoNeeded) : std::to_string(block.values[kNeededPoints]);
-    drawLine(WinFormat(kSpecialFormat, {block.values[kSpecialPoints], needed}), 0);
+    drawLine(WinFormat(kSpecialFormat, {block.values[RoleBattleBlock::SpecialPoints], needed}), 0);
 
     std::string element = Big5(kElement);
     element += Big5(kRoleElements[role]);

@@ -14,7 +14,6 @@ namespace
 {
 
 constexpr u16 kReleaseControl = 0x63;  // RoleActionFrame: the command A of the acting role
-constexpr u16 kWalkCommand = 0xC8;
 constexpr u16 kDoneCommand = 0x64;
 constexpr u16 kReturnCommand = 0x12C;
 constexpr u16 kChargeCommand = 0x190;
@@ -24,11 +23,7 @@ constexpr u16 kDrainSpellCommand = 0x195;
 constexpr u16 kBeamCommand = 0x196;
 constexpr u16 kLeapCommand = 0x199;
 constexpr u16 kMagicCommand = 0x1F4;
-constexpr int kAttackCommand = 1;  // RoleActionFrame: the command B
-constexpr int kSpellCommand = 2;
-constexpr int kItemCommand = 3;
 constexpr int kMagicAttackCommand = 4;
-constexpr int kGuardCommand = 5;
 constexpr int kAbsorbCommand = 6;
 constexpr int kDefeatCommand = 7;
 constexpr int kFadeInCommand = 0xB;
@@ -36,7 +31,6 @@ constexpr int kFadeOutCommand = 0xC;
 constexpr int kThrowCommand = 0xD;
 constexpr int kCatchCommand = 0xE;
 constexpr int kEscortCommand = 0xF;
-constexpr int kLeaveCommand = 0x11;
 constexpr int kCoinCommand = 0x16;
 constexpr int kStealCommand = 0x17;
 constexpr int kPoseCommand = 0x18;
@@ -52,11 +46,9 @@ constexpr int kSelfDamageCommand = 0x22;
 constexpr int kSelfSpiritCommand = 0x23;
 constexpr int kSelfStaminaCommand = 0x24;
 constexpr int kAfterAction = 0x12C;
-constexpr std::size_t kSpecialPoints = 1;  // RoleBattleBlock::unk00 [1] (kBattlesFought of battle_turn.cpp)
 constexpr i32 kHitPoints = 2;
 constexpr i32 kDefeatPoints = 5;
 constexpr i16 kDarkTint = -12;
-constexpr i32 kEndCheckState = 0x63;
 constexpr i32 kCraftState = 0x62;
 constexpr int kSlotRecordEnemy = 2;
 constexpr u16 kVampireDrain = 8;  // BattleUnit::DrainKind
@@ -111,15 +103,11 @@ constexpr u16 kCoinItem = 0x5FD;
 constexpr u16 kPoseHit = 0x8000;  // BattleRole::AttackPose: the cast act once the act strikes
 constexpr u16 kPoseAct = 0x7FFF;
 constexpr u16 kPoseDone = 2;
-constexpr i32 kMaxHitDamage = 0x270F;
-constexpr u16 kOrderPrepared = 0x8000;  // BattleState::enemyOrders
-constexpr u16 kOrderSpell = 0x4000;
 constexpr int kTimingX = 0x140;  // RoleActionFrame command 0x1A: the timing bar
 constexpr int kTimingY = 0xC8;
 constexpr i32 kTimingPressed = 1;  // BattleState::timingPress
 constexpr i32 kTimingTaken = 0x8000;
 constexpr i32 kTimingKept = 0xFFF;
-constexpr u16 kTimingDone = 0x8000;
 constexpr u16 kTimingSound = 0x2C;
 constexpr u32 kLowWord = 0xFFFF;
 constexpr u32 kHighWord = 0xFFFF0000;
@@ -133,10 +121,7 @@ constexpr u16 kTimerSound = 0x2E;
 constexpr i32 kNoEscortPanel = 4;  // BattleState::panelFlags: no escort comes on
 constexpr u16 kMaxEscorts = 2;
 constexpr i8 kListGlowOn = static_cast<i8>(0x80);
-constexpr u16 kNoUnit = 0xFFFF;
-constexpr u16 kAnswersStart = 2;
 constexpr i16 kFadeWord = 8;
-constexpr int kRippleGrid = 0xC8;
 constexpr u16 kGaugeFullSound = 0x2C;  // RoleFrame
 constexpr i16 kSkillNameFrames = 0x28;
 constexpr u16 kRetreatLevel = 0xC8;
@@ -148,8 +133,6 @@ constexpr std::u8string_view kRetreatFailed = u8"撤退失敗!!";  // swd32.exe 
 constexpr std::u8string_view kRetreated = u8"撤退成功!!";      // swd32.exe 0x004A77FC
 constexpr u16 kRetreatFailedSound = 0x8C;
 constexpr i32 kRetreatedState = 0x68;
-constexpr i32 kFacingPanel = 0x80;
-constexpr u16 kTalkCountdown = 0x7FFF;
 
 }  // namespace
 
@@ -181,11 +164,11 @@ int Game::RoleActionFrame(int role, int target)
             this->battleEnemies[static_cast<std::size_t>(static_cast<i16>(battle.controlledEnemy))];
         controlled.SetHeld(0);
         controlled.SetFacing(0);
-        battle.controlledEnemy = kNoUnit;
-        battle.talkRole = kNoUnit;
+        battle.controlledEnemy = BattleState::NoUnit;
+        battle.talkRole = BattleState::NoUnit;
         battle.darkenUnit = -1;
         battle.controlCursor = 1;
-        battle.controlRows = kAnswersStart;
+        battle.controlRows = BattleState::AnswersStart;
         return 1;
     }
 
@@ -201,7 +184,7 @@ int Game::RoleActionFrame(int role, int target)
 void Game::AddSpecialPoints(int role, i32 points)
 {
     const auto partyRole = static_cast<std::size_t>(this->battleState.partyRoles[static_cast<std::size_t>(role)]);
-    this->party.battleBlocks[partyRole].values[kSpecialPoints] += points;
+    this->party.battleBlocks[partyRole].values[RoleBattleBlock::SpecialPoints] += points;
 }
 
 // A hit of a role landed on enemy `target` (inline in 0x004539B0).
@@ -271,7 +254,7 @@ int Game::RoleSpecialFrame(BattleRole& unit, int role, int target, u16 command)
         case kDoneCommand:
             return 1;
 
-        case kWalkCommand:
+        case BattleState::WalkCommand:
             unit.WalkToTarget(services, aimed);
             return 0;
 
@@ -447,11 +430,11 @@ int Game::RoleCommandFrame(BattleRole& unit, int role, int target, u16 command)
 
     switch (command)
     {
-        case kAttackCommand:
+        case BattleState::AttackCommand:
             return this->RoleAttackFrame(unit, target);
 
-        case kSpellCommand:
-        case kItemCommand:
+        case BattleState::SpellCommand:
+        case BattleState::ItemCommand:
             return this->RoleSpellFrame(unit, role, command);
 
         case kMagicAttackCommand:
@@ -480,7 +463,7 @@ int Game::RoleCommandFrame(BattleRole& unit, int role, int target, u16 command)
             return 0;
         }
 
-        case kGuardCommand:
+        case BattleState::GuardCommand:
             battle.darkenUnit = -1;
             return 1;
 
@@ -557,7 +540,7 @@ int Game::RoleCommandFrame(BattleRole& unit, int role, int target, u16 command)
         case kEscortCommand:
             return this->SummonEscortFrame(unit, role);
 
-        case kLeaveCommand:
+        case BattleState::LeaveCommand:
             if (battle.unk53BF1C != 0)
             {
                 return 0;
@@ -744,11 +727,17 @@ int Game::RoleSpellFrame(BattleRole& unit, int role, u16 command)
         battle.sweptUnits = 1;
         battle.slotDamage.fill(0);
 
-        if (command == kSpellCommand && unit.ActFlag13() == 1)
+        if (command == BattleState::SpellCommand && unit.ActFlag13() == 1)
         {
             battle.rippleHits = 1;
-            this->battleRipple =
-                std::make_unique<ScriptObject>(Display::Width, Display::Height, 0, 0, kRippleGrid, kRippleGrid);
+            this->battleRipple = std::make_unique<ScriptObject>(
+                Display::Width,
+                Display::Height,
+                0,
+                0,
+                BattleState::RippleGrid,
+                BattleState::RippleGrid
+            );
         }
 
         const auto units = static_cast<i32>(battle.atParty != 0 ? battle.roleCount : battle.enemyCount);
@@ -764,7 +753,7 @@ int Game::RoleSpellFrame(BattleRole& unit, int role, u16 command)
         return 0;
     }
 
-    if (command == kSpellCommand)
+    if (command == BattleState::SpellCommand)
     {
         battle.hitDamage = 0;
         battle.spiritDamage = 0;
@@ -825,14 +814,14 @@ int Game::AbsorbFrame(BattleRole& unit, int target)
         battle.darkBlue = 0;
         battle.darkenUnit = -1;
         battle.pushFrames = 0;
-        battle.unk4A7626 = kNoUnit;
+        battle.unk4A7626 = BattleState::NoUnit;
         battle.unk53C02C = 0;
         battle.undarkening = 1;
 
         if (static_cast<i32>(battle.enemiesGone) - battle.unk53BF02 >= static_cast<i32>(battle.enemyCount))
         {
             battle.autoBattle = 0;
-            battle.result = kEndCheckState;
+            battle.result = BattleState::EndCheckState;
         }
 
         return 1;
@@ -1144,9 +1133,9 @@ int Game::PoseSweepFrame(BattleRole& unit)
             battle.unk53AE90[index] = static_cast<i32>(index);
             battle.lastDamage = unit.HitDamage(services, enemy, battle.spiritDamage, battle.staminaDamage);
 
-            if (battle.lastDamage >= kMaxHitDamage)
+            if (battle.lastDamage >= BattleState::MaxHitDamage)
             {
-                battle.lastDamage = kMaxHitDamage;
+                battle.lastDamage = BattleState::MaxHitDamage;
             }
 
             battle.hitDamage += battle.lastDamage;
@@ -1184,7 +1173,7 @@ int Game::ControlFrame(BattleRole& unit, int role, int target)
     BattleState& battle = this->battleState;
     BattleServices& services = this->battleServices;
 
-    if (battle.controlledEnemy == kNoUnit)
+    if (battle.controlledEnemy == BattleState::NoUnit)
     {
         BattleEnemy& enemy = this->battleEnemies[static_cast<std::size_t>(target)];
 
@@ -1209,11 +1198,11 @@ int Game::ControlFrame(BattleRole& unit, int role, int target)
     u16& order = battle.enemyOrders[controlled];
     battle.aimTarget = battle.actingEnemy + 1;
     battle.enemyAimsAtEnemies = 1;
-    order = kOrderPrepared;
+    order = BattleState::OrderPrepared;
 
     if (battle.orderedSkill != 0)
     {
-        order = kOrderSpell;
+        order = BattleState::OrderSpell;
         u16 act = static_cast<u16>(battle.enemyHitAct);
         enemy.LoadSkillAction(this->database, static_cast<u16>(battle.orderedSkill), act);
         battle.enemyHitAct = static_cast<i32>((static_cast<u32>(battle.enemyHitAct) & kHighWord) | act);
@@ -1222,7 +1211,7 @@ int Game::ControlFrame(BattleRole& unit, int role, int target)
 
     if (battle.unk53BD48 != 0)
     {
-        order = kOrderPrepared;
+        order = BattleState::OrderPrepared;
         u32 act = static_cast<u32>(battle.enemyHitAct);
         enemy.LoadEnemyCommand(this->database, 1, act);
         battle.enemyHitAct = static_cast<i32>(act);
@@ -1237,8 +1226,8 @@ int Game::ControlFrame(BattleRole& unit, int role, int target)
 // Command 0x1A of RoleActionFrame (inline in the original): the timing bar runs while the role holds still
 // (kComboStill once the needle starts); a press (timingPress) takes the timing: a hit with the needle on the mark
 // (timingHit) sounds and frees the role, otherwise the next attack repeats (numberFont's low word). Each attack that
-// lands holds the role again; a defeat holds the enemy and ends the bar (kTimingDone), as does the bar's end without a
-// press.
+// lands holds the role again; a defeat holds the enemy and ends the bar (BattleState::TimingDone), as does the bar's
+// end without a press.
 int Game::TimingAttackFrame(BattleRole& unit, int target)
 {
     BattleState& battle = this->battleState;
@@ -1315,13 +1304,13 @@ int Game::TimingAttackFrame(BattleRole& unit, int target)
         battle.flashing = 1;
         enemy.SetHeld(1);
         this->FlashFrameWhite();
-        setLow(hud.timingCounter, kTimingDone);
+        setLow(hud.timingCounter, BattleState::TimingDone);
     }
 
     battle.hitDamage = 0;
     unit.SetStatus(kComboStill);
 
-    if ((static_cast<u32>(hud.timingCounter) & kTimingDone) != 0)
+    if ((static_cast<u32>(hud.timingCounter) & BattleState::TimingDone) != 0)
     {
         end();
     }
@@ -1556,12 +1545,12 @@ int Game::RoleFrame(int role)
     if (battle.unk524268[at] == 0 && unit.IsHeldOrHolding() == 0 && unit.IsAimed() == 1 && unit.IsAE4Clear() &&
         battle.hitsAllRoles == 0 && battle.roleActing == 0)
     {
-        if (battle.unk4A7626 != kNoUnit && static_cast<i32>(battle.enemyCount) - battle.enemiesGone <= 1)
+        if (battle.unk4A7626 != BattleState::NoUnit && static_cast<i32>(battle.enemyCount) - battle.enemiesGone <= 1)
         {
             unit.ResetTurn(services);
         }
 
-        if (battle.result == kEndCheckState && battle.pendingActionRow == 0 && battle.pendingAction == 0)
+        if (battle.result == BattleState::EndCheckState && battle.pendingActionRow == 0 && battle.pendingAction == 0)
         {
             unit.ResetTurn(services);
         }
@@ -1600,7 +1589,7 @@ void Game::RoleFrameEnd(int role)
     if (this->RemoveDefeated(role, 1) == 1)
     {
         this->battleState.damageShown = 0;
-        this->battleState.lastRoleDefeated = kNoUnit;
+        this->battleState.lastRoleDefeated = BattleState::NoUnit;
     }
 }
 
@@ -2065,7 +2054,7 @@ void Game::RoleAfterAction(BattleRole& unit, int role)
             }
         }
 
-        if ((battle.panelFlags & kFacingPanel) != 0)
+        if ((battle.panelFlags & BattleState::FacingPanel) != 0)
         {
             for (u32 index = 0; index < battle.enemyCount; ++index)
             {
@@ -2077,7 +2066,7 @@ void Game::RoleAfterAction(BattleRole& unit, int role)
                 }
             }
 
-            battle.panelFlags &= ~kFacingPanel;
+            battle.panelFlags &= ~BattleState::FacingPanel;
         }
     }
 
@@ -2101,7 +2090,7 @@ void Game::RoleAfterAction(BattleRole& unit, int role)
         battle.undarkening = 1;
     }
 
-    if ((this->fightTalk.unk53CCDC & kTalkCountdown) != 0)
+    if ((this->fightTalk.unk53CCDC & BattleState::TalkCountdown) != 0)
     {
         --this->fightTalk.unk53CCDC;
     }

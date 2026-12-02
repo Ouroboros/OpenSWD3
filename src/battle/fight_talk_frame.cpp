@@ -33,10 +33,7 @@ constexpr u32 kNoTimeout = 0xFFFF;
 constexpr u16 kWindowSpeed = 2;
 constexpr i16 kTalkAction = 0x24;
 constexpr i32 kLastEnemy = 7;
-constexpr u16 kAimNone = 0x8000;      // BattleUnit::GetWord29A2: the role aims at no enemy
-constexpr u16 kOrderForced = 0x8000;  // BattleState::enemyOrders
-constexpr int kEnemySlot = 2;
-constexpr int kHangDraws = 0x10000;
+constexpr u16 kOrderForced = 0x8000;      // BattleState::enemyOrders
 constexpr std::size_t kTalkEnemies = 10;  // the enemies the original walks (two past the enemy array)
 constexpr u32 kLowWordMask = 0xFFFF;
 constexpr int kHighWordShift = 16;
@@ -44,11 +41,9 @@ constexpr int kEscapeCommand = 0x11;
 constexpr int kAimSelfCommand = 0xB;
 constexpr int kHoldCommand = 0xC;
 constexpr i32 kLastPlayState = 0x61;
-constexpr i32 kEndCheckState = 0x63;
 constexpr i32 kEndLootState = 0x66;
 constexpr u16 kListEnd = 0xFFFF;
 constexpr std::size_t kListTail = 4;
-constexpr u16 kOrderSpell = 0x4000;
 constexpr i32 kSpellOrder = 2;
 constexpr u16 kTalkDefeat = 0xA;
 constexpr u16 kTalkEscape = 0xB;
@@ -147,7 +142,6 @@ constexpr u8 kNoRolesLeft = 0xFF;
 constexpr i32 kBackgroundPanel = 1;  // BattleState::panelFlags
 constexpr i32 kLostPanel = 0x10;
 constexpr i32 kNoFirstStrikePanel = 0x40;
-constexpr i32 kBattleLostState = 0x67;
 constexpr int kCatchCommand = 6;
 constexpr i16 kMaxVital = 0x270F;
 constexpr int kEnemyKillHeal = -100000;
@@ -624,7 +618,7 @@ int Game::FightTalkOrder()
         }
 
         order = static_cast<u16>(order | kOrderForced);
-        battle.InsertSlotRecord(kEnemySlot, unit, 0);
+        battle.InsertSlotRecord(BattleState::EnemySlot, unit, 0);
     }
 
     talk.battleRuns = 0;
@@ -775,7 +769,7 @@ int Game::FightTalkCommand(int command)
 
     if (command == kEscapeCommand)
     {
-        battle.InsertSlotRecord(unit <= kLastEnemy ? kEnemySlot : 1, unit, 0);
+        battle.InsertSlotRecord(unit <= kLastEnemy ? BattleState::EnemySlot : 1, unit, 0);
     }
     else if (command == kAimSelfCommand)
     {
@@ -820,7 +814,7 @@ int Game::FightTalkWin()
         if (battle.result <= kLastPlayState)
         {
             battle.autoBattle = 0;
-            battle.result = kEndCheckState;
+            battle.result = BattleState::EndCheckState;
         }
     }
 
@@ -988,7 +982,7 @@ void Game::LeaveHiddenEnemies()
         BattleRole& role = this->battleRoles[index];
         const u16 aim = role.GetWord29A2();
 
-        if ((aim & kAimNone) != 0 || !hidden(aim))
+        if ((aim & BattleUnit::AimNone) != 0 || !hidden(aim))
         {
             continue;
         }
@@ -1162,12 +1156,12 @@ int Game::FightTalkSkill()
             order = static_cast<u16>(talk.unk53CCF0 - BattleState::FirstRoleUnit);
         }
 
-        order = static_cast<u16>(order | kOrderSpell);
+        order = static_cast<u16>(order | BattleState::OrderSpell);
         u16 act = static_cast<u16>(battle.enemyHitAct);
         this->battleEnemies[static_cast<std::size_t>(talk.unk53CCEC)]
             .LoadSkillAction(this->database, static_cast<u16>(talk.unk53CCE8), act);
         battle.enemyHitAct = act;  // 0x00476160 stores the act zero-extended into the whole dword
-        battle.InsertSlotRecord(kEnemySlot, talk.unk53CCEC, 0);
+        battle.InsertSlotRecord(BattleState::EnemySlot, talk.unk53CCEC, 0);
     }
     else
     {
@@ -1225,7 +1219,7 @@ void Game::TalkStandingRole(i32& unit)
     {
         do
         {
-            if (++draws > kHangDraws)
+            if (++draws > BattleState::HangDraws)
             {
                 Hang();
             }
@@ -2023,8 +2017,8 @@ int Game::FightTalkEnemyCommand()
     const int loaded = this->battleEnemies[static_cast<std::size_t>(talk.unk53CCEC)]
                            .LoadEnemyCommand(this->database, talk.unk53CCE8, act);
     battle.enemyHitAct = static_cast<i32>(act);
-    order = static_cast<u16>(order | (loaded == 1 ? kOrderForced : kOrderSpell));
-    battle.InsertSlotRecord(kEnemySlot, talk.unk53CCEC, 0);
+    order = static_cast<u16>(order | (loaded == 1 ? kOrderForced : BattleState::OrderSpell));
+    battle.InsertSlotRecord(BattleState::EnemySlot, talk.unk53CCEC, 0);
     talk.battleRuns = 0;
     this->BattleFrame();
     talk.unk53CCE8 = 0;
@@ -2359,7 +2353,7 @@ int Game::FightTalkMisc(u16 command)
             battle.enemiesGone = static_cast<u8>(battle.enemyCount);
             battle.unk53BF02 = 0;
             battle.victoryWithoutPanel = 1;
-            battle.result = kEndCheckState;
+            battle.result = BattleState::EndCheckState;
             battle.autoBattle = 0;
             talk.wonByTalk = 1;
             talk.battleRuns = 0;
@@ -2629,7 +2623,7 @@ int Game::FightTalkMisc(u16 command)
             talk.cursor += sizeof(u16);
             battle.defeatedRoles = static_cast<u8>(battle.roleCount);
             battle.panelFlags |= kLostPanel;
-            battle.result = kBattleLostState;
+            battle.result = BattleState::BattleLostState;
             return 1;
 
         case kTalkBackground:

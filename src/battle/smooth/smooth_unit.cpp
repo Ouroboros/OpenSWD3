@@ -64,7 +64,6 @@ constexpr u32 kOutlinedStatus = 0x2000000;
 constexpr u32 kWhiteColorPair = 0xFFFFFFFF;
 constexpr i32 kThrownSpark = 0x186A;
 constexpr i16 kGoldFont = 0x2354;
-constexpr std::size_t kGoldVariable = 0;
 constexpr int kGoldLeft = 10;
 constexpr int kGoldAbove = 0xF;
 
@@ -845,7 +844,7 @@ bool UnitFrame::IdleAdvance(BattleServices& services, int paused, IdleView& view
         view.gray = (marks & BattleUnit::UnkMark4) != 0;
         view.red = unit.commandA == BattleUnit::UnkCommand2;
         view.gold = unit.goldGuard == 1 && unit.guardPose == 0;
-        view.goldValue = services.party.variables[kGoldVariable];
+        view.goldValue = services.party.variables[Party::Gold];
         view.goldX = unit.placement.x + kGoldLeft;
         view.goldY = unit.placement.y - act.y - kGoldAbove;
 

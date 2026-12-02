@@ -20,18 +20,15 @@ namespace swd3
 namespace
 {
 
-constexpr u16 kAimNone = 0x8000;  // GetWord29A2: the role aims at no enemy
 constexpr i32 kBattleWon = 0x63;
-constexpr i32 kBattleLost = 0x67;
 constexpr i32 kTurnsRunning = 1;   // BattleState::result while no side has lost
 constexpr u16 kBossReward = 0x14;  // unk53BF16 gained by an enemy of ObjectData::UnkKind20
 constexpr u16 kEnemyReward = 3;
 constexpr i16 kDefeatCount = 1;  // the bestiary count of a defeated enemy
 constexpr std::size_t kLastTurnUnit = BattleState::RoleUnits - 1;
 
-constexpr u16 kThrownObject = 0x300;  // the object a thrown attack takes (given back unless it lands)
-constexpr i32 kLostEnd = 2;           // frameResult when the party is down
-constexpr i32 kLostQuietly = 0x68;    // a battle state that ends with frameResult 0
+constexpr i32 kLostEnd = 2;         // frameResult when the party is down
+constexpr i32 kLostQuietly = 0x68;  // a battle state that ends with frameResult 0
 constexpr i32 kPromptFrames = 0x12C;
 constexpr i32 kWaitState1 = 1;  // the battle states of the wait pointer
 constexpr i32 kWaitState2 = 2;
@@ -73,8 +70,6 @@ constexpr i32 kGuardedCommand = 2;
 constexpr i32 kTargetState = 3;  // battle states of the menu
 constexpr i32 kTalkState = 7;
 constexpr i32 kSkillListState = 8;
-constexpr i32 kSpellCommand = 2;  // the menu commands that open a list
-constexpr i32 kItemCommand = 3;
 constexpr i32 kSkillCommand = 4;
 constexpr u16 kNoTalkRole = 0xFFFF;
 constexpr i32 kListRows = 5;
@@ -84,8 +79,6 @@ constexpr std::u8string_view kNewSpellLine = u8"%s學到新魔法";    // swd32.
 constexpr std::u8string_view kNewSpecialLine = u8"%s學到新絕招";  // swd32.exe 0x004A7AC4
 
 constexpr std::size_t kNeededBattles = 2;  // RoleBattleBlock::unk00: the battles the next special needs
-constexpr std::size_t kNextSpecial = 3;    // the next special skill with bit 31, -1: none
-constexpr i32 kNoSpecial = -1;
 constexpr u32 kSpecialMark = 0x80000000u;
 constexpr u32 kSpecialIdMask = 0x7FFFFFFF;
 constexpr u16 kSpecialType = 0x1F;
@@ -105,7 +98,6 @@ constexpr std::u8string_view kStrongAttack = u8"強攻擊";    // swd32.exe 0x00
 constexpr std::u8string_view kNormalPact = u8"正常靈契";    // swd32.exe 0x004A782C
 constexpr std::u8string_view kAbsolutePact = u8"絕對靈契";  // swd32.exe 0x004A7820
 constexpr i16 kRefill = -1;
-constexpr int kFillFury = -1;
 constexpr i16 kDebugAttack = 0x26AC;
 constexpr i16 kDebugDefense = 0x9B;
 constexpr i16 kDebugAgility = 0xC8;
@@ -116,7 +108,6 @@ constexpr i16 kBigDrain = -5;
 constexpr int kEnemyHurt = 10;
 constexpr int kDefeatHurt = 0x7530;
 constexpr int kToggleStates = 2;
-constexpr std::size_t kClearedTurnUnits = 8;  // the original clears 0x28 bytes from 0x0053AF30
 constexpr i16 kDebugStep = 10;
 
 constexpr int kPanelsTop = 0x182;  // the pointer over the battle
@@ -181,14 +172,11 @@ constexpr int kListPointerY = 0xB0;
 constexpr int kListMouseX = 0xF0;
 constexpr int kListMouseY = 0xC6;
 constexpr i32 kOpenListRows = 4;
-constexpr i32 kAttackCommand = 1;
-constexpr i32 kGuardCommand = 5;
 constexpr i32 kAimedCommand15 = 0x15;
 constexpr i32 kAimedCommand17 = 0x17;
 constexpr i32 kAimedCommand1D = 0x1D;
 constexpr i32 kAimedCommand1F = 0x1F;
 constexpr i32 kAimedCommand21 = 0x21;
-constexpr i32 kLeaveCommand = 0x11;
 constexpr i32 kLeaveState = 6;
 constexpr i32 kSelfCommand = 0x16;
 constexpr i32 kPartyAimCommand = 0x18;
@@ -199,7 +187,6 @@ constexpr i32 kOnceCommand20 = 0x20;
 constexpr i32 kOnceCommand22 = 0x22;
 constexpr i32 kOnceCommand23 = 0x23;
 constexpr i32 kOnceCommand24 = 0x24;
-constexpr i32 kHealPage = 2;
 constexpr i32 kThrowOrder = 0xD;
 constexpr u16 kNoObjectKind = 0xFFFF;
 constexpr i32 kItemCategory3 = 3;
@@ -346,7 +333,7 @@ void Game::RetargetRoles(int role, int enemy)
         BattleRole& unit = this->battleRoles[index];
         const u16 aim = unit.GetWord29A2();
 
-        if ((aim & kAimNone) != 0 || aim != battle.unk4A7626)
+        if ((aim & BattleUnit::AimNone) != 0 || aim != battle.unk4A7626)
         {
             continue;
         }
@@ -538,7 +525,7 @@ int Game::RemoveDefeated(int index, int role)
         battle.actingUnit = -1;
         battle.unk53BFC0 = 1;
         battle.unk53BFC4 = 1;
-        battle.result = kBattleLost;
+        battle.result = BattleState::BattleLostState;
         return 1;
     }
 
@@ -605,7 +592,7 @@ int Game::FadeFieldOut()
 }
 
 // swd32.exe 0x0045E9C0: the objects held back in the battle given to the inventory: givenBack[1] and [2], and one
-// kThrownObject for each still thrown (unk53C4B0); the counts and escortCount are cleared.
+// BattleState::ThrownObject for each still thrown (unk53C4B0); the counts and escortCount are cleared.
 void Game::ReturnBattleItems()
 {
     BattleState& battle = this->battleState;
@@ -620,7 +607,7 @@ void Game::ReturnBattleItems()
 
     for (i32 thrown = 0; thrown < battle.unk53C4B0; ++thrown)
     {
-        AddOneItem(this->party.inventory, kThrownObject, 0, this->database);
+        AddOneItem(this->party.inventory, BattleState::ThrownObject, 0, this->database);
     }
 
     battle.escortCount = 0;
@@ -776,7 +763,7 @@ int Game::CheckStoneSides()
     if (stoneRoles != 0 && battle.defeatedRoles + stoneRoles >= partyRoles && battle.endFade == 0)
     {
         battle.defeatedRoles = static_cast<u8>(battle.defeatedRoles + stoneRoles);
-        battle.result = kBattleLost;
+        battle.result = BattleState::BattleLostState;
         return 1;
     }
 
@@ -1748,12 +1735,12 @@ void Game::MenuCancel()
 
             switch (battle.menuCommand)
             {
-                case kSpellCommand:
+                case BattleState::SpellCommand:
                     battle.unk53BF94 = 0;
                     list = kListState2;
                     break;
 
-                case kItemCommand:
+                case BattleState::ItemCommand:
                     list = kListState4;
                     break;
 
@@ -1870,9 +1857,9 @@ void Game::DrawThrowList(int x, int y, int cursor, int top)
 }
 
 // swd32.exe 0x00466190: the 煉符 grid of the current role at (x, y): two columns of five cells. The first cells, one
-// per talisman paper (kThrownObject, their count kept in roleListEntries), show its name; then each throwable object
-// once per piece; the rest 無. Cell `cursor` (from 1) gets a gradient bar and sets listCursor to the object under it
-// (less 1 without paper). roleListEntries then adds the throwable pieces.
+// per talisman paper (BattleState::ThrownObject, their count kept in roleListEntries), show its name; then each
+// throwable object once per piece; the rest 無. Cell `cursor` (from 1) gets a gradient bar and sets listCursor to the
+// object under it (less 1 without paper). roleListEntries then adds the throwable pieces.
 void Game::DrawRefineList(int x, int y, int cursor)
 {
     smooth::Scene scene;
@@ -2086,7 +2073,7 @@ void Game::LearnSpecials()
         std::unique_ptr<ItemNode>& list = this->party.skills[index];
 
         if (role.autoControl == 1 || role.guestControl == 1 || role.IsDefeated() ||
-            block.values[kNextSpecial] == kNoSpecial || list == nullptr)
+            block.values[RoleBattleBlock::NextSpecial] == RoleBattleBlock::NoSpecial || list == nullptr)
         {
             continue;
         }
@@ -2096,7 +2083,8 @@ void Game::LearnSpecials()
             this->database.LoadObject(battle.lastObject, id);
             Database::FreeDescription(battle.lastObject);
             block.values[kNeededBattles] = battle.lastObject.data.counterMax;
-            block.values[kNextSpecial] = static_cast<i32>(battle.lastObject.data.masteryValue | kSpecialMark);
+            block.values[RoleBattleBlock::NextSpecial] =
+                static_cast<i32>(battle.lastObject.data.masteryValue | kSpecialMark);
         };
 
         for (ItemNode* node = list->next.get(); node != nullptr; node = node->next.get())
@@ -2107,9 +2095,9 @@ void Game::LearnSpecials()
             }
         }
 
-        const auto next = static_cast<u32>(block.values[kNextSpecial]) & kSpecialIdMask;
+        const auto next = static_cast<u32>(block.values[RoleBattleBlock::NextSpecial]) & kSpecialIdMask;
 
-        if (block.values[kBattlesFought] < block.values[kNeededBattles] || next == 0)
+        if (block.values[RoleBattleBlock::SpecialPoints] < block.values[kNeededBattles] || next == 0)
         {
             continue;
         }
@@ -2119,7 +2107,7 @@ void Game::LearnSpecials()
             continue;
         }
 
-        const auto id = static_cast<u16>(block.values[kNextSpecial]);
+        const auto id = static_cast<u16>(block.values[RoleBattleBlock::NextSpecial]);
         this->database.LoadObject(battle.lastObject, id);
         Database::FreeDescription(battle.lastObject);
         ItemNode* last = list.get();
@@ -2136,13 +2124,14 @@ void Game::LearnSpecials()
         battle.learnedPending = 1;
         battle.lastLearned.name = ObjectName(learned.record);
         battle.levelUpRole = static_cast<u8>(index);
-        block.values[kBattlesFought] = 0;
+        block.values[RoleBattleBlock::SpecialPoints] = 0;
         block.values[kNeededBattles] = battle.lastObject.data.counterMax;
-        block.values[kNextSpecial] = static_cast<i32>(battle.lastObject.data.masteryValue | kSpecialMark);
+        block.values[RoleBattleBlock::NextSpecial] =
+            static_cast<i32>(battle.lastObject.data.masteryValue | kSpecialMark);
 
         if (battle.lastObject.data.masteryValue == 0)
         {
-            block.values[kNextSpecial] = kNoSpecial;
+            block.values[RoleBattleBlock::NextSpecial] = RoleBattleBlock::NoSpecial;
         }
     }
 }
@@ -2690,7 +2679,7 @@ int Game::BattleDebugKeys()
                 {
                     BattleRole& role = this->battleRoles[index];
                     role.SetVitals(kRefill, kRefill, kRefill);
-                    role.AddFury(services, kFillFury);
+                    role.AddFury(services, BattleState::FillFury);
                 }
 
                 for (u32 index = 0; index < battle.roleCount; ++index)
@@ -2817,7 +2806,7 @@ int Game::BattleDebugKeys()
                 battle.roleOrder = {};
                 battle.unk53AF30 = 0;
                 battle.unk53AF34 = 0;
-                std::fill_n(battle.turnTaken.begin(), kClearedTurnUnits, 0);
+                std::fill_n(battle.turnTaken.begin(), BattleState::ClearedTurnUnits, 0);
                 battle.slotRecords.fill(BattleSlotRecord{});
                 battle.unk4A7626 = kNoTalkRole;
                 battle.unk53BD80 = 0;
@@ -3439,8 +3428,8 @@ int Game::HoverTarget()
 
     auto chooses = [&battle](i32 role)
     {
-        return battle.currentUnit - BattleState::FirstRoleUnit != role || battle.menuCommand == kSpellCommand ||
-               battle.menuCommand == kItemCommand;
+        return battle.currentUnit - BattleState::FirstRoleUnit != role ||
+               battle.menuCommand == BattleState::SpellCommand || battle.menuCommand == BattleState::ItemCommand;
     };
 
     auto aim = [this, &battle](i32 role)
@@ -3758,12 +3747,12 @@ void Game::ConfirmCommand()
 
     switch (command)
     {
-        case kAttackCommand:
+        case BattleState::AttackCommand:
             battle.result = kTargetState;
             battle.actingEnemy = aimedEnemy();
             break;
 
-        case kSpellCommand:
+        case BattleState::SpellCommand:
             battle.listPanelFrames = 0;
             battle.menuGrow = 0;
             battle.listRows = kOpenListRows;
@@ -3771,7 +3760,7 @@ void Game::ConfirmCommand()
             openList(kListState2);
             break;
 
-        case kItemCommand:
+        case BattleState::ItemCommand:
             battle.roleListRow = 1;
             battle.roleListScroll = 0;
             openList(kListState4);
@@ -3782,7 +3771,7 @@ void Game::ConfirmCommand()
             openList(kSkillListState);
             break;
 
-        case kGuardCommand:
+        case BattleState::GuardCommand:
             battle.turnCommand = command;
             battle.turnTaken[static_cast<std::size_t>(battle.currentUnit)] = command;
             role.ResetAfterGuard();
@@ -3801,7 +3790,7 @@ void Game::ConfirmCommand()
             battle.result = kTargetState;
             break;
 
-        case kLeaveCommand:
+        case BattleState::LeaveCommand:
             battle.turnUnit = battle.currentUnit;
             battle.currentUnit = 0;
             battle.result = kLeaveState;
@@ -3925,7 +3914,7 @@ void Game::ConfirmSpell()
         battle.choiceReady = 1;
         battle.aimTarget = static_cast<i32>(battle.enemyCount);
 
-        if (battle.listPage == kHealPage || kind == 0)
+        if (battle.listPage == BattleState::HealPage || kind == 0)
         {
             battle.gathersParty = 1;
             order.atParty = 1;
@@ -4030,8 +4019,8 @@ void Game::ConfirmTarget()
 
     if (battle.menuCommand == kWaitState1E)
     {
-        battle.turnCommand = kItemCommand;
-        battle.turnTaken[static_cast<std::size_t>(battle.turnUnit)] = kItemCommand;
+        battle.turnCommand = BattleState::ItemCommand;
+        battle.turnTaken[static_cast<std::size_t>(battle.turnUnit)] = BattleState::ItemCommand;
 
         if (role != nullptr)
         {
@@ -4047,7 +4036,7 @@ void Game::ConfirmTarget()
         }
         else
         {
-            AddOneItem(this->party.inventory, kThrownObject, 0, this->database);
+            AddOneItem(this->party.inventory, BattleState::ThrownObject, 0, this->database);
         }
     }
     else if (battle.turnCommand == kSkillCommand && role != nullptr)
@@ -4085,8 +4074,8 @@ void Game::ConfirmTarget()
     {
         if (role != nullptr && role->MarkBit1() == 1)
         {
-            battle.turnCommand = kGuardCommand;
-            battle.turnTaken[static_cast<std::size_t>(battle.turnUnit)] = kGuardCommand;
+            battle.turnCommand = BattleState::GuardCommand;
+            battle.turnTaken[static_cast<std::size_t>(battle.turnUnit)] = BattleState::GuardCommand;
             role->ResetAfterGuard();
             role->SetTarget(1);
             battle.pendingOrders[unit].atParty = 1;
@@ -4140,7 +4129,7 @@ void Game::ConfirmItem()
     {
         const i32 category = battle.listRole;
 
-        if (category == kItemCategory3 || category == 0 || category == kHealPage)
+        if (category == kItemCategory3 || category == 0 || category == BattleState::HealPage)
         {
             if (kind == kNoObjectKind)
             {
@@ -4170,7 +4159,7 @@ void Game::ConfirmItem()
         battle.choiceReady = 1;
         order.atParty = 0;
 
-        if (battle.listRole == kHealPage)
+        if (battle.listRole == BattleState::HealPage)
         {
             order.atParty = 1;
             battle.gathersParty = 1;
@@ -4628,7 +4617,7 @@ void Game::ConfirmEnd()
 
             return;
 
-        case kBattleLost:
+        case BattleState::BattleLostState:
             if (battle.endFrames >= kEndMessageFrames)
             {
                 battle.endFade = 1;
@@ -4888,13 +4877,13 @@ void Game::BattleKeys()
                 continue;
             }
 
-            if (command != kGuardCommand)
+            if (command != BattleState::GuardCommand)
             {
                 takeCommand(command);
                 return;
             }
 
-            if (battle.menuCommand != kGuardCommand)
+            if (battle.menuCommand != BattleState::GuardCommand)
             {
                 if (battle.result == 0)
                 {
@@ -4903,7 +4892,7 @@ void Game::BattleKeys()
 
                 battle.menuGrow = kMenuOpened;
                 battle.choiceReady = 1;
-                battle.menuCommand = kGuardCommand;
+                battle.menuCommand = BattleState::GuardCommand;
                 this->ConfirmKey();
             }
 
@@ -4995,8 +4984,8 @@ void Game::BattleKeys()
             }
 
             SleepMilliseconds(kRetreatPause);
-            battle.turnCommand = kLeaveCommand;
-            battle.turnTaken[static_cast<std::size_t>(battle.currentUnit)] = kLeaveCommand;
+            battle.turnCommand = BattleState::LeaveCommand;
+            battle.turnTaken[static_cast<std::size_t>(battle.currentUnit)] = BattleState::LeaveCommand;
             role.SetTarget(1);
             battle.unk53BF60 = 1;
             battle.turnUnit = battle.currentUnit;
@@ -5248,7 +5237,7 @@ void Game::DrawBattleMenu()
     BattleState& battle = this->battleState;
     BattleHud& hud = this->battleHud;
 
-    if (battle.result == kBattleLost || (battle.currentUnit == 0 && battle.autoBattle != 1))
+    if (battle.result == BattleState::BattleLostState || (battle.currentUnit == 0 && battle.autoBattle != 1))
     {
         return;
     }
@@ -5710,7 +5699,7 @@ void Game::BattleEndFrame()
             messages.DrawLootPanel();
             return;
 
-        case kBattleLost:
+        case BattleState::BattleLostState:
             battle.unk53BFC0 = 1;
             battle.unk53BFC4 = 1;
 

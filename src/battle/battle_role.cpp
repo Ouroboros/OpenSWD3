@@ -130,7 +130,6 @@ constexpr u16 kNoUseAct = 0x2000;  // ObjectData::costBits: the use returns no i
 
 // CancelCommand and AddFury.
 constexpr std::size_t kCancelledNameBytes = 0x10;  // only the start of the skill name is cleared
-constexpr int kFillFury = -1;
 constexpr i32 kFuryFull = 0x38;
 constexpr double kFuryScale = 47.0;  // swd32.exe 0x00499D40
 constexpr u16 kFurySound = 0xBC;
@@ -150,10 +149,9 @@ constexpr u32 kAccessoryBit1E = 0x200;
 constexpr u16 kAccessoryStep = 5;        // the proficiency steps of an accessory command
 constexpr u16 kDrainStep = 0xC;          // the proficiency the life-drain accessory gains from a drain
 constexpr u32 kCountedKind = 0x8000000;  // ObjectData::kind bit of the objects CountUsableObjects counts
-constexpr u16 kThrownObject = 0x300;
-constexpr u8 kCountedUsers = 5;        // usableBy (low byte) bits 0 and 2
-constexpr u16 kListedObject = 0x2000;  // ObjectData::costBits bit of the objects ListedObject counts
-constexpr u32 kCategory0 = 0x10;       // the kind bits of the list categories (BattleRole::CategoryKinds)
+constexpr u8 kCountedUsers = 5;          // usableBy (low byte) bits 0 and 2
+constexpr u16 kListedObject = 0x2000;    // ObjectData::costBits bit of the objects ListedObject counts
+constexpr u32 kCategory0 = 0x10;         // the kind bits of the list categories (BattleRole::CategoryKinds)
 constexpr u32 kCategory1 = 0xC;
 constexpr u32 kCategory2 = 0x1001;
 constexpr u32 kCategory3 = 0x800;
@@ -175,7 +173,6 @@ constexpr u16 kCostFlag = 0x8000;  // ObjectData::costBits: the low 15 bits are 
 constexpr u16 kCostValueMask = 0x7FFF;
 constexpr u16 kFixedCostBit = 0x800;
 constexpr u16 kFixedCost = 1000;
-constexpr double kCounterPercent = 100.0;  // swd32.exe 0x00499D28
 constexpr u16 kNoSkillChosen = 0xFFFF;
 constexpr u16 kHealPercentBit = 0x200;  // ObjectData::useKind: the heals are percentages
 constexpr u32 kOffensiveKind = 8;
@@ -185,7 +182,6 @@ constexpr int kRefusalX = 0x118;
 constexpr int kRefusalY = 0xA;
 constexpr i16 kRefusalFrames = 0x14;
 constexpr int kRefusalFlags = BattleMessage::BlackBar | BattleMessage::Centered;
-constexpr std::size_t kClearedNameBytes = 0x10;
 constexpr std::u8string_view kNoObjectEffect = u8"%d物品特效號碼沒設";  // swd32.exe 0x004A7CDC
 constexpr u32 kNoObjectActLine = 0x926;
 constexpr u32 kSeparateKind = 0x800;  // ObjectData::kind: the object plays its own act (UnkCommandFlag1000)
@@ -201,7 +197,6 @@ constexpr int kSpiritShare = 5;          // Unk23: a fifth of the proficiency
 constexpr u32 kCriticalAttacks = 8;  // a critical may be rolled after 8 attacks, is sure after roleCount more
 constexpr u32 kCriticalRoll = 10;
 constexpr u16 kCriticalChance = 5;  // a roll above it is critical
-constexpr u16 kWalkCommand = 0xC8;  // command A of a walking attack (its command in command B)
 
 // BeatsLevel: chances out of kLevelRoll.
 constexpr u32 kLevelRoll = 100;
@@ -1196,7 +1191,7 @@ void BattleRole::AddFury(BattleServices& services, int damage)
     int carried = damage;
     i32& fury = this->roleBlock[0];
 
-    if (damage == kFillFury)
+    if (damage == BattleState::FillFury)
     {
         fury = kFuryFull;
     }
@@ -1453,10 +1448,10 @@ void BattleRole::RollCritical(BattleServices& services)
 }
 
 // swd32.exe 0x0046FFF0: the role's chosen command prepared. A UnkCommandFlag200 command takes command unk2F18 (a
-// walking one, UnkFlag8 / UnkFlag20, goes to command B with command A kWalkCommand). Otherwise the skill name is
-// cleared, the attack set from the battle record (not for Unk1B), the accessory command applied, the critical rolled,
-// the command loaded from skill 0 (a LifeDrain equipment drains life) and then from the weapon's skill: a walking
-// attack (command 1, Steal or Unk1A, not forced) goes to command B with command A kWalkCommand.
+// walking one, UnkFlag8 / UnkFlag20, goes to command B with command A BattleState::WalkCommand). Otherwise the skill
+// name is cleared, the attack set from the battle record (not for Unk1B), the accessory command applied, the critical
+// rolled, the command loaded from skill 0 (a LifeDrain equipment drains life) and then from the weapon's skill: a
+// walking attack (command 1, Steal or Unk1A, not forced) goes to command B with command A BattleState::WalkCommand.
 void BattleRole::PrepareCommand(BattleServices& services, Database& database)
 {
     if (this->commandA == 0)
@@ -1467,7 +1462,7 @@ void BattleRole::PrepareCommand(BattleServices& services, Database& database)
     auto walk = [this]
     {
         this->commandB = this->commandA;
-        this->commandA = kWalkCommand;
+        this->commandA = BattleState::WalkCommand;
     };
 
     auto walksForward = [this]
@@ -1638,7 +1633,8 @@ u16 BattleRole::Unk1EProficiency(BattleServices& services)
 }
 
 // swd32.exe 0x00471080: `count` set to the objects (count and pending) in the inventory with kind bit kCountedKind,
-// not kThrownObject, usable by roles bit 0 or 2 (usableBy low byte & 5); the walk leaves the shown list at its end
+// not BattleState::ThrownObject, usable by roles bit 0 or 2 (usableBy low byte & 5); the walk leaves the shown list at
+// its end
 void BattleRole::CountUsableObjects(u16& count)
 {
     this->ShowAllItems();
@@ -1648,7 +1644,7 @@ void BattleRole::CountUsableObjects(u16& count)
     {
         const ObjectData& data = node->record.data;
 
-        if ((data.kind & kCountedKind) != 0 && node->id != kThrownObject &&
+        if ((data.kind & kCountedKind) != 0 && node->id != BattleState::ThrownObject &&
             (LowByte(data.usableBy) & kCountedUsers) != 0)
         {
             count = static_cast<u16>(count + node->count + node->pending);
@@ -1849,9 +1845,10 @@ int BattleRole::ListObject(int category, int index, std::string& name, u16& flag
     return 1;
 }
 
-// swd32.exe 0x00470FE0: with `throwable`, the `index`th object of kind bit kCountedKind that is not kThrownObject
-// (it becomes the selected item); without, the first kThrownObject (the index ignored, the selection kept). Its name
-// and count (with the pending ones) when usable by roles bit 0 or 2; 0 past the end. Index 0 takes the first object.
+// swd32.exe 0x00470FE0: with `throwable`, the `index`th object of kind bit kCountedKind that is not
+// BattleState::ThrownObject (it becomes the selected item); without, the first BattleState::ThrownObject (the index
+// ignored, the selection kept). Its name and count (with the pending ones) when usable by roles bit 0 or 2; 0 past the
+// end. Index 0 takes the first object.
 int BattleRole::ThrowableObject(int throwable, int index, std::string& name, u16& count)
 {
     int listed = 0;
@@ -1870,12 +1867,12 @@ int BattleRole::ThrowableObject(int throwable, int index, std::string& name, u16
 
         if (throwable != 0)
         {
-            if ((node->record.data.kind & kCountedKind) != 0 && node->id != kThrownObject)
+            if ((node->record.data.kind & kCountedKind) != 0 && node->id != BattleState::ThrownObject)
             {
                 ++listed;
             }
         }
-        else if (node->id == kThrownObject)
+        else if (node->id == BattleState::ThrownObject)
         {
             selected = false;
             break;
@@ -2020,9 +2017,9 @@ int BattleRole::StepWornCounters(CounterList& list, u16 amount)
                     at->value = data.counterMax;
                 }
 
-                at->percent = static_cast<u16>(
-                    crt::Ftol(static_cast<double>(at->value) / static_cast<double>(data.counterMax) * kCounterPercent)
-                );
+                at->percent = static_cast<u16>(crt::Ftol(
+                    static_cast<double>(at->value) / static_cast<double>(data.counterMax) * BattleUnit::CounterPercent
+                ));
             }
 
             continue;
@@ -2033,7 +2030,7 @@ int BattleRole::StepWornCounters(CounterList& list, u16 amount)
         at->id = id;
         at->value = amount;
         at->percent = static_cast<u16>(
-            crt::Ftol(static_cast<double>(amount) / static_cast<double>(data.counterMax) * kCounterPercent)
+            crt::Ftol(static_cast<double>(amount) / static_cast<double>(data.counterMax) * BattleUnit::CounterPercent)
         );
         ++list.id;
     }
@@ -2258,14 +2255,14 @@ int BattleRole::CanPaySkill(BattleServices& services, int category, int index)
 // stamina cost (unk2F10, unk2F12) above the role's gives 0. The heals as SelectSkill; `act` the cast act (a maintenance
 // assert "%d物品特效號碼沒設" with the object's id when it has none); an object of kind kSeparateKind sets
 // UnkCommandFlag1000 with its unk50 as the used item. `kind` 1 for category 0 or a shared kind bit 8; category 5
-// (throwing) 2 for kThrownObject with UnkCommandFlag2000, 3 for another object without it. The object's taken count
-// rises unless it is of kind bit kReusableKind (without kind bit kThrowKind) or of category 3. 0 past the end or for
-// index 0.
+// (throwing) 2 for BattleState::ThrownObject with UnkCommandFlag2000, 3 for another object without it. The object's
+// taken count rises unless it is of kind bit kReusableKind (without kind bit kThrowKind) or of category 3. 0 past the
+// end or for index 0.
 int BattleRole::SelectObject(Database& database, ErrorReporter& reporter, int category, int index, u32& act, u16& kind)
 {
     const u32 kinds = BattleRole::CategoryKinds(category, kObjectCategories);
     this->command = UnitCommand{};
-    std::fill_n(this->skillName.begin(), kClearedNameBytes, '\0');
+    std::fill_n(this->skillName.begin(), BattleUnit::ClearedNameBytes, '\0');
     this->usedItem = 0;
 
     if (index == 0)
@@ -2373,7 +2370,7 @@ int BattleRole::SelectObject(Database& database, ErrorReporter& reporter, int ca
             this->commandFlags = static_cast<u16>(this->commandFlags | BattleUnit::UnkCommandFlag2000);
             kind = kThrownChoice;
 
-            if (node->id != kThrownObject)
+            if (node->id != BattleState::ThrownObject)
             {
                 kind = kOtherThrowChoice;
                 this->commandFlags = static_cast<u16>(this->commandFlags & ~BattleUnit::UnkCommandFlag2000);

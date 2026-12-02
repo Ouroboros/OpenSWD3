@@ -147,7 +147,6 @@ constexpr std::u8string_view kVictoryTitle = u8"戰鬥勝利";  // swd32.exe 0x0
 constexpr u16 kGoldGiven = 0x8000;                          // BattleState::unk53BF12: the gold of the battle is given
 constexpr u16 kGoldMask = 0x7FFF;
 constexpr u32 kManyEnemies = 3;
-constexpr std::size_t kGoldVariable = 0;
 constexpr int kVictoryBodyBottom = 0x11C;
 constexpr int kVictoryGrowDivisor = 2;
 constexpr int kVictoryTextX = 0xD0;
@@ -1507,7 +1506,7 @@ void TurnFrame::DrawVictoryPanelAdvance(Scene& scene)
                 battle.accessoryGained = 1;
             }
 
-            i32& battles = game.party.battleBlocks[partyRole].values[kBattlesFought];
+            i32& battles = game.party.battleBlocks[partyRole].values[RoleBattleBlock::SpecialPoints];
             ++battles;
 
             if (battle.enemyCount >= kManyEnemies)
@@ -1521,7 +1520,7 @@ void TurnFrame::DrawVictoryPanelAdvance(Scene& scene)
 
         battle.endFrames = 0;
         battle.unk53BF12 = static_cast<u16>(battle.unk53BF12 | kGoldGiven);
-        game.party.variables[kGoldVariable] += battle.unk53BF12 & kGoldMask;
+        game.party.variables[Party::Gold] += battle.unk53BF12 & kGoldMask;
     }
 
     if (messages.GrowPanel(kEscortBodyTop, kVictoryBodyBottom, kVictoryGrowDivisor) != 1)

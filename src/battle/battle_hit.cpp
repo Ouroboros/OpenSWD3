@@ -17,7 +17,6 @@ constexpr i16 kSlideStep = 0x1E;   // the units slide back by at most this a cal
 
 constexpr u16 kHitNudgeFrames = 0x1E;
 constexpr std::array<std::pair<u16, u16>, 3> kHitNudges = {{{0x1000, 1}, {0x2000, 2}, {0x4000, 3}}};
-constexpr i32 kMaxHitDamage = 0x270F;
 constexpr u16 kDigitsDelay = 8;
 constexpr int kAllHitLeftX = 0xA0;  // HitAllFrame: the place of a picture without an anchor
 constexpr int kAllHitRightX = 0x1E0;
@@ -36,11 +35,9 @@ constexpr u16 kEnemyEscape = 0x11;
 constexpr u16 kEnemyDone = 100;
 constexpr u16 kEnemyWalk = 200;
 constexpr u16 kEnemyReturn = 300;
-constexpr int kRippleGrid = 0xC8;
 constexpr i16 kDrainDark = -12;
 constexpr i32 kDefeatedUnitShift = 4;
 constexpr i16 kFadedWord = 8;
-constexpr i32 kEndCheckState = 0x63;
 constexpr int kAfterAttackCommand = 0x12C;
 constexpr u16 kCallStarted = 0x8000;
 constexpr u16 kCallCount = 0x7FFF;
@@ -48,13 +45,9 @@ constexpr u16 kCallFrames = 0x19;
 constexpr i16 kCallX = 0xF0;
 constexpr i16 kCallY = 0xDC;
 constexpr i16 kSecondCallY = 0x15E;
-constexpr i32 kBattleLostState = 0x67;  // EnemyFrame
 constexpr int kEnemySlotRecord = 2;
-constexpr int kHangDraws = 0x10000;   // random draws after which a search of the original is taken as never ending
 constexpr int kOrderTargetShift = 8;  // BattleState::enemyOrders: the high byte holds the bits, the low the target
 constexpr u16 kOrderTarget = 0xFF;
-constexpr u16 kOrderPrepared = 0x8000;
-constexpr u16 kOrderSpell = 0x4000;
 constexpr u16 kOrderDrain = 0x2000;
 constexpr int kRunCommand = 0x11;
 constexpr i16 kRunWord = 2;
@@ -63,8 +56,6 @@ constexpr i16 kEnemySkillFrames = 0x28;
 constexpr int kEnemySpellCommand = 2;
 constexpr int kEnemyDrainCommand = 6;
 constexpr i32 kLastAimedUnit = 8;
-constexpr i32 kFacingPanel = 0x80;
-constexpr u16 kTalkCountdown = 0x7FFF;
 constexpr u16 kNoAimedEnemy = 0xFFFF;
 
 }  // namespace
@@ -299,9 +290,9 @@ bool Game::DrawHitPicture(BattleUnit& target, BattleUnit& attacker, u32 act, int
     return result;
 }
 
-// The target bits of HitTargetFrame (inline in the original); see there. A strike's damage (capped at kMaxHitDamage,
-// none for -1) adds to slotDamage of the slot and becomes hitDamage; resisted (ActFlag14) it shows the target's
-// resistance panel and ends the menu.
+// The target bits of HitTargetFrame (inline in the original); see there. A strike's damage (capped at
+// BattleState::MaxHitDamage, none for -1) adds to slotDamage of the slot and becomes hitDamage; resisted (ActFlag14) it
+// shows the target's resistance panel and ends the menu.
 void Game::TakeHitBits(BattleUnit& target, BattleUnit& attacker, int index)
 {
     BattleState& battle = this->battleState;
@@ -376,9 +367,9 @@ void Game::TakeHitBits(BattleUnit& target, BattleUnit& attacker, int index)
                            : attacker.EnemyHitDamage(this->battleServices, target);
     battle.lastDamage = damage;
 
-    if (battle.lastDamage >= kMaxHitDamage)
+    if (battle.lastDamage >= BattleState::MaxHitDamage)
     {
-        battle.lastDamage = kMaxHitDamage;
+        battle.lastDamage = BattleState::MaxHitDamage;
     }
 
     u16 delay = 0;
@@ -620,17 +611,17 @@ void Game::RaiseAllHit(BattleUnit& target, int all)
     }
 }
 
-// The digits of one hit of HitAllFrame (inline in the original): the damage capped at kMaxHitDamage (none for -1),
-// then the spirit and stamina digits each kDigitsDelay later, those two cleared once shown. The spirit and stamina
-// left are returned.
+// The digits of one hit of HitAllFrame (inline in the original): the damage capped at BattleState::MaxHitDamage (none
+// for -1), then the spirit and stamina digits each kDigitsDelay later, those two cleared once shown. The spirit and
+// stamina left are returned.
 void Game::ShowAllHitDigits(BattleUnit& unit, i16 damage, u16& delay, i32& spirit, i32& stamina)
 {
     BattleState& battle = this->battleState;
     battle.lastDamage = damage;
 
-    if (battle.lastDamage >= kMaxHitDamage)
+    if (battle.lastDamage >= BattleState::MaxHitDamage)
     {
-        battle.lastDamage = kMaxHitDamage;
+        battle.lastDamage = BattleState::MaxHitDamage;
     }
 
     if (battle.lastDamage == -1)
@@ -1392,8 +1383,14 @@ int Game::EnemyActionFrame(int enemy, int target)
                 if (unit.ActFlag13() == 1)
                 {
                     battle.rippleHits = 1;
-                    this->battleRipple =
-                        std::make_unique<ScriptObject>(Display::Width, Display::Height, 0, 0, kRippleGrid, kRippleGrid);
+                    this->battleRipple = std::make_unique<ScriptObject>(
+                        Display::Width,
+                        Display::Height,
+                        0,
+                        0,
+                        BattleState::RippleGrid,
+                        BattleState::RippleGrid
+                    );
                 }
             }
 
@@ -1507,7 +1504,7 @@ int Game::EnemyActionFrame(int enemy, int target)
             if (battle.enemiesGone >= battle.enemyCount)
             {
                 battle.autoBattle = 0;
-                battle.result = kEndCheckState;
+                battle.result = BattleState::EndCheckState;
             }
 
             return 1;
@@ -1532,7 +1529,7 @@ int Game::EnemyActionFrame(int enemy, int target)
                 battle.slotRecords.fill(BattleSlotRecord{});
                 battle.unk53BFC0 = 1;
                 battle.autoBattle = 0;
-                battle.result = kEndCheckState;
+                battle.result = BattleState::EndCheckState;
             }
 
             if (battle.unk53BF28 != 0 && !this->battleEnemies[0].IsDefeated() &&
@@ -1706,7 +1703,7 @@ int Game::EnemyFrame(int enemy)
             unit.TickEffects(services);
 
             if (unit.unk2AB0 == 0 && unit.AdvanceGauge(services, battle.enemyGaugeBoost) == 1 &&
-                battle.result != kBattleLostState)
+                battle.result != BattleState::BattleLostState)
             {
                 battle.AddSlotRecord(kEnemySlotRecord, enemy);
             }
@@ -1863,7 +1860,7 @@ void Game::EnemyPickTarget(BattleEnemy& unit, int enemy)
 
     auto randomRole = [this, &battle]
     {
-        for (int tries = 0; tries < kHangDraws; ++tries)
+        for (int tries = 0; tries < BattleState::HangDraws; ++tries)
         {
             if (battle.roleCount != 0)
             {
@@ -1917,7 +1914,7 @@ void Game::EnemyPickTarget(BattleEnemy& unit, int enemy)
 
     for (int tries = 0;; ++tries)
     {
-        if (tries >= kHangDraws)
+        if (tries >= BattleState::HangDraws)
         {
             Hang();
         }
@@ -2003,7 +2000,7 @@ void Game::EnemyChooseCommand(BattleEnemy& unit, int enemy)
         }
     };
 
-    if ((order & kOrderPrepared) == 0 && (order & (kOrderSpell | kOrderDrain)) == 0)
+    if ((order & BattleState::OrderPrepared) == 0 && (order & (BattleState::OrderSpell | kOrderDrain)) == 0)
     {
         u32 act = static_cast<u32>(battle.enemyHitAct);
         const int chosen = unit.ChooseCommand(this->battleServices, this->database, act);
@@ -2047,13 +2044,13 @@ void Game::EnemyChooseCommand(BattleEnemy& unit, int enemy)
         battle.enemyAimsAtEnemies = 0;
     }
 
-    if ((order & kOrderPrepared) != 0)
+    if ((order & BattleState::OrderPrepared) != 0)
     {
         battle.enemyHitAct = unit.PrepareCommand(this->database);
         battle.darkenUnit = static_cast<i16>(enemy);
     }
 
-    if ((order & kOrderSpell) != 0)
+    if ((order & BattleState::OrderSpell) != 0)
     {
         unit.SetCommand(kEnemySpellCommand);
         battle.darkenUnit = static_cast<i16>(enemy);
@@ -2150,7 +2147,7 @@ void Game::EnemyAfterAction(BattleEnemy& unit, int enemy)
 
     unit.ResetTurn(services);
 
-    if ((battle.panelFlags & kFacingPanel) != 0)
+    if ((battle.panelFlags & BattleState::FacingPanel) != 0)
     {
         for (u32 index = 0; index < battle.roleCount; ++index)
         {
@@ -2162,7 +2159,7 @@ void Game::EnemyAfterAction(BattleEnemy& unit, int enemy)
             }
         }
 
-        battle.panelFlags &= ~kFacingPanel;
+        battle.panelFlags &= ~BattleState::FacingPanel;
     }
 
     battle.enemyTargetPicked = 0;
@@ -2192,7 +2189,7 @@ void Game::EnemyAfterAction(BattleEnemy& unit, int enemy)
         battle.undarkening = 1;
     }
 
-    if ((this->fightTalk.unk53CCDC & kTalkCountdown) != 0)
+    if ((this->fightTalk.unk53CCDC & BattleState::TalkCountdown) != 0)
     {
         --this->fightTalk.unk53CCDC;
     }

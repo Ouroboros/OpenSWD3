@@ -40,13 +40,9 @@ constexpr int kSecondTimerX = 0xA;
 constexpr int kFadeLight = 0x18;
 constexpr int kFadeFrames = 8;
 constexpr int kQuakePanel = 0x100;
-constexpr std::size_t kClearedTurnUnits = 8;  // EndBattle: 0x0053AF30..0x0053AF57
 constexpr std::size_t kSharedEscortWords = 5;
 constexpr std::array<i32, 6> kOpeningPlaces = {0x60, 0x60, 0xF0, 0xFA, 0xF2, 0x64};
 constexpr u16 kOpeningPanels = 6;
-constexpr i32 kAnswersStart = 2;
-constexpr i32 kHealPage = 2;
-constexpr u16 kNoUnit = 0xFFFF;
 constexpr u16 kIntroSound = 0xC0;  // BattleIntro
 constexpr u16 kIntroBottomBar = 0x234D;
 constexpr int kIntroBottomBarY = 0x180;
@@ -95,7 +91,6 @@ constexpr u32 kPartyStrikeFirst = 0x1B;
 constexpr u32 kPartyStrikeLast = 0x20;
 constexpr u32 kEnemyStrikeFirst = 0x37;
 constexpr u32 kEnemyStrikeLast = 0x3C;
-constexpr int kEnemySlot = 2;
 constexpr int kStrikeNoticeX = 0x118;
 constexpr int kStrikeNoticeY = 0xA;
 constexpr i16 kStrikeNoticeFrames = 0x3C;
@@ -485,7 +480,7 @@ void Game::EndBattle()
     battle.unk524200.fill(0);
     battle.unk53AF30 = 0;
     battle.unk53AF34 = 0;
-    std::fill_n(battle.turnTaken.begin(), kClearedTurnUnits, 0);
+    std::fill_n(battle.turnTaken.begin(), BattleState::ClearedTurnUnits, 0);
     battle.unk502950 = 0;
     battle.unk5244E8.fill(-1);
     battle.enemyOrders.fill(0);
@@ -522,8 +517,8 @@ void Game::EndBattle()
     battle.spirit.fill(0);
     battle.unk53AEE4 = 0;
     battle.roleListRows.fill(1);
-    battle.controlRows = kAnswersStart;
-    battle.listRole = kHealPage;
+    battle.controlRows = BattleState::AnswersStart;
+    battle.listRole = BattleState::HealPage;
     this->talk.choice = 0;
     battle.panelFlags = 0;
     battle.unk53BCDC = 0;
@@ -566,8 +561,8 @@ void Game::EndBattle()
     battle.darkCopyTint.fill(-1);
     battle.darkenUnit = -1;
     battle.autoTarget = -1;
-    battle.controlledEnemy = kNoUnit;
-    battle.anyStateRole = kNoUnit;
+    battle.controlledEnemy = BattleState::NoUnit;
+    battle.anyStateRole = BattleState::NoUnit;
 
     // 0x00521374..0x00521385 in the original: fadeActLevels whole and the first five words of escortCalled, which share
     // the bytes of its upper half.
@@ -597,10 +592,10 @@ void Game::EndBattle()
     battle.unk53BF02 = 0;
     battle.unk53BF04 = 0;
     battle.unk53BF08 = 0;
-    battle.lastRoleHit = kNoUnit;
-    battle.lastEnemyHit = kNoUnit;
-    battle.lastRoleDefeated = kNoUnit;
-    battle.unk4A7626 = kNoUnit;
+    battle.lastRoleHit = BattleState::NoUnit;
+    battle.lastEnemyHit = BattleState::NoUnit;
+    battle.lastRoleDefeated = BattleState::NoUnit;
+    battle.unk4A7626 = BattleState::NoUnit;
     battle.unk4FDF7C = 0;
     battle.unk5242F8 = 0;
     battle.unk4A7628 = kOpeningPanels;
@@ -949,7 +944,7 @@ void Game::FirstStrike()
         {
             if (!this->battleEnemies[index].IsDefeated())
             {
-                battle.AddSlotRecord(kEnemySlot, static_cast<i32>(index));
+                battle.AddSlotRecord(BattleState::EnemySlot, static_cast<i32>(index));
             }
         }
 

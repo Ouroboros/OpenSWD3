@@ -43,8 +43,7 @@ constexpr int kSlotActsPerTurn = 8;
 constexpr int kGaugeBase = 0x12C;  // a random gauge: kGaugeBase + kGaugeSpread / (1..kGaugeDivisors)
 constexpr int kGaugeSpread = 0x96;
 constexpr u32 kGaugeDivisors = 9;
-constexpr std::size_t kClearedNameBytes = 0x10;  // ResetTurn clears only the start of the skill name
-constexpr int kRoleGaugeBase = 0x32;             // a party role starts a turn at kRoleGaugeBase + 0..kRoleGaugeSpread-1
+constexpr int kRoleGaugeBase = 0x32;  // a party role starts a turn at kRoleGaugeBase + 0..kRoleGaugeSpread-1
 constexpr u32 kRoleGaugeSpread = 0x8C;
 
 constexpr i16 kSpeedMask = 0x7FFF;  // the speed of a command with bit 15 set
@@ -467,7 +466,7 @@ int BattleUnit::ResetTurn(BattleServices& services)
         this->slotActs[static_cast<std::size_t>(i)] = ActState{};
     }
 
-    std::fill_n(this->skillName.begin(), kClearedNameBytes, '\0');
+    std::fill_n(this->skillName.begin(), BattleUnit::ClearedNameBytes, '\0');
     this->command = UnitCommand{};
     this->targets = {BattleUnit::NoTarget, BattleUnit::NoTarget, BattleUnit::NoTarget, BattleUnit::NoTarget};
     int result = this->kind;
@@ -1171,8 +1170,6 @@ constexpr u16 kSureRefine = 0x5A;
 constexpr u32 kRefinedKind = 0x8000000;
 
 // FadeInvisible and StepAccessoryCounters.
-
-constexpr double kCounterPercent = 100.0;  // swd32.exe 0x00499D28
 
 // StepGauge.
 constexpr std::size_t kAgilityShare = 2;  // the gauge fills by a quarter of the agility a tick
@@ -3529,9 +3526,9 @@ int BattleUnit::StepAccessoryCounters(CounterList& list, u16 amount)
                 at->value = data.counterMax;
             }
 
-            at->percent = static_cast<u16>(
-                crt::Ftol(static_cast<double>(at->value) / static_cast<double>(data.counterMax) * kCounterPercent)
-            );
+            at->percent = static_cast<u16>(crt::Ftol(
+                static_cast<double>(at->value) / static_cast<double>(data.counterMax) * BattleUnit::CounterPercent
+            ));
             continue;
         }
 
@@ -3540,7 +3537,7 @@ int BattleUnit::StepAccessoryCounters(CounterList& list, u16 amount)
         at->id = id;
         at->value = amount;
         at->percent = static_cast<u16>(
-            crt::Ftol(static_cast<double>(amount) / static_cast<double>(data.counterMax) * kCounterPercent)
+            crt::Ftol(static_cast<double>(amount) / static_cast<double>(data.counterMax) * BattleUnit::CounterPercent)
         );
         ++list.id;
     }
@@ -4723,7 +4720,7 @@ int BattleUnit::ChooseCommand(BattleServices& services, Database& database, u32&
         }
 
         Database::FreeDescription(this->object);
-        std::fill_n(this->skillName.begin(), kClearedNameBytes, '\0');
+        std::fill_n(this->skillName.begin(), BattleUnit::ClearedNameBytes, '\0');
 
         if (chosen != 1)
         {
@@ -5152,9 +5149,9 @@ int BattleUnit::StepOrbCounters(CounterList& list, const UnitCommand& command)
                 at->value = data.counterMax;
             }
 
-            at->percent = static_cast<u16>(
-                crt::Ftol(static_cast<double>(at->value) / static_cast<double>(data.counterMax) * kCounterPercent)
-            );
+            at->percent = static_cast<u16>(crt::Ftol(
+                static_cast<double>(at->value) / static_cast<double>(data.counterMax) * BattleUnit::CounterPercent
+            ));
             continue;
         }
 
@@ -5163,7 +5160,7 @@ int BattleUnit::StepOrbCounters(CounterList& list, const UnitCommand& command)
         at->id = id;
         at->value = kOrbStep;
         at->percent = static_cast<u16>(
-            crt::Ftol(static_cast<double>(kOrbStep) / static_cast<double>(data.counterMax) * kCounterPercent)
+            crt::Ftol(static_cast<double>(kOrbStep) / static_cast<double>(data.counterMax) * BattleUnit::CounterPercent)
         );
         ++list.id;
     }

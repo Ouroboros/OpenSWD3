@@ -233,6 +233,10 @@ public:
         SpiritFan = 0x40,
     };
 
+    static constexpr u16 AimNone = 0x8000;  // GetWord29A2: the role aims at no enemy
+    static constexpr std::size_t ClearedNameBytes = 0x10;
+    static constexpr double CounterPercent = 100.0;  // swd32.exe 0x00499D28
+
     // A unit in battle (0x2B28 bytes in the original; the base of BattleRole and BattleEnemy). Offsets of the original
     // are given for reference; fields not yet named keep their offset. BattleUnit::status bits, named by the texts the
     // buffs announce (AddBuff 0x0047BC50) and their effects.
