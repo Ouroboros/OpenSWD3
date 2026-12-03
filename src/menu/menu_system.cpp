@@ -23,31 +23,15 @@ namespace swd3
 namespace
 {
 
-// The states of the system page.
-constexpr i32 kEntries = 1;
-constexpr i32 kChosen = 2;
-constexpr i32 kSettings = 5;
-constexpr i32 kSetupSettings = 6;  // the rebuild's setups, opened from the settings (deviations.md)
-constexpr i32 kInGame = 100;
-
-constexpr i32 kFadeOut = 0x64;
-constexpr i32 kFirstName = 0x62;
-constexpr i32 kNameEntry = 0x61;
 constexpr i32 kInGameFade = -0x78;
 constexpr i32 kTitleFade = -6;
 constexpr i32 kHiddenGlow = -0x10;
-constexpr i32 kNameEntryFlag = GameState::TextBox;
 constexpr int kVolumeSound = 0x2E;
 constexpr int kTitleMusic = 0xA;
 constexpr int kNameBoxX = 300;
 constexpr int kNameBoxY = 0xE6;
 constexpr int kNameLength = 8;
 
-// The title entries (Menu::systemCursor).
-constexpr i32 kContinueEntry = 0;
-constexpr i32 kNewGameEntry = 1;
-constexpr i32 kSettingsEntry = 2;
-constexpr i32 kQuitEntry = 3;
 constexpr u32 kEntryLeft = 0x6E;  // the entries are clicked between these x
 constexpr u32 kEntryRight = 0x104;
 constexpr int kEntryX = 0x7D;
@@ -96,10 +80,7 @@ constexpr u32 kConfirmLeft = 0x162;  // the confirm button
 constexpr u32 kConfirmRight = 0x198;
 constexpr u32 kConfirmTop = 0x101;
 constexpr u32 kConfirmBottom = 0x112;
-constexpr i32 kClickConfirm = 1;  // Menu::systemClick
-constexpr i32 kClickCancel = 2;
 constexpr u32 kCoin = 2;
-constexpr i32 kSecondName = kFirstName + 1;
 constexpr int kFirstRoleAct = 1;  // the faces of the two names
 constexpr int kSecondRoleAct = 2;
 constexpr i32 kFaceIdle = 0x46;
@@ -149,15 +130,15 @@ void Menu::SystemEnter()
 
     if (this->mode == Menu::GameModeA || this->mode == Menu::GameModeB)
     {
-        this->systemState = kInGame;
+        this->systemState = Menu::SystemInGame;
         this->systemRow = kInGameFade;
         this->savedScreen.assign(owner.drawSurface, owner.drawSurface + Display::Pixels);
     }
 
     if (this->mode == Menu::NameEntryMode)
     {
-        this->systemState = kEntries;
-        this->systemCursor = kNewGameEntry;
+        this->systemState = Menu::SystemEntries;
+        this->systemCursor = Menu::NewGameEntry;
         this->SystemSelect();
     }
 
@@ -185,30 +166,30 @@ void Menu::SystemFrame()
     const auto x = static_cast<u32>(owner.state.pointerX);
     const auto y = static_cast<u32>(owner.state.pointerY);
 
-    if (this->systemState == kSettings || this->systemState == kSetupSettings)
+    if (this->systemState == Menu::SystemSettings || this->systemState == Menu::SystemSetupSettings)
     {
         this->StoreChangedSettings();
     }
 
-    if (this->systemState == kChosen)
+    if (this->systemState == Menu::SystemChosen)
     {
-        if (this->systemRow >= kNameEntry)
+        if (this->systemRow >= Menu::SystemNameEntry)
         {
             if (leftButton.heldFrames == 1 && leftButton.press == 1 && y < kConfirmBottom && y > kConfirmTop &&
                 x < kConfirmRight && x > kConfirmLeft)
             {
-                this->systemClick = kClickConfirm;
+                this->systemClick = Menu::ClickConfirm;
             }
             else if (rightButton.heldFrames == 1 && rightButton.press == 1)
             {
-                this->systemClick = kClickCancel;
+                this->systemClick = Menu::ClickCancel;
             }
         }
 
         return;
     }
 
-    if (this->systemState == kEntries)
+    if (this->systemState == Menu::SystemEntries)
     {
         constexpr std::array<std::pair<u32, u32>, 4> kRows = {
             {{0xD2, 0xE8}, {0x107, 0x11D}, {0x140, 0x156}, {0x179, 0x18F}}
@@ -230,13 +211,13 @@ void Menu::SystemFrame()
         return;
     }
 
-    if (this->systemState == kSetupSettings)
+    if (this->systemState == Menu::SystemSetupSettings)
     {
         this->SetupSettingsMouse();
         return;
     }
 
-    if (this->systemState != kSettings)
+    if (this->systemState != Menu::SystemSettings)
     {
         return;
     }
@@ -379,14 +360,14 @@ void Menu::SystemFrame()
 // first)
 void Menu::SystemDown()
 {
-    if (this->systemState == kEntries)
+    if (this->systemState == Menu::SystemEntries)
     {
-        if (++this->systemCursor > kQuitEntry)
+        if (++this->systemCursor > Menu::QuitEntry)
         {
-            this->systemCursor = kQuitEntry;
+            this->systemCursor = Menu::QuitEntry;
         }
     }
-    else if (this->systemState == kSettings)
+    else if (this->systemState == Menu::SystemSettings)
     {
         // The original falls back to the row before its last, so a held key swings between the last two; the rebuild
         // goes round to the first (deviations.md).
@@ -395,7 +376,9 @@ void Menu::SystemDown()
             this->systemRow = Menu::LauncherRow;
         }
     }
-    else if (this->systemState == kSetupSettings && ++this->systemRow > Menu::SetupBackRow(this->systemSetup))
+    else if (
+        this->systemState == Menu::SystemSetupSettings && ++this->systemRow > Menu::SetupBackRow(this->systemSetup)
+    )
     {
         this->systemRow = 0;
     }
@@ -406,21 +389,21 @@ void Menu::SystemDown()
 // swd32.exe 0x00448C00 (on the settings the rebuild goes round from the first row to the last)
 void Menu::SystemUp()
 {
-    if (this->systemState == kEntries)
+    if (this->systemState == Menu::SystemEntries)
     {
         if (--this->systemCursor < 0)
         {
             this->systemCursor = 0;
         }
     }
-    else if (this->systemState == kSettings)
+    else if (this->systemState == Menu::SystemSettings)
     {
         if (--this->systemRow < 0)
         {
             this->systemRow = kBattleRow;
         }
     }
-    else if (this->systemState == kSetupSettings && --this->systemRow < 0)
+    else if (this->systemState == Menu::SystemSetupSettings && --this->systemRow < 0)
     {
         this->systemRow = Menu::SetupBackRow(this->systemSetup);
     }
@@ -432,7 +415,7 @@ void Menu::SystemUp()
 // title page is silent).
 void Menu::SettingsMoveSound()
 {
-    if (this->systemState == kSettings || this->systemState == kSetupSettings)
+    if (this->systemState == Menu::SystemSettings || this->systemState == Menu::SystemSetupSettings)
     {
         this->game.audio.PlaySound(kVolumeSound, this->game.config.soundVolume);
     }
@@ -441,15 +424,15 @@ void Menu::SettingsMoveSound()
 // swd32.exe 0x00448C40
 void Menu::SystemLast()
 {
-    if (this->systemState == kEntries)
+    if (this->systemState == Menu::SystemEntries)
     {
-        this->systemCursor = kQuitEntry;
+        this->systemCursor = Menu::QuitEntry;
     }
-    else if (this->systemState == kSettings)
+    else if (this->systemState == Menu::SystemSettings)
     {
         this->systemRow = kBattleRow;
     }
-    else if (this->systemState == kSetupSettings)
+    else if (this->systemState == Menu::SystemSetupSettings)
     {
         this->systemRow = Menu::SetupBackRow(this->systemSetup);
     }
@@ -458,11 +441,11 @@ void Menu::SystemLast()
 // swd32.exe 0x00448C70
 void Menu::SystemFirst()
 {
-    if (this->systemState == kEntries)
+    if (this->systemState == Menu::SystemEntries)
     {
         this->systemCursor = 0;
     }
-    else if (this->systemState == kSettings || this->systemState == kSetupSettings)
+    else if (this->systemState == Menu::SystemSettings || this->systemState == Menu::SystemSetupSettings)
     {
         this->systemRow = 0;
     }
@@ -475,7 +458,7 @@ void Menu::SystemLeft()
     Game& owner = this->game;
     Config& settings = owner.config;
 
-    if (this->systemState == kEntries)
+    if (this->systemState == Menu::SystemEntries)
     {
         if (--this->systemCursor < 0)
         {
@@ -485,13 +468,13 @@ void Menu::SystemLeft()
         return;
     }
 
-    if (this->systemState == kSetupSettings)
+    if (this->systemState == Menu::SystemSetupSettings)
     {
         this->SetupStep(this->systemSetup, this->systemRow, false, false);
         return;
     }
 
-    if (this->systemState != kSettings)
+    if (this->systemState != Menu::SystemSettings)
     {
         return;
     }
@@ -578,23 +561,23 @@ void Menu::SystemRight()
     Game& owner = this->game;
     Config& settings = owner.config;
 
-    if (this->systemState == kEntries)
+    if (this->systemState == Menu::SystemEntries)
     {
-        if (++this->systemCursor > kQuitEntry)
+        if (++this->systemCursor > Menu::QuitEntry)
         {
-            this->systemCursor = kQuitEntry;
+            this->systemCursor = Menu::QuitEntry;
         }
 
         return;
     }
 
-    if (this->systemState == kSetupSettings)
+    if (this->systemState == Menu::SystemSetupSettings)
     {
         this->SetupStep(this->systemSetup, this->systemRow, true, false);
         return;
     }
 
-    if (this->systemState != kSettings)
+    if (this->systemState != Menu::SystemSettings)
     {
         return;
     }
@@ -677,11 +660,11 @@ void Menu::SystemRight()
 // swd32.exe 0x00448EB0
 void Menu::SystemEnd()
 {
-    if (this->systemState == kEntries)
+    if (this->systemState == Menu::SystemEntries)
     {
-        if (++this->systemCursor > kQuitEntry)
+        if (++this->systemCursor > Menu::QuitEntry)
         {
-            this->systemCursor = kQuitEntry;
+            this->systemCursor = Menu::QuitEntry;
         }
     }
 }
@@ -696,22 +679,22 @@ void Menu::SystemSelect()
 
     // The rebuild's rows (deviations.md): Enter switches the launcher, opens a setup; there it steps a row's choice
     // round, or goes back.
-    if (this->systemState == kSettings && this->systemRow == Menu::LauncherRow)
+    if (this->systemState == Menu::SystemSettings && this->systemRow == Menu::LauncherRow)
     {
         this->OptionsSetLauncher(!owner.config.showLauncher);
         return;
     }
 
-    if (this->systemState == kSettings && (this->systemRow == kDisplayRow || this->systemRow == kBattleRow))
+    if (this->systemState == Menu::SystemSettings && (this->systemRow == kDisplayRow || this->systemRow == kBattleRow))
     {
         this->systemSetup = this->systemRow == kDisplayRow ? Setup::Display : Setup::Battle;
-        this->systemState = kSetupSettings;
+        this->systemState = Menu::SystemSetupSettings;
         this->systemRow = 0;
         owner.audio.PlaySound(kVolumeSound, owner.config.soundVolume);
         return;
     }
 
-    if (this->systemState == kSetupSettings)
+    if (this->systemState == Menu::SystemSetupSettings)
     {
         if (this->systemRow == Menu::SetupBackRow(this->systemSetup))
         {
@@ -723,18 +706,18 @@ void Menu::SystemSelect()
         return;
     }
 
-    if (this->systemState != kEntries)
+    if (this->systemState != Menu::SystemEntries)
     {
         return;
     }
 
-    this->systemRow = kFadeOut;
-    this->systemState = kChosen;
+    this->systemRow = Menu::SystemFadeOut;
+    this->systemState = Menu::SystemChosen;
 
-    if (this->systemCursor == kNewGameEntry)
+    if (this->systemCursor == Menu::NewGameEntry)
     {
-        this->systemRow = kNameEntry;
-        owner.state.SetGameFlag(kNameEntryFlag);
+        this->systemRow = Menu::SystemNameEntry;
+        owner.state.SetGameFlag(GameState::TextBox);
         this->face.id = kFirstRoleAct;
         this->face.action = kFaceIdle;
         this->face.direction = 0;
@@ -743,15 +726,15 @@ void Menu::SystemSelect()
         ++this->systemRow;
         owner.textInput = std::make_unique<TextInput>(Party::RoleNames[0], kNameLength, kNameBoxX, kNameBoxY);
     }
-    else if (this->systemCursor == kSettingsEntry)
+    else if (this->systemCursor == Menu::SettingsEntry)
     {
         owner.acts.Run(owner.battleMessages.panelAct);
-        this->systemState = kSettings;
+        this->systemState = Menu::SystemSettings;
         this->systemRow = Menu::LauncherRow;
         this->gauge.id = Scene::InterfaceAct;
         this->gauge.action = Menu::StepOff;
     }
-    else if (this->systemCursor == kQuitEntry)
+    else if (this->systemCursor == Menu::QuitEntry)
     {
         owner.audio.SetMusicFade(kQuitFadeMode, kQuitFadeLength);
         owner.audio.PollMusicFade();
@@ -764,23 +747,23 @@ void Menu::SystemCancel()
 {
     Game& owner = this->game;
 
-    if (this->systemState == kEntries)
+    if (this->systemState == Menu::SystemEntries)
     {
-        this->systemCursor = kQuitEntry;
+        this->systemCursor = Menu::QuitEntry;
         return;
     }
 
-    if (this->systemState == kSetupSettings)
+    if (this->systemState == Menu::SystemSetupSettings)
     {
-        this->systemState = kSettings;
+        this->systemState = Menu::SystemSettings;
         this->systemRow = this->systemSetup == Setup::Display ? kDisplayRow : kBattleRow;
         owner.audio.PlaySound(kVolumeSound, owner.config.soundVolume);
         return;
     }
 
-    if (this->systemState == kSettings)
+    if (this->systemState == Menu::SystemSettings)
     {
-        this->systemState = kEntries;
+        this->systemState = Menu::SystemEntries;
         owner.config.Update(this->CurrentSettings());
         this->storedSettings.reset();
     }
@@ -797,7 +780,7 @@ void Menu::SystemDraw()
     Game& owner = this->game;
     Painter& painter = owner.painter;
 
-    if (this->systemState <= kChosen)
+    if (this->systemState <= Menu::SystemChosen)
     {
         owner.actDrawer.Draw(this->background, 0, 0);
         const auto chosen = static_cast<std::size_t>(this->systemCursor);
@@ -830,7 +813,7 @@ void Menu::SystemDraw()
             if (++this->systemRow >= 0)
             {
                 this->systemRow = 0;
-                this->systemState = kEntries;
+                this->systemState = Menu::SystemEntries;
                 this->systemClick = 0;
                 return;
             }
@@ -840,9 +823,9 @@ void Menu::SystemDraw()
         }
     }
 
-    if (this->systemState == kChosen)
+    if (this->systemState == Menu::SystemChosen)
     {
-        if (this->systemRow < kFadeOut)
+        if (this->systemRow < Menu::SystemFadeOut)
         {
             if (!this->DrawNameEntry())
             {
@@ -851,7 +834,7 @@ void Menu::SystemDraw()
         }
         else if (++this->systemRow <= kFadeOutEnd)
         {
-            const int level = kFadeOutStep * (kFadeOut - this->systemRow);
+            const int level = kFadeOutStep * (Menu::SystemFadeOut - this->systemRow);
             painter.TintPixels(std::span<u16>(owner.drawSurface, Display::Pixels), level, level, level);
         }
         else
@@ -861,16 +844,16 @@ void Menu::SystemDraw()
         }
     }
 
-    if (this->systemState == kSettings)
+    if (this->systemState == Menu::SystemSettings)
     {
         this->DrawSettings();
     }
-    else if (this->systemState == kSetupSettings)
+    else if (this->systemState == Menu::SystemSetupSettings)
     {
         this->DrawSetupSettings();
     }
 
-    if (this->systemState != kInGame)
+    if (this->systemState != Menu::SystemInGame)
     {
         this->systemClick = 0;
         return;
@@ -945,7 +928,7 @@ bool Menu::DrawNameEntry()
     {
         if (this->nameReply == 0)
         {
-            if (this->systemRow == kFirstName)
+            if (this->systemRow == Menu::SystemFirstName)
             {
                 this->face.action = kFirstReplies[static_cast<std::size_t>(owner.random.Below(kFirstReplies.size()))];
             }
@@ -966,7 +949,7 @@ bool Menu::DrawNameEntry()
 
         if (this->nameReply == kReplyEnd)
         {
-            if (this->systemRow == kFirstName && owner.random.Below(kCoin) == 0)
+            if (this->systemRow == Menu::SystemFirstName && owner.random.Below(kCoin) == 0)
             {
                 this->face.action = kFaceSmile;
             }
@@ -992,7 +975,7 @@ bool Menu::DrawNameEntry()
     {
         owner.party.names = Party::DefaultNames();
         const std::string name = owner.textInput->CopyText(Party::NameBytes);
-        const auto at = Party::NameBytes * static_cast<std::size_t>(this->systemRow - kFirstName);
+        const auto at = Party::NameBytes * static_cast<std::size_t>(this->systemRow - Menu::SystemFirstName);
         std::copy_n(
             name.begin(),
             std::min<std::size_t>(name.size(), Party::NameBytes),
@@ -1000,19 +983,19 @@ bool Menu::DrawNameEntry()
         );
         owner.textInput.reset();
 
-        if (++this->systemRow == kSecondName)
+        if (++this->systemRow == Menu::SystemSecondName)
         {
             owner.textInput = std::make_unique<TextInput>(Party::RoleNames[1], kNameLength, kNameBoxX, kNameBoxY);
             this->face.id = kSecondRoleAct;
             this->face.action = kFaceIdle;
         }
 
-        if (this->systemRow == kFadeOut)
+        if (this->systemRow == Menu::SystemFadeOut)
         {
             std::copy_n(this->enteredNames.begin(), Party::NameBytes, owner.party.names[0].begin());
             std::copy_n(this->enteredNames.begin() + Party::NameBytes, Party::NameBytes, owner.party.names[1].begin());
             this->enteredNames.clear();
-            owner.state.ClearGameFlag(kNameEntryFlag);
+            owner.state.ClearGameFlag(GameState::TextBox);
         }
 
         return false;
@@ -1021,8 +1004,8 @@ bool Menu::DrawNameEntry()
     if (result == TextInput::Escape)
     {
         this->enteredNames.clear();
-        this->systemState = kEntries;
-        owner.state.ClearGameFlag(kNameEntryFlag);
+        this->systemState = Menu::SystemEntries;
+        owner.state.ClearGameFlag(GameState::TextBox);
         return false;
     }
 
@@ -1036,7 +1019,7 @@ void Menu::ActOnEntry()
 
     switch (this->systemCursor)
     {
-        case kContinueEntry:
+        case Menu::ContinueEntry:
             owner.menuState = Game::NoMenu;
             owner.storyState = Game::SaveSlotsState;
             owner.saveScreenPage = 1;
@@ -1047,10 +1030,10 @@ void Menu::ActOnEntry()
             owner.saveSlots.FindNewest(owner.config.SaveDirectory(), owner.painter);
             break;
 
-        case kNewGameEntry:
+        case Menu::NewGameEntry:
             owner.playSeconds = 0;
             owner.playClockStart = crt::Time();
-            this->systemState = kSettings;
+            this->systemState = Menu::SystemSettings;
             std::memset(owner.drawSurface, 0, Display::FrameBytes);
             owner.StartStory(kWithMap);
             owner.menuState = Game::NoMenu;
@@ -1062,11 +1045,11 @@ void Menu::ActOnEntry()
             owner.LoadFameFile();
             break;
 
-        case kSettingsEntry:
-            this->systemState = kEntries;
+        case Menu::SettingsEntry:
+            this->systemState = Menu::SystemEntries;
             break;
 
-        case kQuitEntry:
+        case Menu::QuitEntry:
             owner.systemFlags |= Game::QuitRequested;
             break;
 

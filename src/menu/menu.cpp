@@ -64,10 +64,6 @@ constexpr int kBackgroundX = 0xB4;
 
 constexpr i32 kEscapeDelay = 6;
 
-// Menu::clicks.
-constexpr u32 kLeftDoubleClick = 2;
-constexpr u32 kRightDoubleClick = 8;
-
 // The title of a role page.
 constexpr i32 kTitleLit = 0x10;  // the glow of a fully lit title
 constexpr i32 kTitleDim = 8;
@@ -566,7 +562,7 @@ void Menu::ReadMouse()
         }
         else if (leftButton.press > 1)
         {
-            this->clicks = kLeftDoubleClick;
+            this->clicks = Menu::DoubleClick;
         }
     }
 
@@ -580,7 +576,7 @@ void Menu::ReadMouse()
         }
         else if (rightButton.press > 1)
         {
-            this->clicks |= kRightDoubleClick;
+            this->clicks |= Menu::RightDoubleClick;
         }
     }
 }
@@ -632,7 +628,7 @@ bool Menu::PaintPage(bool replay)
     this->slide = slideBefore;
 
     const bool swapped = state.GameFlag(GameState::SwappedPages);
-    const bool doubling = (this->page == Menu::UnkPageF && this->code > Menu::MainCode && swapped) ||
+    const bool doubling = (this->page == Menu::OptionsTabPage && this->code > Menu::MainCode && swapped) ||
                           (this->page == Menu::FirstRolePage && this->code >= Menu::SubpageCodes);
 
     if (!doubling)
@@ -645,7 +641,7 @@ bool Menu::PaintPage(bool replay)
     {
         int offset = this->frames < kSlideFrames ? this->Shown(SlideValue, this->slide) : 0;
 
-        if (swapped && this->page == Menu::UnkPageF)
+        if (swapped && this->page == Menu::OptionsTabPage)
         {
             offset = 0;
         }
@@ -665,7 +661,7 @@ bool Menu::PaintPage(bool replay)
 
     if (owner.menuMode == Menu::NoSlotsMode)
     {
-        if (this->code != Menu::SystemPage && this->page != Menu::UnkPage11)
+        if (this->code != Menu::SystemPage && this->page != Menu::BestiaryPage)
         {
             if (doubling)
             {

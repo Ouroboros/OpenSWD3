@@ -218,12 +218,36 @@ public:
         u8"護罩", u8"分解", u8"氣合", u8"冥想", u8"運功", u8"攻擊", u8"奇術", u8"物品", u8"絕招", u8"防禦",
     };
 
-    // BattleState::mode bits.
+    // BattleState::mode bits (shop choice 0..2, shop confirm/equip cancel bits, battle item list modes).
     enum Mode : i32
     {
+        BuyMode = 0,
         SellMode = 1,  // prices at 60 percent
+        LeaveMode = 2,
         UnkMode2 = 2,
         ListModes = SellMode | UnkMode2,
+        TotalCancelMode = 4,
+        EquipCancelMode = 8,
+        ShopAnswerModes = TotalCancelMode | EquipCancelMode,
+        ShopAnswerSkip = 5,
+    };
+
+    // BattleState::shopStage values (shop.cpp).
+    enum ShopStage : i32
+    {
+        ShopChoice = 1,  // buy, sell or leave
+        ShopList = 2,
+        ShopTotal = 3,  // the total to confirm
+        ShopEquip = 4,  // equip the equipment bought at once?
+        ShopPoor = 0xA,
+    };
+
+    // BattleState::shopFlags bits (shop.cpp).
+    enum ShopFlag : u32
+    {
+        UnkShopFlag1 = 1,
+        ShopListOpened = 2,
+        ShopEquipmentBought = 4,
     };
 
     // BattleState::panelFlags bits.

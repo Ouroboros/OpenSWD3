@@ -26,7 +26,6 @@ constexpr i32 kBestiaryBackground = 0x33;  // Menu::background actions
 constexpr int kLastCategory = 0xB;
 constexpr int kMouseLastCategory = 0xE;  // the mouse stops the categories here (past the twelve shown)
 constexpr std::size_t kItemLines = 9;    // Bestiary::lines: nine lines of values, then the three objects
-constexpr u16 kSubpageCode = 0x1F4;      // Menu::code while a subpage is open
 
 // The categories shown in turn (the tabs 0..11) as values of a monster's category byte.
 constexpr std::array<i8, Bestiary::Categories> kCategoryValues = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0xD, 0xE};
@@ -531,7 +530,7 @@ void Menu::BestiaryShift()
 // swd32.exe 0x0043C800: Escape from the bestiary opened as a subpage: back to the role pages
 void Menu::BestiaryCancel()
 {
-    if (this->code == kSubpageCode)
+    if (this->code == Menu::SubpageCodes)
     {
         this->code = Menu::PageCode;
         this->BestiaryLeave();

@@ -4,6 +4,7 @@
 #include <cstring>
 #include <string>
 
+#include "battle/battle_role.h"
 #include "core/fault.h"
 #include "core/format.h"
 #include "draw/painter.h"
@@ -24,11 +25,9 @@ namespace
 constexpr std::size_t kResistanceSlots = 7;  // the slots whose resistances add up
 constexpr std::size_t kFirstMagicSlot = 7;
 constexpr std::size_t kLastMagicSlot = 8;
-constexpr u16 kElementMagic = 0x33;  // ObjectData::actionKind of a magic whose proficiency adds to the resistances
 constexpr i32 kMagicScale = -1000;
 constexpr i32 kPercent = 100;
 constexpr i32 kTenth = 10;
-constexpr u16 kSubpageCode = 2;  // Menu::code the faces work on
 
 // The mouse areas.
 constexpr u32 kFacesTop = 0xA;
@@ -193,7 +192,7 @@ void Menu::StatusCompute()
     {
         const ItemNode* worn = slotOf(slot);
 
-        if (worn == nullptr || worn->record.data.actionKind != kElementMagic)
+        if (worn == nullptr || worn->record.data.actionKind != static_cast<u16>(AccessoryKind::ElementOrb))
         {
             continue;
         }
@@ -234,7 +233,7 @@ void Menu::StatusFrame()
     const auto x = static_cast<u32>(owner.state.pointerX);
     const auto y = static_cast<u32>(owner.state.pointerY);
 
-    if ((this->clicks & Menu::LeftClicks) != 0 && this->code == kSubpageCode && y < kFacesBottom && y > kFacesTop &&
+    if ((this->clicks & Menu::LeftClicks) != 0 && this->code == Menu::PageCode && y < kFacesBottom && y > kFacesTop &&
         x < kFacesRight && x > kFacesLeft)
     {
         const auto face = static_cast<u16>((y - kFacesTop) / kFaceHeight);

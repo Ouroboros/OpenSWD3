@@ -27,8 +27,6 @@ constexpr i32 kUpArrowAction = 0x1A;
 constexpr i32 kDownArrowAction = 0x1B;
 constexpr i32 kUpPressedAction = 0x1E;
 constexpr i32 kDownPressedAction = 0x1F;
-constexpr int kUpPressed = 1;
-constexpr int kDownPressed = 2;
 
 }  // namespace
 
@@ -349,13 +347,13 @@ void Menu::DrawScrollBar(int x, int y, int height, int arrows, float from, float
     this->downArrowAct.action = kDownArrowAction;
     owner.actDrawer.Draw(this->downArrowAct, x, bottom);
 
-    if ((arrows & kUpPressed) != 0)
+    if ((arrows & Menu::UpArrowPressed) != 0)
     {
         this->upArrowAct.action = kUpPressedAction;
         owner.actDrawer.Draw(this->upArrowAct, x, y - kArrowHeight);
     }
 
-    if ((arrows & kDownPressed) != 0)
+    if ((arrows & Menu::DownArrowPressed) != 0)
     {
         this->downArrowAct.action = kDownPressedAction;
         owner.actDrawer.Draw(this->downArrowAct, x, bottom);

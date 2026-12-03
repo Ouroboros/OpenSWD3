@@ -7,9 +7,6 @@ namespace swd3
 namespace
 {
 
-constexpr u16 kLastPage = 0xF;  // the main page's titles run from the first role page to here
-constexpr u16 kLastSwappedPage = 0x10;
-constexpr u16 kBestiaryPage = 0x11;         // keeps the background of the page before it
 constexpr i32 kFirstPageBackground = 0x29;  // Menu::background shows page p with action p + this
 constexpr i32 kAltarBackground = 0x38;      // the two the swapped pages exchange
 constexpr i32 kOptionsBackground = 0x39;
@@ -27,7 +24,6 @@ constexpr int kTitleSteps = 0xA;
 constexpr int kTitleGap = 8;  // the steps past this are the gap between titles
 constexpr u32 kTitlesTop = 0xA;
 constexpr u32 kTitlesBottom = 0x2A;
-constexpr u16 kFirstClickedPage = 0xC;  // the title clicked counts from here (MainLeft steps it back)
 
 }  // namespace
 
@@ -116,7 +112,7 @@ void Menu::MainFrame()
     if (y < kTitlesBottom && y > kTitlesTop && (this->clicks & Menu::LeftClick) != 0 && within > 0 &&
         within < kTitleGap)
     {
-        if (!owner.state.GameFlag(GameState::SwappedPages) || this->page != kLastPage)
+        if (!owner.state.GameFlag(GameState::SwappedPages) || this->page != Menu::OptionsTabPage)
         {
             if (this->code != MainCode)
             {
@@ -128,7 +124,7 @@ void Menu::MainFrame()
             return;
         }
 
-        this->page = static_cast<u16>(step / kTitleSteps + kFirstClickedPage);
+        this->page = static_cast<u16>(step / kTitleSteps + Menu::EquipmentPage);
         this->MainLeft();
         this->MainSelect();
         return;
@@ -164,7 +160,7 @@ void Menu::MainLeft()
 void Menu::MainRight()
 {
     Game& owner = this->game;
-    const u16 last = owner.state.GameFlag(GameState::SwappedPages) ? kLastSwappedPage : kLastPage;
+    const u16 last = owner.state.GameFlag(GameState::SwappedPages) ? Menu::AltarTabPage : Menu::OptionsTabPage;
     u16 page = static_cast<u16>(this->page + 1);
     this->page = page;
 
@@ -187,7 +183,7 @@ void Menu::MainSelect()
     Game& owner = this->game;
     this->code = PageCode;
 
-    if (this->page != kBestiaryPage)
+    if (this->page != Menu::BestiaryPage)
     {
         this->ShowPageBackground(this->page);
     }

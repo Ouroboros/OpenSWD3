@@ -19,43 +19,10 @@ namespace swd3
 namespace
 {
 
-// The rows of the display and battle setups (only used in menu_options.cpp).
-constexpr i32 kSmoothRow = 0;
-constexpr i32 kWideMapRow = 1;
-constexpr i32 kVSyncRow = 2;
-constexpr i32 kItemHintsRow = 5;
-constexpr i32 kAutoComboRow = 0;
 constexpr int kChoiceGap = 12;  // between the choices of a row
 
-// The stages of the page (OptionsPage::stage).
-constexpr i32 kOnTabs = 0;
-constexpr i32 kOpened = 1;
-constexpr i32 kConfirming = 2;
-constexpr i32 kKeys = 5;
-constexpr i32 kKeyChosen = 6;
-constexpr i32 kKeyWaiting = 7;
-constexpr i32 kCannotSave = 0xA;
-constexpr i32 kSetup = 8;  // the rebuild's setups (OptionsPage::setup; deviations.md)
-
-// The tabs (OptionsPage::entry).
-constexpr i32 kSaveEntry = 0;
-constexpr i32 kLoadEntry = 1;
-constexpr i32 kNotesEntry = 2;
-constexpr i32 kSettingsEntry = 3;
-constexpr i32 kQuitEntry = 4;
-
-// The rows of the settings and of the quit box (OptionsPage::row).
-constexpr i32 kKeysRow = 7;
-constexpr i32 kDisplayRow = 8;  // the rebuild's display setup, below the key setup
-constexpr i32 kBattleRow = 9;   // the rebuild's battle setup, below the display setup
-constexpr i32 kEndRow = 0;
-constexpr i32 kRestartRow = 1;
 constexpr i32 kQuitRows = 2;
 
-// The key setup (OptionsPage::keyRow): sixteen key rows, then the three buttons.
-constexpr i32 kApplyButton = 0x10;
-constexpr i32 kDiscardButton = 0x11;
-constexpr i32 kDefaultsButton = 0x12;
 constexpr i32 kKeyRows = 0x13;
 constexpr i32 kLastKeyRow = 0xF;  // Page Down on the key setup: the last key row
 constexpr i32 kNoKey = 0xFF;      // a key row emptied by a swap
@@ -75,17 +42,7 @@ constexpr i32 kNoteMarkAction = 0x17;
 constexpr int kNoteMarkLeft = 0x1C;
 constexpr int kNoteLines = 2;
 constexpr int kNoteWidth = 0x154;
-constexpr u32 kUpArrowFrames = 3;  // OptionsPage::arrows: bits 0..3 the up arrow, 4..7 the down arrow
-constexpr u32 kDownArrowFrames = 0x30;
-constexpr u32 kUpArrowMask = 0xF;
-constexpr u32 kDownArrowMask = 0xF0;
 constexpr u32 kDownArrowStep = 0x10;
-constexpr int kUpArrowPressed = 1;
-constexpr int kDownArrowPressed = 2;
-
-// The settings.
-constexpr i32 kSaveBlockedFlag = GameState::TimerEvent;
-constexpr i32 kNoSaveMap = 0x16;
 
 // The frame rates the display setup offers (0: automatic, no limit besides the refresh with vertical sync).
 constexpr std::array<i64, 4> kFrameRates = {0, 60, 144, 240};
@@ -93,8 +50,6 @@ constexpr std::array<i64, 4> kFrameRates = {0, 60, 144, 240};
 // The quit fade.
 constexpr i32 kQuitFadeFrom = 0x1E;
 constexpr i32 kQuitFadeEnd = 0x3C;
-constexpr i32 kEndGame = 1;  // OptionsPage::quitKind
-constexpr i32 kRestart = 2;
 constexpr int kQuitMusicFade = 0x1E;
 
 // The sounds.
@@ -358,7 +313,7 @@ std::vector<std::string> Menu::SetupChoices(Setup setup, i32 row, i32& chosen) c
 
     if (setup == Setup::Battle)
     {
-        if (row == kAutoComboRow)
+        if (row == Menu::AutoComboRow)
         {
             choices = OnOffChoices();
             chosen = owner.config.autoCombo ? 0 : 1;
@@ -369,15 +324,15 @@ std::vector<std::string> Menu::SetupChoices(Setup setup, i32 row, i32& chosen) c
 
     switch (row)
     {
-        case kSmoothRow:
-        case kVSyncRow:
-        case kWideMapRow:
-        case kItemHintsRow:
+        case Menu::SmoothRow:
+        case Menu::VSyncRow:
+        case Menu::WideMapRow:
+        case Menu::ItemHintsRow:
         {
-            const bool on = row == kSmoothRow    ? owner.smoothMotion
-                            : row == kVSyncRow   ? owner.vsync
-                            : row == kWideMapRow ? owner.wideMap
-                                                 : owner.itemHints;
+            const bool on = row == Menu::SmoothRow    ? owner.smoothMotion
+                            : row == Menu::VSyncRow   ? owner.vsync
+                            : row == Menu::WideMapRow ? owner.wideMap
+                                                      : owner.itemHints;
             choices = OnOffChoices();
             chosen = on ? 0 : 1;
             break;
@@ -422,7 +377,7 @@ void Menu::SetupChoose(Setup setup, i32 row, i32 choice)
 
     if (setup == Setup::Battle)
     {
-        if (row == kAutoComboRow)
+        if (row == Menu::AutoComboRow)
         {
             this->OptionsSetAutoCombo(choice == 0);
         }
@@ -432,11 +387,11 @@ void Menu::SetupChoose(Setup setup, i32 row, i32 choice)
 
     switch (row)
     {
-        case kSmoothRow:
+        case Menu::SmoothRow:
             owner.smoothMotion = choice == 0;
             break;
 
-        case kVSyncRow:
+        case Menu::VSyncRow:
             owner.vsync = choice == 0;
             break;
 
@@ -448,11 +403,11 @@ void Menu::SetupChoose(Setup setup, i32 row, i32 choice)
             owner.renderScaleSetting = choice == 0 ? Game::AutoRenderScale : choice;
             break;
 
-        case kWideMapRow:
+        case Menu::WideMapRow:
             owner.wideMap = choice == 0;
             break;
 
-        case kItemHintsRow:
+        case Menu::ItemHintsRow:
             owner.itemHints = choice == 0;
             break;
 
@@ -499,7 +454,7 @@ void Menu::OptionsEnter()
     OptionsPage& page = this->options;
     this->roleTab = Menu::NoTab;
     page.entry = 0;
-    page.stage = kOnTabs;
+    page.stage = OptionsPage::OnTabs;
     page.locked = 0;
     page.notes.clear();
 
@@ -585,8 +540,8 @@ void Menu::OptionsFrame()
     const auto x = static_cast<u32>(owner.state.pointerX);
     const auto y = static_cast<u32>(owner.state.pointerY);
 
-    if (repeating && (page.stage == kOpened || page.stage == kConfirming) && page.entry == kNotesEntry &&
-        page.noteCount > kNotesPerPage && x < kBarRight && x > kBarLeft)
+    if (repeating && (page.stage == OptionsPage::Opened || page.stage == OptionsPage::Confirming) &&
+        page.entry == OptionsPage::NotesEntry && page.noteCount > kNotesPerPage && x < kBarRight && x > kBarLeft)
     {
         const MenuScrollBar& bar = this->scrollBar;
         const auto at = static_cast<i32>(y);
@@ -618,7 +573,7 @@ void Menu::OptionsFrame()
 
     if ((this->clicks & Menu::RightClicks) != 0)
     {
-        if (page.stage == kKeyWaiting)
+        if (page.stage == OptionsPage::KeyWaiting)
         {
             owner.input.PressKey(kBackspace);
         }
@@ -627,7 +582,7 @@ void Menu::OptionsFrame()
         return;
     }
 
-    if (page.stage == kCannotSave)
+    if (page.stage == OptionsPage::CannotSave)
     {
         if ((this->clicks & Menu::AnyClicks) != 0)
         {
@@ -637,7 +592,7 @@ void Menu::OptionsFrame()
         return;
     }
 
-    if (page.stage == kKeys)
+    if (page.stage == OptionsPage::Keys)
     {
         if (y < kKeyRowsBottom && y > kKeyRowsTop && x < kKeyRowsRight && x > kKeyRowsLeft)
         {
@@ -654,7 +609,7 @@ void Menu::OptionsFrame()
         {
             if (Inside(x, kButtonAreas[button]) && y < kButtonsBottom && y > kButtonsTop)
             {
-                page.keyRow = kApplyButton + static_cast<i32>(button);
+                page.keyRow = OptionsPage::ApplyButton + static_cast<i32>(button);
 
                 if ((this->clicks & Menu::LeftClicks) != 0)
                 {
@@ -668,14 +623,14 @@ void Menu::OptionsFrame()
 
     if ((this->clicks & Menu::LeftClicks) != 0 && x < kTabsRight && x > kTabsLeft && y < kTabsBottom && y > kTabsTop)
     {
-        page.stage = kOnTabs;
+        page.stage = OptionsPage::OnTabs;
         page.entry = static_cast<i32>((x - kTabsLeft) / kTabWidth);
         this->OptionsSelect();
         owner.audio.PlaySound(SoundEffects::MoveSound, settings.soundVolume);
         return;
     }
 
-    if (page.stage == kSetup)
+    if (page.stage == OptionsPage::SetupStage)
     {
         const i32 backRow = Menu::SetupBackRow(page.setup);
 
@@ -719,9 +674,9 @@ void Menu::OptionsFrame()
         return;
     }
 
-    if (page.stage != kOpened)
+    if (page.stage != OptionsPage::Opened)
     {
-        if (page.stage != kConfirming || page.entry < kSettingsEntry)
+        if (page.stage != OptionsPage::Confirming || page.entry < OptionsPage::SettingsEntry)
         {
             return;
         }
@@ -739,11 +694,11 @@ void Menu::OptionsFrame()
         return;
     }
 
-    if (page.entry == kQuitEntry)
+    if (page.entry == OptionsPage::QuitEntry)
     {
         if (x < kQuitRight && x > kQuitLeft && y < kQuitBottom && y > kQuitTop)
         {
-            page.entry = kQuitEntry;
+            page.entry = OptionsPage::QuitEntry;
             page.row = static_cast<i32>((y - kQuitTop) / kQuitRowHeight);
 
             if ((this->clicks & Menu::LeftClick) != 0)
@@ -755,7 +710,7 @@ void Menu::OptionsFrame()
         return;
     }
 
-    if (page.entry != kSettingsEntry)
+    if (page.entry != OptionsPage::SettingsEntry)
     {
         return;
     }
@@ -851,19 +806,19 @@ void Menu::OptionsFrame()
         }
     }
 
-    if (x > kKeysRowFrom && Inside(y, kSettingsRows[kKeysRow]))
+    if (x > kKeysRowFrom && Inside(y, kSettingsRows[OptionsPage::KeysRow]))
     {
-        page.row = kKeysRow;
+        page.row = OptionsPage::KeysRow;
         this->OptionsSelect();
     }
-    else if (x > kKeysRowFrom && Inside(y, kSettingsRows[kDisplayRow]))
+    else if (x > kKeysRowFrom && Inside(y, kSettingsRows[OptionsPage::DisplayRow]))
     {
-        page.row = kDisplayRow;
+        page.row = OptionsPage::DisplayRow;
         this->OptionsSelect();
     }
-    else if (x > kKeysRowFrom && Inside(y, kSettingsRows[kBattleRow]))
+    else if (x > kKeysRowFrom && Inside(y, kSettingsRows[OptionsPage::BattleRow]))
     {
-        page.row = kBattleRow;
+        page.row = OptionsPage::BattleRow;
         this->OptionsSelect();
     }
 }
@@ -883,18 +838,18 @@ void Menu::OptionsDown()
 
     switch (page.stage)
     {
-        case kOnTabs:
-            if (++page.entry > kQuitEntry)
+        case OptionsPage::OnTabs:
+            if (++page.entry > OptionsPage::QuitEntry)
             {
-                page.entry = kQuitEntry;
+                page.entry = OptionsPage::QuitEntry;
                 return;
             }
 
             owner.audio.PlaySound(SoundEffects::MoveSound, owner.config.soundVolume);
             return;
 
-        case kOpened:
-            if (page.entry == kNotesEntry)
+        case OptionsPage::Opened:
+            if (page.entry == OptionsPage::NotesEntry)
             {
                 page.noteTop += kNotesPerPage;
 
@@ -914,14 +869,14 @@ void Menu::OptionsDown()
                     page.noteRow = page.notesShown - 1;
                 }
 
-                page.arrows |= kDownArrowFrames;
+                page.arrows |= Menu::ScrollDown;
                 return;
             }
 
-            if (page.entry == kSettingsEntry)
+            if (page.entry == OptionsPage::SettingsEntry)
             {
                 // The rebuild goes round to the first row (the original stops at the last; deviations.md).
-                if (++page.row > kBattleRow)
+                if (++page.row > OptionsPage::BattleRow)
                 {
                     page.row = Menu::LauncherRow;
                 }
@@ -930,11 +885,11 @@ void Menu::OptionsDown()
                 return;
             }
 
-            if (page.entry == kQuitEntry)
+            if (page.entry == OptionsPage::QuitEntry)
             {
                 if (++page.row >= kQuitRows)
                 {
-                    page.row = kRestartRow;
+                    page.row = OptionsPage::RestartRow;
                 }
 
                 owner.audio.PlaySound(SoundEffects::MoveSound, owner.config.soundVolume);
@@ -942,15 +897,15 @@ void Menu::OptionsDown()
 
             return;
 
-        case kConfirming:
-            if (page.entry == kQuitEntry && ++page.choice >= kQuitRows)
+        case OptionsPage::Confirming:
+            if (page.entry == OptionsPage::QuitEntry && ++page.choice >= kQuitRows)
             {
                 page.choice = 1;
             }
 
             return;
 
-        case kKeys:
+        case OptionsPage::Keys:
             if (++page.keyRow >= kKeyRows)
             {
                 page.keyRow = 0;
@@ -959,7 +914,7 @@ void Menu::OptionsDown()
             owner.audio.PlaySound(SoundEffects::MoveSound, owner.config.soundVolume);
             return;
 
-        case kSetup:
+        case OptionsPage::SetupStage:
             if (++page.setupRow > Menu::SetupBackRow(page.setup))
             {
                 page.setupRow = 0;
@@ -987,7 +942,7 @@ void Menu::OptionsUp()
 
     switch (page.stage)
     {
-        case kOnTabs:
+        case OptionsPage::OnTabs:
             if (--page.entry < 0)
             {
                 page.entry = 0;
@@ -996,8 +951,8 @@ void Menu::OptionsUp()
 
             break;
 
-        case kOpened:
-            if (page.entry == kNotesEntry)
+        case OptionsPage::Opened:
+            if (page.entry == OptionsPage::NotesEntry)
             {
                 page.noteTop -= kNotesPerPage;
 
@@ -1013,19 +968,19 @@ void Menu::OptionsUp()
                 }
 
                 this->CountNotes();
-                page.arrows |= kUpArrowFrames;
+                page.arrows |= Menu::ScrollUp;
                 return;
             }
 
-            if (page.entry != kSettingsEntry && page.entry != kQuitEntry)
+            if (page.entry != OptionsPage::SettingsEntry && page.entry != OptionsPage::QuitEntry)
             {
                 return;
             }
 
             // The rebuild goes round from the first settings row to the last (the original stops; deviations.md).
-            if (page.entry == kSettingsEntry && page.row == Menu::LauncherRow)
+            if (page.entry == OptionsPage::SettingsEntry && page.row == Menu::LauncherRow)
             {
-                page.row = kBattleRow;
+                page.row = OptionsPage::BattleRow;
             }
             else if (--page.row <= 0)
             {
@@ -1034,23 +989,23 @@ void Menu::OptionsUp()
 
             break;
 
-        case kConfirming:
-            if (page.entry == kQuitEntry && --page.choice < 0)
+        case OptionsPage::Confirming:
+            if (page.entry == OptionsPage::QuitEntry && --page.choice < 0)
             {
                 page.choice = 0;
             }
 
             return;
 
-        case kKeys:
+        case OptionsPage::Keys:
             if (--page.keyRow < 0)
             {
-                page.keyRow = kDefaultsButton;
+                page.keyRow = OptionsPage::DefaultsButton;
             }
 
             break;
 
-        case kSetup:
+        case OptionsPage::SetupStage:
             if (--page.setupRow < 0)
             {
                 page.setupRow = Menu::SetupBackRow(page.setup);
@@ -1079,26 +1034,26 @@ void Menu::OptionsPageDown()
 
     switch (page.stage)
     {
-        case kOnTabs:
-            if (page.entry != kQuitEntry)
+        case OptionsPage::OnTabs:
+            if (page.entry != OptionsPage::QuitEntry)
             {
                 owner.audio.PlaySound(SoundEffects::MoveSound, owner.config.soundVolume);
             }
 
-            page.entry = kQuitEntry;
+            page.entry = OptionsPage::QuitEntry;
             return;
 
-        case kOpened:
-            if (page.entry == kNotesEntry)
+        case OptionsPage::Opened:
+            if (page.entry == OptionsPage::NotesEntry)
             {
                 this->OptionsDown();
             }
-            else if (page.entry == kSettingsEntry)
+            else if (page.entry == OptionsPage::SettingsEntry)
             {
-                page.row = kBattleRow;
+                page.row = OptionsPage::BattleRow;
                 owner.audio.PlaySound(SoundEffects::MoveSound, owner.config.soundVolume);
             }
-            else if (page.entry == kQuitEntry)
+            else if (page.entry == OptionsPage::QuitEntry)
             {
                 // The original sets row 2 here, below the two rows of the box.
                 page.row = kQuitRows;
@@ -1107,20 +1062,20 @@ void Menu::OptionsPageDown()
 
             return;
 
-        case kConfirming:
-            if (page.entry == kQuitEntry && --page.choice < 0)
+        case OptionsPage::Confirming:
+            if (page.entry == OptionsPage::QuitEntry && --page.choice < 0)
             {
                 page.choice = 0;
             }
 
             return;
 
-        case kKeys:
+        case OptionsPage::Keys:
             page.keyRow = kLastKeyRow;
             owner.audio.PlaySound(SoundEffects::MoveSound, owner.config.soundVolume);
             return;
 
-        case kSetup:
+        case OptionsPage::SetupStage:
             page.setupRow = Menu::SetupBackRow(page.setup);
             owner.audio.PlaySound(SoundEffects::MoveSound, owner.config.soundVolume);
             return;
@@ -1144,7 +1099,7 @@ void Menu::OptionsPageUp()
 
     switch (page.stage)
     {
-        case kOnTabs:
+        case OptionsPage::OnTabs:
             if (page.entry != 0)
             {
                 owner.audio.PlaySound(SoundEffects::MoveSound, owner.config.soundVolume);
@@ -1153,12 +1108,12 @@ void Menu::OptionsPageUp()
             page.entry = 0;
             return;
 
-        case kOpened:
-            if (page.entry == kNotesEntry)
+        case OptionsPage::Opened:
+            if (page.entry == OptionsPage::NotesEntry)
             {
                 this->OptionsUp();
             }
-            else if (page.entry == kSettingsEntry || page.entry == kQuitEntry)
+            else if (page.entry == OptionsPage::SettingsEntry || page.entry == OptionsPage::QuitEntry)
             {
                 page.row = 0;
                 owner.audio.PlaySound(SoundEffects::MoveSound, owner.config.soundVolume);
@@ -1166,20 +1121,20 @@ void Menu::OptionsPageUp()
 
             return;
 
-        case kConfirming:
-            if (page.entry == kQuitEntry && ++page.choice >= kQuitRows)
+        case OptionsPage::Confirming:
+            if (page.entry == OptionsPage::QuitEntry && ++page.choice >= kQuitRows)
             {
                 page.choice = 1;
             }
 
             return;
 
-        case kKeys:
+        case OptionsPage::Keys:
             page.keyRow = 0;
             owner.audio.PlaySound(SoundEffects::MoveSound, owner.config.soundVolume);
             return;
 
-        case kSetup:
+        case OptionsPage::SetupStage:
             page.setupRow = 0;
             owner.audio.PlaySound(SoundEffects::MoveSound, owner.config.soundVolume);
             return;
@@ -1205,7 +1160,7 @@ void Menu::OptionsLeft()
 
     switch (page.stage)
     {
-        case kOnTabs:
+        case OptionsPage::OnTabs:
             if (--page.entry < 0)
             {
                 page.entry = 0;
@@ -1214,14 +1169,14 @@ void Menu::OptionsLeft()
 
             break;
 
-        case kOpened:
-            if (page.entry == kNotesEntry)
+        case OptionsPage::Opened:
+            if (page.entry == OptionsPage::NotesEntry)
             {
                 this->OptionsUp();
                 return;
             }
 
-            if (page.entry == kQuitEntry)
+            if (page.entry == OptionsPage::QuitEntry)
             {
                 if (--page.row <= 0)
                 {
@@ -1231,7 +1186,7 @@ void Menu::OptionsLeft()
                 return;
             }
 
-            if (page.entry != kSettingsEntry)
+            if (page.entry != OptionsPage::SettingsEntry)
             {
                 return;
             }
@@ -1310,23 +1265,23 @@ void Menu::OptionsLeft()
                     return;
             }
 
-        case kConfirming:
-            if (page.entry == kQuitEntry && --page.choice < 0)
+        case OptionsPage::Confirming:
+            if (page.entry == OptionsPage::QuitEntry && --page.choice < 0)
             {
                 page.choice = 0;
             }
 
             return;
 
-        case kKeys:
+        case OptionsPage::Keys:
             if (--page.keyRow < 0)
             {
-                page.keyRow = kDefaultsButton;
+                page.keyRow = OptionsPage::DefaultsButton;
             }
 
             break;
 
-        case kSetup:
+        case OptionsPage::SetupStage:
             this->SetupStep(page.setup, page.setupRow, false, false);
             return;
 
@@ -1353,33 +1308,33 @@ void Menu::OptionsRight()
 
     switch (page.stage)
     {
-        case kOnTabs:
-            if (++page.entry > kQuitEntry)
+        case OptionsPage::OnTabs:
+            if (++page.entry > OptionsPage::QuitEntry)
             {
-                page.entry = kQuitEntry;
+                page.entry = OptionsPage::QuitEntry;
                 return;
             }
 
             break;
 
-        case kOpened:
-            if (page.entry == kNotesEntry)
+        case OptionsPage::Opened:
+            if (page.entry == OptionsPage::NotesEntry)
             {
                 this->OptionsDown();
                 return;
             }
 
-            if (page.entry == kQuitEntry)
+            if (page.entry == OptionsPage::QuitEntry)
             {
                 if (++page.row >= kQuitRows)
                 {
-                    page.row = kRestartRow;
+                    page.row = OptionsPage::RestartRow;
                 }
 
                 return;
             }
 
-            if (page.entry != kSettingsEntry)
+            if (page.entry != OptionsPage::SettingsEntry)
             {
                 return;
             }
@@ -1453,15 +1408,15 @@ void Menu::OptionsRight()
                     return;
             }
 
-        case kConfirming:
-            if (page.entry == kQuitEntry && ++page.choice >= kQuitRows)
+        case OptionsPage::Confirming:
+            if (page.entry == OptionsPage::QuitEntry && ++page.choice >= kQuitRows)
             {
                 page.choice = 1;
             }
 
             return;
 
-        case kKeys:
+        case OptionsPage::Keys:
             if (++page.keyRow >= kKeyRows)
             {
                 page.keyRow = 0;
@@ -1469,7 +1424,7 @@ void Menu::OptionsRight()
 
             break;
 
-        case kSetup:
+        case OptionsPage::SetupStage:
             this->SetupStep(page.setup, page.setupRow, true, false);
             return;
 
@@ -1510,16 +1465,16 @@ void Menu::OptionsSelect()
 
     switch (page.stage)
     {
-        case kOnTabs:
+        case OptionsPage::OnTabs:
             page.row = 0;
             ++page.stage;
 
-            if (page.entry == kSaveEntry)
+            if (page.entry == OptionsPage::SaveEntry)
             {
-                if (owner.state.GameFlag(kSaveBlockedFlag) || this->FindExitWarp(owner.currentMap) != 0 ||
-                    owner.currentMap == kNoSaveMap)
+                if (owner.state.GameFlag(GameState::TimerEvent) || this->FindExitWarp(owner.currentMap) != 0 ||
+                    owner.currentMap == Field::DemonRefiningPot)
                 {
-                    page.stage = kCannotSave;
+                    page.stage = OptionsPage::CannotSave;
                     owner.audio.PlaySound(SoundEffects::ChosenSound, settings.soundVolume);
                     return;
                 }
@@ -1533,7 +1488,7 @@ void Menu::OptionsSelect()
                 return;
             }
 
-            if (page.entry == kLoadEntry)
+            if (page.entry == OptionsPage::LoadEntry)
             {
                 owner.menuMode = Menu::KeyLoadMode;
                 owner.slotsLoad = 1;
@@ -1544,7 +1499,7 @@ void Menu::OptionsSelect()
                 return;
             }
 
-            if (page.entry == kNotesEntry)
+            if (page.entry == OptionsPage::NotesEntry)
             {
                 page.notesShown = 0;
                 page.noteRow = 0;
@@ -1554,54 +1509,54 @@ void Menu::OptionsSelect()
 
             return;
 
-        case kOpened:
-            if (page.entry == kSettingsEntry)
+        case OptionsPage::Opened:
+            if (page.entry == OptionsPage::SettingsEntry)
             {
                 if (page.row == Menu::LauncherRow)
                 {
                     this->OptionsSetLauncher(!settings.showLauncher);
                 }
-                else if (page.row == kKeysRow)
+                else if (page.row == OptionsPage::KeysRow)
                 {
                     page.keyRow = 0;
-                    page.stage = kKeys;
+                    page.stage = OptionsPage::Keys;
                     page.keys = settings.keys;
                     owner.audio.PlaySound(SoundEffects::MoveSound, settings.soundVolume);
                 }
-                else if (page.row == kDisplayRow || page.row == kBattleRow)
+                else if (page.row == OptionsPage::DisplayRow || page.row == OptionsPage::BattleRow)
                 {
-                    page.setup = page.row == kBattleRow ? Setup::Battle : Setup::Display;
+                    page.setup = page.row == OptionsPage::BattleRow ? Setup::Battle : Setup::Display;
                     page.setupRow = 0;
-                    page.stage = kSetup;
+                    page.stage = OptionsPage::SetupStage;
                     owner.audio.PlaySound(SoundEffects::MoveSound, settings.soundVolume);
                 }
 
                 return;
             }
 
-            if (page.entry == kQuitEntry)
+            if (page.entry == OptionsPage::QuitEntry)
             {
-                if (page.row == kEndRow)
+                if (page.row == OptionsPage::EndRow)
                 {
-                    startQuit(kEndGame);
+                    startQuit(OptionsPage::EndGame);
                 }
-                else if (page.row == kRestartRow)
+                else if (page.row == OptionsPage::RestartRow)
                 {
-                    startQuit(kRestart);
+                    startQuit(OptionsPage::Restart);
                 }
             }
 
             return;
 
-        case kConfirming:
-            if (page.entry != kQuitEntry)
+        case OptionsPage::Confirming:
+            if (page.entry != OptionsPage::QuitEntry)
             {
                 return;
             }
 
             if (page.choice != 0)
             {
-                page.stage = kOpened;
+                page.stage = OptionsPage::Opened;
                 return;
             }
 
@@ -1612,13 +1567,13 @@ void Menu::OptionsSelect()
             owner.scene.musicTunes = {};
             return;
 
-        case kKeys:
-            if (page.keyRow == kApplyButton)
+        case OptionsPage::Keys:
+            if (page.keyRow == OptionsPage::ApplyButton)
             {
                 settings.keys = page.keys;
                 settings.SaveKeys();
             }
-            else if (page.keyRow == kDefaultsButton)
+            else if (page.keyRow == OptionsPage::DefaultsButton)
             {
                 settings.keys = {};
                 settings.SetDefaultKeys();
@@ -1626,26 +1581,26 @@ void Menu::OptionsSelect()
                 owner.audio.PlaySound(SoundEffects::MoveSound, settings.soundVolume);
                 return;
             }
-            else if (page.keyRow != kDiscardButton)
+            else if (page.keyRow != OptionsPage::DiscardButton)
             {
                 owner.audio.PlaySound(kKeyRowSound, settings.soundVolume);
-                page.stage = kKeyChosen;
+                page.stage = OptionsPage::KeyChosen;
                 return;
             }
 
-            page.stage = kOpened;
+            page.stage = OptionsPage::Opened;
             owner.audio.PlaySound(SoundEffects::MoveSound, settings.soundVolume);
             return;
 
-        case kKeyChosen:
-            page.stage = kKeyWaiting;
+        case OptionsPage::KeyChosen:
+            page.stage = OptionsPage::KeyWaiting;
             owner.audio.PlaySound(SoundEffects::MoveSound, settings.soundVolume);
             return;
 
-        case kSetup:
+        case OptionsPage::SetupStage:
             if (page.setupRow == Menu::SetupBackRow(page.setup))
             {
-                page.stage = kOpened;
+                page.stage = OptionsPage::Opened;
                 owner.audio.PlaySound(SoundEffects::MoveSound, settings.soundVolume);
                 return;
             }
@@ -1653,8 +1608,8 @@ void Menu::OptionsSelect()
             this->SetupStep(page.setup, page.setupRow, true, true);
             return;
 
-        case kCannotSave:
-            page.stage = kOnTabs;
+        case OptionsPage::CannotSave:
+            page.stage = OptionsPage::OnTabs;
             return;
 
         default:
@@ -1675,27 +1630,27 @@ void Menu::OptionsCancel()
 
     switch (page.stage)
     {
-        case kOnTabs:
+        case OptionsPage::OnTabs:
             --this->code;
             this->OptionsLeave();
             this->SetPage(this->code);
             return;
 
-        case kOpened:
-        case kConfirming:
+        case OptionsPage::Opened:
+        case OptionsPage::Confirming:
             --page.stage;
             return;
 
-        case kKeys:
-            page.keyRow = kDiscardButton;
+        case OptionsPage::Keys:
+            page.keyRow = OptionsPage::DiscardButton;
             return;
 
-        case kCannotSave:
-            page.stage = kOnTabs;
+        case OptionsPage::CannotSave:
+            page.stage = OptionsPage::OnTabs;
             return;
 
-        case kSetup:
-            page.stage = kOpened;
+        case OptionsPage::SetupStage:
+            page.stage = OptionsPage::Opened;
             return;
 
         default:
@@ -1813,9 +1768,23 @@ void Menu::OptionsDrawSettings(Pixel color)
         color,
         TextFont::BoldShadow
     );
-    large.DrawText(owner.drawSurface, kLabelX, kRowY[kKeysRow], kKeySetup, color, TextFont::BoldShadow);
-    large.DrawText(owner.drawSurface, kLabelX, kRowY[kDisplayRow], Menu::DisplaySetup, color, TextFont::BoldShadow);
-    large.DrawText(owner.drawSurface, kLabelX, kRowY[kBattleRow], Menu::BattleSetup, color, TextFont::BoldShadow);
+    large.DrawText(owner.drawSurface, kLabelX, kRowY[OptionsPage::KeysRow], kKeySetup, color, TextFont::BoldShadow);
+    large.DrawText(
+        owner.drawSurface,
+        kLabelX,
+        kRowY[OptionsPage::DisplayRow],
+        Menu::DisplaySetup,
+        color,
+        TextFont::BoldShadow
+    );
+    large.DrawText(
+        owner.drawSurface,
+        kLabelX,
+        kRowY[OptionsPage::BattleRow],
+        Menu::BattleSetup,
+        color,
+        TextFont::BoldShadow
+    );
     medium.DrawText(
         owner.drawSurface,
         kVersionX,
@@ -2035,9 +2004,9 @@ void Menu::OptionsDrawKeys(Pixel color)
         medium.DrawText(owner.drawSurface, kKeyNameX, y, KeyName(key), color, TextFont::BoldShadow);
     }
 
-    if (page.keyRow >= kApplyButton)
+    if (page.keyRow >= OptionsPage::ApplyButton)
     {
-        const auto& [x, width] = kButtonHighlights[static_cast<std::size_t>(page.keyRow - kApplyButton)];
+        const auto& [x, width] = kButtonHighlights[static_cast<std::size_t>(page.keyRow - OptionsPage::ApplyButton)];
         FillBox(
             owner.painter,
             x,
@@ -2054,13 +2023,13 @@ void Menu::OptionsDrawKeys(Pixel color)
     {
         const int y = static_cast<int>(kKeyRowHeight) * page.keyRow + kKeyRowsY;
 
-        if (page.stage == kKeyWaiting)
+        if (page.stage == OptionsPage::KeyWaiting)
         {
             medium.DrawText(owner.drawSurface, kPressKeyX, y, kPressKey, color, TextFont::BoldShadow);
         }
 
-        const int left = page.stage == kKeyWaiting ? kKeyHighlightWidth : 0;
-        const int width = page.stage == kKeyWaiting ? kWaitHighlightWidth : kKeyHighlightWidth;
+        const int left = page.stage == OptionsPage::KeyWaiting ? kKeyHighlightWidth : 0;
+        const int width = page.stage == OptionsPage::KeyWaiting ? kWaitHighlightWidth : kKeyHighlightWidth;
         FillBox(
             owner.painter,
             left + kKeyHighlightX,
@@ -2074,11 +2043,11 @@ void Menu::OptionsDrawKeys(Pixel color)
         );
     }
 
-    if (page.stage != kKeyWaiting)
+    if (page.stage != OptionsPage::KeyWaiting)
     {
-        if (page.stage == kKeyChosen)
+        if (page.stage == OptionsPage::KeyChosen)
         {
-            page.stage = kKeyWaiting;
+            page.stage = OptionsPage::KeyWaiting;
         }
 
         return;
@@ -2091,7 +2060,7 @@ void Menu::OptionsDrawKeys(Pixel color)
     {
         if (page.keys[slot] != kNoKey)
         {
-            page.stage = kKeys;
+            page.stage = OptionsPage::Keys;
             owner.audio.PlaySound(SoundEffects::ChosenSound, settings.soundVolume);
             return;
         }
@@ -2113,7 +2082,7 @@ void Menu::OptionsDrawKeys(Pixel color)
 
     if (key == page.keys[slot])
     {
-        page.stage = kKeys;
+        page.stage = OptionsPage::Keys;
         return;
     }
 
@@ -2139,7 +2108,7 @@ void Menu::OptionsDrawKeys(Pixel color)
             if (other >= Menu::KeyRowSlots.size())
             {
                 page.keys[slot] = key;
-                page.stage = kKeys;
+                page.stage = OptionsPage::Keys;
                 owner.audio.PlaySound(SoundEffects::ChosenSound, settings.soundVolume);
             }
             else
@@ -2215,7 +2184,7 @@ void Menu::OptionsDraw()
         );
     }
 
-    if (page.stage == kCannotSave)
+    if (page.stage == OptionsPage::CannotSave)
     {
         this->DrawBox(
             kMessageX,
@@ -2233,9 +2202,9 @@ void Menu::OptionsDraw()
         return;
     }
 
-    if (page.stage == kOpened || page.stage == kConfirming)
+    if (page.stage == OptionsPage::Opened || page.stage == OptionsPage::Confirming)
     {
-        if (page.entry == kNotesEntry)
+        if (page.entry == OptionsPage::NotesEntry)
         {
             FillBox(painter, kListBoxX, kListBoxY, kListBoxWidth, kNotesBoxHeight, 0, 0, 0, FillMode::Quarter);
             DrawWindowFrame(
@@ -2254,16 +2223,16 @@ void Menu::OptionsDraw()
             {
                 int arrows = 0;
 
-                if ((page.arrows & kUpArrowMask) != 0)
+                if ((page.arrows & Menu::ScrollUpMask) != 0)
                 {
-                    page.arrows = (page.arrows & ~kUpArrowMask) | ((page.arrows & kUpArrowMask) - 1);
-                    arrows = kUpArrowPressed;
+                    page.arrows = (page.arrows & ~Menu::ScrollUpMask) | ((page.arrows & Menu::ScrollUpMask) - 1);
+                    arrows = Menu::UpArrowPressed;
                 }
 
-                if ((page.arrows & kDownArrowMask) != 0)
+                if ((page.arrows & Menu::ScrollDownMask) != 0)
                 {
                     page.arrows -= kDownArrowStep;
-                    arrows |= kDownArrowPressed;
+                    arrows |= Menu::DownArrowPressed;
                 }
 
                 const auto count = static_cast<double>(page.noteCount);
@@ -2278,12 +2247,12 @@ void Menu::OptionsDraw()
             }
         }
 
-        if (page.entry == kSettingsEntry)
+        if (page.entry == OptionsPage::SettingsEntry)
         {
             this->OptionsDrawSettings(color);
         }
 
-        if (page.entry == kQuitEntry)
+        if (page.entry == OptionsPage::QuitEntry)
         {
             FillBox(painter, kQuitBoxX, kQuitBoxY, kQuitBoxWidth, kQuitBoxHeight, 0, 0, 0, FillMode::Quarter);
             DrawWindowFrame(
@@ -2314,9 +2283,9 @@ void Menu::OptionsDraw()
             );
         }
 
-        if (page.stage == kConfirming)
+        if (page.stage == OptionsPage::Confirming)
         {
-            if (page.entry != kQuitEntry)
+            if (page.entry != OptionsPage::QuitEntry)
             {
                 return;
             }
@@ -2346,7 +2315,7 @@ void Menu::OptionsDraw()
                     Menu::FrameBorder
                 );
                 std::string question = Big5(kProgressLost);
-                question += Big5(page.quitKind == kEndGame ? kEndQuestion : kRestartQuestion);
+                question += Big5(page.quitKind == OptionsPage::EndGame ? kEndQuestion : kRestartQuestion);
                 owner.largeFont
                     .DrawText(owner.drawSurface, kQuestionX, kQuestionY, question, color, TextFont::BoldShadow);
                 owner.largeFont
@@ -2375,7 +2344,7 @@ void Menu::OptionsDraw()
                 {
                     this->OptionsLeave();
 
-                    if (page.quitKind == kEndGame)
+                    if (page.quitKind == OptionsPage::EndGame)
                     {
                         owner.state.ClearFrameInterval();
                         owner.menuState = Game::NoMenu;
@@ -2385,7 +2354,7 @@ void Menu::OptionsDraw()
                         return;
                     }
 
-                    if (page.quitKind == kRestart)
+                    if (page.quitKind == OptionsPage::Restart)
                     {
                         owner.menuState = Game::TitleMenu;
                         owner.storyState = 0;
@@ -2397,12 +2366,13 @@ void Menu::OptionsDraw()
         }
     }
 
-    if (page.stage == kKeys || page.stage == kKeyChosen || page.stage == kKeyWaiting)
+    if (page.stage == OptionsPage::Keys || page.stage == OptionsPage::KeyChosen ||
+        page.stage == OptionsPage::KeyWaiting)
     {
         this->OptionsDrawKeys(color);
     }
 
-    if (page.stage == kSetup)
+    if (page.stage == OptionsPage::SetupStage)
     {
         this->OptionsDrawSetup(color);
     }

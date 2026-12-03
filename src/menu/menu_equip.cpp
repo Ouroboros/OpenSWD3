@@ -32,9 +32,6 @@ constexpr int kSecondMagicSlot = 8;
 constexpr int kFirstGuardSlot = 9;
 constexpr int kSecondGuardSlot = 0xA;
 constexpr int kResistanceSlots = 9;  // the resistances show for the first nine slots
-constexpr i32 kDescriptionStage = 5;
-constexpr i32 kRefusedStage = 0xF;
-constexpr i32 kNoStage = -1;
 constexpr int kWordShift = 16;
 constexpr u32 kWordMask = 0xFFFF;
 constexpr i32 kDescriptionSlide = 0x100;
@@ -250,7 +247,7 @@ void Menu::EquipEnter()
     page.described = nullptr;
     page.scrollArrows = 0;
     this->descriptionTop = Menu::DescriptionHidden;
-    page.previousStage = kNoStage;
+    page.previousStage = EquipPage::NoStage;
     page.listX = kListStartX;
     page.listY = kListStartY;
 }
@@ -795,7 +792,7 @@ void Menu::EquipSelect()
             this->EquipPutOn();
             return;
 
-        case kDescriptionStage:
+        case EquipPage::DescriptionStage:
         {
             const Handler saved = page.savedBeforeFrame;
             this->descriptionTop = Menu::DescriptionHidden;
@@ -807,7 +804,7 @@ void Menu::EquipSelect()
             return;
         }
 
-        case kRefusedStage:
+        case EquipPage::RefusedStage:
             page.stage = 1;
             return;
 
@@ -826,7 +823,7 @@ void Menu::EquipPutOn()
 
     if (chosen == nullptr || worn == nullptr || (page.slot == kWeaponSlot && chosen->id == ItemNode::Empty))
     {
-        page.stage = kRefusedStage;
+        page.stage = EquipPage::RefusedStage;
         owner.audio.PlaySound(SoundEffects::RefusedSound, owner.config.soundVolume);
         return;
     }
@@ -923,7 +920,7 @@ void Menu::EquipCancel()
             this->EquipComputeStats();
             return;
 
-        case kDescriptionStage:
+        case EquipPage::DescriptionStage:
             this->descriptionTop = Menu::DescriptionHidden;
             page.described = nullptr;
             this->descriptionSlide = 0;
@@ -932,7 +929,7 @@ void Menu::EquipCancel()
             page.savedBeforeFrame = nullptr;
             return;
 
-        case kRefusedStage:
+        case EquipPage::RefusedStage:
             this->EquipSelect();
             return;
 
@@ -967,7 +964,7 @@ void Menu::EquipFrame()
         }
     };
 
-    if (page.stage == kRefusedStage)
+    if (page.stage == EquipPage::RefusedStage)
     {
         if ((clicks & Menu::AnyClicks) != 0)
         {
@@ -975,7 +972,7 @@ void Menu::EquipFrame()
             return;
         }
     }
-    else if (page.stage == kDescriptionStage)
+    else if (page.stage == EquipPage::DescriptionStage)
     {
         back();
         return;
@@ -1036,7 +1033,7 @@ void Menu::EquipFrame()
             }
         }
 
-        if (page.stage != kRefusedStage)
+        if (page.stage != EquipPage::RefusedStage)
         {
             this->EquipComputeStats();
         }
@@ -1162,7 +1159,7 @@ void Menu::EquipDraw()
         if (page.described != nullptr && page.described->id != ItemNode::Empty)
         {
             this->descriptionSlide = kDescriptionSlide;
-            page.stage = kDescriptionStage;
+            page.stage = EquipPage::DescriptionStage;
             page.savedBeforeFrame = this->beforeFrame;
             this->beforeFrame = nullptr;
         }
@@ -1262,14 +1259,14 @@ void Menu::EquipDraw()
         {
             owner.largeFont.SetBackground(TextFont::NoBackground);
             Pixel rowColor = color;
-            const bool open = page.stage == 1 || (page.stage == kDescriptionStage && page.previousStage == 1);
+            const bool open = page.stage == 1 || (page.stage == EquipPage::DescriptionStage && page.previousStage == 1);
 
             if (page.stage != 1)
             {
                 owner.painter.TintPixels(std::span<u16>(&rowColor, 1), kDim, kDim, kDim);
             }
 
-            if ((page.stage == 1 || page.stage == kDescriptionStage) && row == page.row)
+            if ((page.stage == 1 || page.stage == EquipPage::DescriptionStage) && row == page.row)
             {
                 if (open)
                 {
@@ -1443,7 +1440,7 @@ void Menu::EquipDraw()
         this->DrawDescriptionBox(text, lines);
     }
 
-    if (page.stage == kRefusedStage)
+    if (page.stage == EquipPage::RefusedStage)
     {
         this->DrawBox(kRefusedX, kRefusedY, kRefusedWidth, kRefusedHeight, kListBoxMode, 0, 0, 0);
         owner.largeFont.DrawText(owner.drawSurface, kRefusedX, kRefusedY, kBareHanded, color, TextFont::BoldShadow);

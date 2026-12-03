@@ -24,28 +24,14 @@ namespace swd3
 namespace
 {
 
-// AltarPage::stage.
-constexpr i32 kChoosing = 1;
-constexpr i32 kAltars = 2;  // the two results shown, an altar to choose
-constexpr i32 kMorphing = 3;
-constexpr i32 kMade = 4;
-constexpr i32 kNeedTwo = 5;  // "請將兩個欄位選擇物品"
-constexpr i32 kAltarsAgain = 0xA;
-
-constexpr int kTrialFlag = 0x1BB0;      // the trial version: the page only says so
 constexpr int kEastAltarFlag = 0x1BA9;  // the east altar is open
 constexpr int kLastTab = 2;
-constexpr u32 kEastTooHigh = 1;  // AltarPage::tooHigh
-constexpr u32 kWestTooHigh = 2;
 constexpr int kTooHighLevels = 9;  // a result this many levels above the first role is refused
 constexpr u16 kDefaultResult = 0x65;
 constexpr u32 kKindMask = 0x0FFF7FFF;
-constexpr u32 kKeptKind = 0x800;  // AltarPage::kinds: a monster of 0x65..0x1F4 without it is never a result
 constexpr int kLastMonster = 0x1F4;
 constexpr int kLevelBonus = 3;  // the east result aims three levels above the average
 constexpr int kNoBest = 0x7FFFFFFF;
-constexpr i32 kEastOnly = 1;  // AltarPage::altars: the monster is never the east result
-constexpr i32 kWestOnly = 2;
 constexpr std::size_t kRecipesAt = 0x1C2;  // in maps.dat table 0x18: four words a recipe, ended by 0xFFFF
 constexpr u16 kRecipesEnd = 0xFFFF;
 constexpr std::size_t kRecipeWords = 4;
@@ -274,7 +260,7 @@ void Menu::AltarEnter()
     panel.action = 0;
     altar.top = 0;
     altar.row = 0;
-    altar.stage = kChoosing;
+    altar.stage = AltarPage::Choosing;
     altar.slot = 0;
     altar.tab = 0;
     this->AltarFillTab();
@@ -438,7 +424,7 @@ void Menu::AltarPick()
 {
     AltarPage& altar = this->altar;
 
-    if (altar.stage != kChoosing)
+    if (altar.stage != AltarPage::Choosing)
     {
         return;
     }
@@ -590,7 +576,7 @@ bool Menu::AltarCombine()
                 better = distance >= 0 && distance < best;
             }
 
-            if (id <= kLastMonster && (altar.kinds[at] & kKeptKind) == 0)
+            if (id <= kLastMonster && (altar.kinds[at] & ObjectData::Absorbable) == 0)
             {
                 better = false;
             }
@@ -613,7 +599,7 @@ bool Menu::AltarCombine()
         second.record.data.category,
         average + kLevelBonus,
         static_cast<u8>(second.record.data.category) % 2 != 0,
-        kEastOnly
+        AltarPage::EastOnly
     );
     setResult(altar.resultEast, east != 0 ? east : kDefaultResult);
     owner.database.LoadObject(altar.resultEast.record, altar.resultEast.id);
@@ -622,7 +608,7 @@ bool Menu::AltarCombine()
         first.record.data.category,
         average,
         static_cast<u8>(first.record.data.category) % 2 != 0,
-        kWestOnly
+        AltarPage::WestOnly
     );
     setResult(altar.resultWest, west != 0 ? west : kDefaultResult);
     owner.database.LoadObject(altar.resultWest.record, altar.resultWest.id);
@@ -654,7 +640,7 @@ void Menu::AltarChooseEast(bool soundFirst)
         owner.audio.PlaySound(kSwitchSound, owner.config.soundVolume);
     }
 
-    if (owner.state.GameFlag(kEastAltarFlag) && (altar.tooHigh & kEastTooHigh) == 0)
+    if (owner.state.GameFlag(kEastAltarFlag) && (altar.tooHigh & AltarPage::EastTooHigh) == 0)
     {
         if (!soundFirst && altar.chosen != 0)
         {
@@ -676,7 +662,7 @@ void Menu::AltarChooseWest()
         owner.audio.PlaySound(kSwitchSound, owner.config.soundVolume);
     }
 
-    if ((altar.tooHigh & kWestTooHigh) == 0)
+    if ((altar.tooHigh & AltarPage::WestTooHigh) == 0)
     {
         altar.chosen = 1;
     }
@@ -687,16 +673,16 @@ void Menu::AltarDown()
 {
     AltarPage& altar = this->altar;
 
-    if (altar.stage == kChoosing)
+    if (altar.stage == AltarPage::Choosing)
     {
         ListDown(altar.count, altar.top, altar.row, altar.shown);
         this->AltarMoved(Menu::ScrollDown);
     }
-    else if (altar.stage == kAltars)
+    else if (altar.stage == AltarPage::Altars)
     {
         this->AltarChooseWest();
     }
-    else if (altar.stage == kMorphing)
+    else if (altar.stage == AltarPage::Morphing)
     {
         altar.counter = kMorphDone;
     }
@@ -707,16 +693,16 @@ void Menu::AltarUp()
 {
     AltarPage& altar = this->altar;
 
-    if (altar.stage == kChoosing)
+    if (altar.stage == AltarPage::Choosing)
     {
         ListUp(altar.top, altar.row);
         this->AltarMoved(Menu::ScrollUp);
     }
-    else if (altar.stage == kAltars)
+    else if (altar.stage == AltarPage::Altars)
     {
         this->AltarChooseEast(false);
     }
-    else if (altar.stage == kMorphing)
+    else if (altar.stage == AltarPage::Morphing)
     {
         altar.counter = kMorphDone;
     }
@@ -727,16 +713,16 @@ void Menu::AltarPageDown()
 {
     AltarPage& altar = this->altar;
 
-    if (altar.stage == kChoosing)
+    if (altar.stage == AltarPage::Choosing)
     {
         ListPageDown(altar.count, altar.top, altar.row, altar.shown, AltarPage::Rows);
         this->AltarMoved(Menu::ScrollDown);
     }
-    else if (altar.stage == kAltars)
+    else if (altar.stage == AltarPage::Altars)
     {
         this->AltarChooseWest();
     }
-    else if (altar.stage == kMorphing)
+    else if (altar.stage == AltarPage::Morphing)
     {
         altar.counter = kMorphDone;
     }
@@ -747,16 +733,16 @@ void Menu::AltarPageUp()
 {
     AltarPage& altar = this->altar;
 
-    if (altar.stage == kChoosing)
+    if (altar.stage == AltarPage::Choosing)
     {
         ListPageUp(altar.top, altar.row, AltarPage::Rows);
         this->AltarMoved(Menu::ScrollUp);
     }
-    else if (altar.stage == kAltars)
+    else if (altar.stage == AltarPage::Altars)
     {
         this->AltarChooseEast(false);
     }
-    else if (altar.stage == kMorphing)
+    else if (altar.stage == AltarPage::Morphing)
     {
         altar.counter = kMorphDone;
     }
@@ -788,7 +774,7 @@ void Menu::AltarLeft()
 {
     AltarPage& altar = this->altar;
 
-    if (altar.stage == kChoosing)
+    if (altar.stage == AltarPage::Choosing)
     {
         if (--altar.tab < 0)
         {
@@ -797,11 +783,11 @@ void Menu::AltarLeft()
 
         this->AltarTabChanged();
     }
-    else if (altar.stage == kAltars)
+    else if (altar.stage == AltarPage::Altars)
     {
         this->AltarChooseEast(true);
     }
-    else if (altar.stage == kMorphing)
+    else if (altar.stage == AltarPage::Morphing)
     {
         altar.counter = kMorphDone;
     }
@@ -812,7 +798,7 @@ void Menu::AltarRight()
 {
     AltarPage& altar = this->altar;
 
-    if (altar.stage == kChoosing)
+    if (altar.stage == AltarPage::Choosing)
     {
         if (++altar.tab > kLastTab)
         {
@@ -821,11 +807,11 @@ void Menu::AltarRight()
 
         this->AltarTabChanged();
     }
-    else if (altar.stage == kAltars)
+    else if (altar.stage == AltarPage::Altars)
     {
         this->AltarChooseWest();
     }
-    else if (altar.stage == kMorphing)
+    else if (altar.stage == AltarPage::Morphing)
     {
         altar.counter = kMorphDone;
     }
@@ -837,7 +823,7 @@ void Menu::AltarSwitch(u16 slotSound)
     Game& owner = this->game;
     AltarPage& altar = this->altar;
 
-    if (altar.stage == kChoosing)
+    if (altar.stage == AltarPage::Choosing)
     {
         if (++altar.slot > 1)
         {
@@ -848,7 +834,7 @@ void Menu::AltarSwitch(u16 slotSound)
         return;
     }
 
-    if (altar.stage == kAltars)
+    if (altar.stage == AltarPage::Altars)
     {
         if (++altar.chosen > 1)
         {
@@ -860,12 +846,12 @@ void Menu::AltarSwitch(u16 slotSound)
             altar.chosen = 1;
         }
 
-        if ((altar.tooHigh & kEastTooHigh) == 0)
+        if ((altar.tooHigh & AltarPage::EastTooHigh) == 0)
         {
             altar.chosen = 1;
         }
 
-        if ((altar.tooHigh & kWestTooHigh) == 0)
+        if ((altar.tooHigh & AltarPage::WestTooHigh) == 0)
         {
             altar.chosen = 0;
         }
@@ -874,7 +860,7 @@ void Menu::AltarSwitch(u16 slotSound)
         return;
     }
 
-    if (altar.stage == kMorphing)
+    if (altar.stage == AltarPage::Morphing)
     {
         altar.counter = kMorphDone;
     }
@@ -903,9 +889,9 @@ void Menu::AltarSelect()
 
     switch (altar.stage)
     {
-        case kChoosing:
+        case AltarPage::Choosing:
         {
-            if (owner.state.GameFlag(kTrialFlag))
+            if (owner.state.GameFlag(GameState::Unk1BB0))
             {
                 this->AltarCancel();
                 return;
@@ -913,7 +899,7 @@ void Menu::AltarSelect()
 
             if (!this->AltarCombine())
             {
-                altar.stage = kNeedTwo;
+                altar.stage = AltarPage::NeedTwo;
                 return;
             }
 
@@ -928,33 +914,33 @@ void Menu::AltarSelect()
             if (owner.state.GameFlag(kEastAltarFlag) && altar.resultEast.record.data.level - level > kTooHighLevels)
             {
                 altar.chosen = 1;
-                altar.tooHigh |= kEastTooHigh;
+                altar.tooHigh |= AltarPage::EastTooHigh;
             }
 
             if (altar.resultWest.record.data.level - level > kTooHighLevels)
             {
-                altar.tooHigh |= kWestTooHigh;
+                altar.tooHigh |= AltarPage::WestTooHigh;
             }
 
             owner.audio.PlaySound(SoundEffects::MoveSound, owner.config.soundVolume);
             return;
         }
 
-        case kAltars:
-            if ((altar.chosen == 0 && (altar.tooHigh & kEastTooHigh) != 0) ||
-                (altar.chosen == 1 && (altar.tooHigh & kWestTooHigh) != 0))
+        case AltarPage::Altars:
+            if ((altar.chosen == 0 && (altar.tooHigh & AltarPage::EastTooHigh) != 0) ||
+                (altar.chosen == 1 && (altar.tooHigh & AltarPage::WestTooHigh) != 0))
             {
                 owner.audio.PlaySound(SoundEffects::RefusedSound, owner.config.soundVolume);
                 return;
             }
 
-            altar.stage = kMorphing;
+            altar.stage = AltarPage::Morphing;
             altar.counter = kMorphStart;
             this->AltarPrepareMorph();
             owner.audio.PlaySound(SoundEffects::MoveSound, owner.config.soundVolume);
             return;
 
-        case kMorphing:
+        case AltarPage::Morphing:
             this->AltarFinishMorph();
 
             if (altar.counter < kMorphShown)
@@ -967,13 +953,13 @@ void Menu::AltarSelect()
             owner.audio.PlaySound(SoundEffects::MoveSound, owner.config.soundVolume);
             return;
 
-        case kMade:
+        case AltarPage::Made:
             this->AltarSpend();
             return;
 
-        case kNeedTwo:
-        case kAltarsAgain:
-            altar.stage = kChoosing;
+        case AltarPage::NeedTwo:
+        case AltarPage::AltarsAgain:
+            altar.stage = AltarPage::Choosing;
             return;
 
         default:
@@ -1035,7 +1021,7 @@ void Menu::AltarSpend()
     altar.firstShown = view.first;
     altar.counter = 0;
     altar.chosen = 0;
-    altar.stage = kChoosing;
+    altar.stage = AltarPage::Choosing;
     this->background.id = Menu::FaceAct;
     this->background.action = kPageBackground;
 }
@@ -1048,7 +1034,7 @@ void Menu::AltarCancel()
 
     switch (altar.stage)
     {
-        case kChoosing:
+        case AltarPage::Choosing:
             if (--this->code == 0)
             {
                 this->game.menuState = Game::NoMenu;
@@ -1058,19 +1044,19 @@ void Menu::AltarCancel()
             this->AltarLeave();
             return;
 
-        case kAltars:
-            altar.stage = kChoosing;
+        case AltarPage::Altars:
+            altar.stage = AltarPage::Choosing;
             this->background.id = Menu::FaceAct;
             this->background.action = kPageBackground;
             return;
 
-        case kMorphing:
-        case kMade:
+        case AltarPage::Morphing:
+        case AltarPage::Made:
             this->AltarSelect();
             return;
 
-        case kNeedTwo:
-            altar.stage = kChoosing;
+        case AltarPage::NeedTwo:
+            altar.stage = AltarPage::Choosing;
             return;
 
         default:
@@ -1098,7 +1084,7 @@ void Menu::AltarFrame()
 
     altar.hover = 0;
 
-    if (altar.stage == kChoosing)
+    if (altar.stage == AltarPage::Choosing)
     {
         if ((clicks & Menu::LeftClicks) != 0 && inside(y, kTabsTop, kTabsBottom) && inside(x, kTabsLeft, kTabsRight))
         {
@@ -1179,12 +1165,12 @@ void Menu::AltarFrame()
             return;
         }
     }
-    else if (altar.stage == kAltars)
+    else if (altar.stage == AltarPage::Altars)
     {
         const bool inResults = inside(y, kResultsTop, kResultsBottom);
 
         if (inResults && inside(x, kEastLeft, kEastRight) && owner.state.GameFlag(kEastAltarFlag) &&
-            (altar.tooHigh & kEastTooHigh) == 0)
+            (altar.tooHigh & AltarPage::EastTooHigh) == 0)
         {
             if ((clicks & Menu::LeftClick) != 0)
             {
@@ -1211,7 +1197,7 @@ void Menu::AltarFrame()
             return;
         }
 
-        if (inResults && inside(x, kWestLeft, kWestRight) && (altar.tooHigh & kWestTooHigh) == 0)
+        if (inResults && inside(x, kWestLeft, kWestRight) && (altar.tooHigh & AltarPage::WestTooHigh) == 0)
         {
             if ((clicks & Menu::LeftClick) != 0)
             {
@@ -1238,7 +1224,7 @@ void Menu::AltarFrame()
             return;
         }
     }
-    else if (altar.stage == kMorphing || altar.stage == kMade)
+    else if (altar.stage == AltarPage::Morphing || altar.stage == AltarPage::Made)
     {
         if ((clicks & Menu::AnyClicks) != 0)
         {
@@ -1249,7 +1235,7 @@ void Menu::AltarFrame()
     }
     else
     {
-        if (altar.stage == kNeedTwo && (clicks & Menu::AnyClicks) != 0)
+        if (altar.stage == AltarPage::NeedTwo && (clicks & Menu::AnyClicks) != 0)
         {
             this->AltarCancel();
         }
@@ -1274,7 +1260,7 @@ void Menu::AltarDraw()
     AltarPage& altar = this->altar;
     const auto color = static_cast<Pixel>(owner.painter.MakeColor(Menu::TextRed, Menu::TextGreen, Menu::TextBlue));
 
-    if (owner.state.GameFlag(kTrialFlag))
+    if (owner.state.GameFlag(GameState::Unk1BB0))
     {
         const std::string text = Big5(kTrialOnly);
         this->DrawBox(
@@ -1298,17 +1284,17 @@ void Menu::AltarDraw()
         owner.actDrawer.Draw(this->face, kRunLitX, kRunLitY);
     }
 
-    if (altar.stage == kChoosing || altar.stage == kNeedTwo)
+    if (altar.stage == AltarPage::Choosing || altar.stage == AltarPage::NeedTwo)
     {
         this->AltarDrawList(color);
     }
 
-    if (altar.stage == kAltars || altar.stage == kAltarsAgain)
+    if (altar.stage == AltarPage::Altars || altar.stage == AltarPage::AltarsAgain)
     {
         this->AltarDrawResults(color);
     }
 
-    if (altar.stage == kMorphing)
+    if (altar.stage == AltarPage::Morphing)
     {
         // The rebuild's continuous motion: the morph changes its pictures each frame, which are not kept.
         this->KeepFrameFrom(false);
@@ -1353,7 +1339,7 @@ void Menu::AltarDraw()
         return;
     }
 
-    if (altar.stage == kMade)
+    if (altar.stage == AltarPage::Made)
     {
         const ItemNode& result = altar.chosen == 1 ? altar.resultWest : altar.resultEast;
         this->gauge.id = result.record.data.act;
@@ -1362,7 +1348,7 @@ void Menu::AltarDraw()
         owner.actDrawer.Draw(this->gauge, kMadeX, kMadeY);
     }
 
-    if (altar.stage == kNeedTwo)
+    if (altar.stage == AltarPage::NeedTwo)
     {
         const std::string text = Big5(kChooseTwo);
         const int width = kNeedTwoCharWidth * static_cast<int>(text.size());
@@ -1517,7 +1503,7 @@ void Menu::AltarDrawResults(Pixel color)
             kEastAltar,
             kEastResultX,
             kResultY,
-            (altar.chosen == 0 ? kChosenResult : 0) | ((altar.tooHigh & kEastTooHigh) << kTooHighShift)
+            (altar.chosen == 0 ? kChosenResult : 0) | ((altar.tooHigh & AltarPage::EastTooHigh) << kTooHighShift)
         );
     }
 
@@ -1526,7 +1512,7 @@ void Menu::AltarDrawResults(Pixel color)
         kWestAltar,
         kWestResultX,
         kResultY,
-        (altar.chosen == 1 ? kChosenResult : 0) | ((altar.tooHigh & kWestTooHigh) << (kTooHighShift - 1))
+        (altar.chosen == 1 ? kChosenResult : 0) | ((altar.tooHigh & AltarPage::WestTooHigh) << (kTooHighShift - 1))
     );
     this->DrawBox(kPromptX, kPromptY, kPromptWidth, kPromptHeight, kAltarBoxMode, 0, 0, 0);
     owner.mediumFont.DrawText(owner.drawSurface, kPromptX, kPromptY, kChooseAltar, color, TextFont::BoldShadow);
@@ -1813,7 +1799,7 @@ void Menu::AltarFinishMorph()
 {
     AltarPage& altar = this->altar;
     this->tint = 0;
-    altar.stage = kMade;
+    altar.stage = AltarPage::Made;
     altar.result.clear();
     altar.frame.clear();
     altar.pictureA.clear();

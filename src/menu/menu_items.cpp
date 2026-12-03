@@ -21,22 +21,6 @@ namespace swd3
 namespace
 {
 
-// The codes of the page (Menu::code).
-constexpr u16 kListCode = 2;
-constexpr u16 kRoleCode = 3;         // the role an object is used on
-constexpr u16 kDescriptionCode = 4;  // the description box
-constexpr u16 kDiscardCode = 5;      // "discard it?"
-constexpr u16 kFollowersCode = 0xA;  // the followers that can be called
-constexpr u16 kFollowerCode = 0xB;   // "call it?" or "send it away?"
-constexpr u16 kTownsCode = 0xF;      // the town warp
-constexpr u16 kNoTownWarpCode = 0x11;
-constexpr u16 kNoExitWarpCode = 0x12;
-constexpr u16 kBestiaryCode = 0x1F4;  // the bestiary opened by its book
-
-// The modes (Menu::mode): the three tabs.
-constexpr u16 kUseMode = 0x1E;
-constexpr u16 kSortMode = 0x1F;
-constexpr u16 kDiscardMode = 0x20;
 constexpr i32 kSortedGlow = 0x23;  // InventoryPage::glow counts on from here after sorting
 constexpr i32 kSortedGlowEnd = 0x26;
 
@@ -47,10 +31,6 @@ constexpr u16 kExitWarpItem = 0x2B8;
 constexpr u16 kOtherExitWarpItem = 0x2BA;
 constexpr u16 kFollowerItem = 0x301;
 constexpr u16 kHomeItem = 0x2DB;
-constexpr int kTownWarpBlocked = GameState::FileNameA;
-constexpr int kExitWarpBlocked = GameState::FileNameB;
-constexpr int kHomeBlocked = GameState::Unk17;
-constexpr int kNoWarpMap = 0x16;
 constexpr u16 kHomeEvent = 0x51;
 constexpr i32 kTownsShown = 8;
 
@@ -77,11 +57,6 @@ constexpr int kSortSound = 0x2D;
 constexpr int kSpentSound = 0xB8;
 
 // The list.
-constexpr u16 kListDown = 0x30;  // InventoryPage::arrows: frames the list's arrows stay pressed (bits 0..3, 4..7)
-constexpr u16 kListUp = 3;
-constexpr u16 kTownsDown = 0x3000;  // the towns' (bits 8..11, 12..15)
-constexpr u16 kTownsUp = 0x300;
-constexpr u16 kNibble = 0xF;
 constexpr i32 kDescriptionOpen = 0x100;  // Menu::descriptionSlide
 constexpr i32 kDescriptionClose = -0x100;
 constexpr i32 kMenuBackground = 0x34;  // Menu::background actions
@@ -351,7 +326,7 @@ void Menu::ItemsEnter()
     ResetPlayback(this->buttonAct);
     this->buttonAct.id = Scene::InterfaceAct;
     this->buttonAct.action = kCategoryBarAction;
-    this->mode = kUseMode;
+    this->mode = Menu::UseMode;
     page.category = 0;
     page.unk4FD160 = 0;
     this->descriptionSlide = 0;
@@ -406,7 +381,7 @@ void Menu::ItemsFrame()
     InventoryPage& page = this->itemsPage;
     u16 code = this->code;
 
-    if (code >= kBestiaryCode)
+    if (code >= Menu::SubpageCodes)
     {
         this->BestiaryFrame();
         return;
@@ -415,9 +390,9 @@ void Menu::ItemsFrame()
     u32 clicks = this->clicks;
     this->buttonPress = 0;
 
-    if ((code == kNoTownWarpCode || code == kNoExitWarpCode) && (clicks & Menu::AnyClicks) != 0)
+    if ((code == Menu::NoTownWarpCode || code == Menu::NoExitWarpCode) && (clicks & Menu::AnyClicks) != 0)
     {
-        this->code = kListCode;
+        this->code = Menu::PageCode;
         return;
     }
 
@@ -425,7 +400,7 @@ void Menu::ItemsFrame()
     int y = owner.state.pointerY;
     bool boxes = true;  // the boxes of the codes are looked at (the original jumps past them to LABEL_56 otherwise)
 
-    if (code == kFollowersCode)
+    if (code == Menu::FollowersCode)
     {
         if (x < kFollowersRight && x > kFollowersLeft && y < kFollowerHeight * page.followers + kFollowersTop &&
             y > kFollowersTop &&
@@ -452,7 +427,7 @@ void Menu::ItemsFrame()
         }
     }
 
-    if (boxes && code == kFollowerCode)
+    if (boxes && code == Menu::FollowerCode)
     {
         const int top = kFollowerHeight * page.followerRow;
 
@@ -479,7 +454,7 @@ void Menu::ItemsFrame()
         }
     }
 
-    if (boxes && code == kDiscardCode)
+    if (boxes && code == Menu::DiscardCode)
     {
         const int top = kItemHeight * this->itemList.row;
 
@@ -501,7 +476,7 @@ void Menu::ItemsFrame()
             }
         }
     }
-    else if (boxes && code == kListCode)
+    else if (boxes && code == Menu::PageCode)
     {
         if (static_cast<u32>(y) < kButtonBottom && static_cast<u32>(y) > kButtonTop &&
             static_cast<u32>(x) < kButtonRight && static_cast<u32>(x) > kButtonLeft)
@@ -522,15 +497,15 @@ void Menu::ItemsFrame()
             {
                 if ((clicks & Menu::LeftClick) != 0)
                 {
-                    this->mode = kSortMode;
+                    this->mode = Menu::SortMode;
                     this->ItemsSelect();
-                    this->mode = kUseMode;
+                    this->mode = Menu::UseMode;
                     owner.audio.PlaySound(kSortSound, owner.config.soundVolume);
-                    page.glow = kSortMode;
+                    page.glow = Menu::SortMode;
                 }
                 else
                 {
-                    this->mode = kUseMode;
+                    this->mode = Menu::UseMode;
                 }
             }
             else if ((clicks & Menu::LeftClick) != 0)
@@ -539,7 +514,7 @@ void Menu::ItemsFrame()
 
                 if (static_cast<u32>(step % kModeSteps) < kModeGap)
                 {
-                    this->mode = static_cast<u16>(step / kModeSteps + kUseMode);
+                    this->mode = static_cast<u16>(step / kModeSteps + Menu::UseMode);
                     owner.audio.PlaySound(SoundEffects::MoveSound, owner.config.soundVolume);
                 }
             }
@@ -552,7 +527,7 @@ void Menu::ItemsFrame()
         }
     }
 
-    if (code == kListCode)
+    if (code == Menu::PageCode)
     {
         if ((clicks & Menu::LeftClicks) != 0 && y < kCategoriesBottom && y > kCategoriesTop && x < kCategoriesRight &&
             x > kCategoriesLeft && page.category != (x - kCategoriesLeft) >> kCategoryShift)
@@ -589,8 +564,8 @@ void Menu::ItemsFrame()
         }
     }
     else if (
-        code == kRoleCode && y < page.unk4FD148 + kItemHeight * page.roles && y > page.unk4FD148 && x < kRolesRight &&
-        x > kRolesLeft
+        code == Menu::RoleCode && y < page.unk4FD148 + kItemHeight * page.roles && y > page.unk4FD148 &&
+        x < kRolesRight && x > kRolesLeft
     )
     {
         y -= page.unk4FD148;
@@ -631,7 +606,7 @@ void Menu::ItemsFrame()
 
     if (owner.controls.Repeating(Button::MouseLeft))
     {
-        if (this->code != kListCode)
+        if (this->code != Menu::PageCode)
         {
             towns = true;
         }
@@ -665,7 +640,7 @@ void Menu::ItemsFrame()
         }
     }
 
-    if (towns && this->code == kTownsCode)
+    if (towns && this->code == Menu::TownsCode)
     {
         if (static_cast<i32>(this->towns.size()) <= kTownsShown || static_cast<u32>(x) >= kTownBarRight ||
             static_cast<u32>(x) <= kTownBarLeft)
@@ -737,7 +712,7 @@ void Menu::ItemsDown()
     Game& owner = this->game;
     InventoryPage& page = this->itemsPage;
 
-    if (this->code >= kBestiaryCode)
+    if (this->code >= Menu::SubpageCodes)
     {
         this->BestiaryDown();
         return;
@@ -745,8 +720,8 @@ void Menu::ItemsDown()
 
     switch (this->code)
     {
-        case kListCode:
-            if (this->mode == kSortMode)
+        case Menu::PageCode:
+            if (this->mode == Menu::SortMode)
             {
                 break;
             }
@@ -754,19 +729,19 @@ void Menu::ItemsDown()
             this->descriptionTop = Menu::DescriptionHidden;
             this->descriptionSlide = 0;
             ListDown(this->itemList.count, this->itemList.top, this->itemList.row, this->itemList.shown);
-            this->ItemsMoved(kListDown);
+            this->ItemsMoved(Menu::ScrollDown);
             break;
 
-        case kRoleCode:
+        case Menu::RoleCode:
             page.target = NextRole(this->tabs, page.target, 1);
             owner.audio.PlaySound(SoundEffects::MoveSound, owner.config.soundVolume);
             break;
 
-        case kDiscardCode:
+        case Menu::DiscardCode:
             page.discardChoice = 1;
             break;
 
-        case kFollowersCode:
+        case Menu::FollowersCode:
             if (++page.followerRow >= page.followers)
             {
                 page.followerRow = page.followers - 1;
@@ -774,13 +749,13 @@ void Menu::ItemsDown()
 
             break;
 
-        case kFollowerCode:
+        case Menu::FollowerCode:
             page.unk4FD148 = 1;
             break;
 
-        case kTownsCode:
+        case Menu::TownsCode:
             ListDown(static_cast<i32>(this->towns.size()), this->townTop, this->townRow, this->townShown);
-            page.arrows |= kTownsDown;
+            page.arrows |= Menu::TownScrollDown;
             break;
 
         default:
@@ -797,7 +772,7 @@ void Menu::ItemsUp()
     Game& owner = this->game;
     InventoryPage& page = this->itemsPage;
 
-    if (this->code >= kBestiaryCode)
+    if (this->code >= Menu::SubpageCodes)
     {
         this->BestiaryUp();
         return;
@@ -805,8 +780,8 @@ void Menu::ItemsUp()
 
     switch (this->code)
     {
-        case kListCode:
-            if (this->mode == kSortMode)
+        case Menu::PageCode:
+            if (this->mode == Menu::SortMode)
             {
                 break;
             }
@@ -814,19 +789,19 @@ void Menu::ItemsUp()
             this->descriptionTop = Menu::DescriptionHidden;
             this->descriptionSlide = 0;
             ListUp(this->itemList.top, this->itemList.row);
-            this->ItemsMoved(kListUp);
+            this->ItemsMoved(Menu::ScrollUp);
             break;
 
-        case kRoleCode:
+        case Menu::RoleCode:
             page.target = NextRole(this->tabs, page.target, -1);
             owner.audio.PlaySound(SoundEffects::MoveSound, owner.config.soundVolume);
             break;
 
-        case kDiscardCode:
+        case Menu::DiscardCode:
             page.discardChoice = 0;
             break;
 
-        case kFollowersCode:
+        case Menu::FollowersCode:
             if (--page.followerRow < 0)
             {
                 page.followerRow = 0;
@@ -834,13 +809,13 @@ void Menu::ItemsUp()
 
             break;
 
-        case kFollowerCode:
+        case Menu::FollowerCode:
             page.unk4FD148 = 0;
             break;
 
-        case kTownsCode:
+        case Menu::TownsCode:
             ListUp(this->townTop, this->townRow);
-            page.arrows |= kTownsUp;
+            page.arrows |= Menu::TownScrollUp;
             break;
 
         default:
@@ -857,7 +832,7 @@ void Menu::ItemsPageDown()
     Game& owner = this->game;
     InventoryPage& page = this->itemsPage;
 
-    if (this->code >= kBestiaryCode)
+    if (this->code >= Menu::SubpageCodes)
     {
         this->BestiaryPageDown();
         return;
@@ -865,8 +840,8 @@ void Menu::ItemsPageDown()
 
     switch (this->code)
     {
-        case kListCode:
-            if (this->mode == kSortMode)
+        case Menu::PageCode:
+            if (this->mode == Menu::SortMode)
             {
                 break;
             }
@@ -878,27 +853,27 @@ void Menu::ItemsPageDown()
                 this->itemList.shown,
                 Menu::ItemRows
             );
-            this->ItemsMoved(kListDown);
+            this->ItemsMoved(Menu::ScrollDown);
             break;
 
-        case kRoleCode:
+        case Menu::RoleCode:
             page.target = NextRole(this->tabs, Menu::Tabs, -1);
             owner.audio.PlaySound(SoundEffects::MoveSound, owner.config.soundVolume);
             break;
 
-        case kDiscardCode:
+        case Menu::DiscardCode:
             page.discardChoice = 1;
             break;
 
-        case kFollowersCode:
+        case Menu::FollowersCode:
             page.followerRow = page.followers - 1;
             break;
 
-        case kFollowerCode:
+        case Menu::FollowerCode:
             page.unk4FD148 = 1;
             break;
 
-        case kTownsCode:
+        case Menu::TownsCode:
             ListPageDown(
                 static_cast<i32>(this->towns.size()),
                 this->townTop,
@@ -906,7 +881,7 @@ void Menu::ItemsPageDown()
                 this->townShown,
                 kTownsShown
             );
-            page.arrows |= kTownsDown;
+            page.arrows |= Menu::TownScrollDown;
             break;
 
         default:
@@ -923,7 +898,7 @@ void Menu::ItemsPageUp()
     Game& owner = this->game;
     InventoryPage& page = this->itemsPage;
 
-    if (this->code >= kBestiaryCode)
+    if (this->code >= Menu::SubpageCodes)
     {
         this->BestiaryPageUp();
         return;
@@ -931,36 +906,36 @@ void Menu::ItemsPageUp()
 
     switch (this->code)
     {
-        case kListCode:
-            if (this->mode == kSortMode)
+        case Menu::PageCode:
+            if (this->mode == Menu::SortMode)
             {
                 break;
             }
 
             ListPageUp(this->itemList.top, this->itemList.row, Menu::ItemRows);
-            this->ItemsMoved(kListUp);
+            this->ItemsMoved(Menu::ScrollUp);
             break;
 
-        case kRoleCode:
+        case Menu::RoleCode:
             page.target = NextRole(this->tabs, -1, 1);
             owner.audio.PlaySound(SoundEffects::MoveSound, owner.config.soundVolume);
             break;
 
-        case kDiscardCode:
+        case Menu::DiscardCode:
             page.discardChoice = 0;
             break;
 
-        case kFollowersCode:
+        case Menu::FollowersCode:
             page.followerRow = 0;
             break;
 
-        case kFollowerCode:
+        case Menu::FollowerCode:
             page.unk4FD148 = 0;
             break;
 
-        case kTownsCode:
+        case Menu::TownsCode:
             ListPageUp(this->townTop, this->townRow, kTownsShown);
-            page.arrows |= kTownsUp;
+            page.arrows |= Menu::TownScrollUp;
             break;
 
         default:
@@ -1002,15 +977,15 @@ void Menu::ItemsLeft()
 {
     InventoryPage& page = this->itemsPage;
 
-    if (this->code >= kBestiaryCode)
+    if (this->code >= Menu::SubpageCodes)
     {
         this->BestiaryLeft();
         return;
     }
 
-    if (this->code == kListCode)
+    if (this->code == Menu::PageCode)
     {
-        if (this->mode == kSortMode)
+        if (this->mode == Menu::SortMode)
         {
             page.glow = this->mode;
             return;
@@ -1021,11 +996,11 @@ void Menu::ItemsLeft()
 
     switch (this->code)
     {
-        case kDiscardCode:
+        case Menu::DiscardCode:
             page.discardChoice = 0;
             break;
 
-        case kFollowersCode:
+        case Menu::FollowersCode:
             if (--page.followerRow < 0)
             {
                 page.followerRow = 0;
@@ -1033,11 +1008,11 @@ void Menu::ItemsLeft()
 
             break;
 
-        case kFollowerCode:
+        case Menu::FollowerCode:
             page.unk4FD148 = 0;
             break;
 
-        case kTownsCode:
+        case Menu::TownsCode:
             ListUp(this->townTop, this->townRow);
             break;
 
@@ -1054,15 +1029,15 @@ void Menu::ItemsRight()
 {
     InventoryPage& page = this->itemsPage;
 
-    if (this->code >= kBestiaryCode)
+    if (this->code >= Menu::SubpageCodes)
     {
         this->BestiaryRight();
         return;
     }
 
-    if (this->code == kListCode)
+    if (this->code == Menu::PageCode)
     {
-        if (this->mode == kSortMode)
+        if (this->mode == Menu::SortMode)
         {
             page.glow = this->mode;
             return;
@@ -1073,11 +1048,11 @@ void Menu::ItemsRight()
 
     switch (this->code)
     {
-        case kDiscardCode:
+        case Menu::DiscardCode:
             page.discardChoice = 1;
             break;
 
-        case kFollowersCode:
+        case Menu::FollowersCode:
             if (++page.followerRow >= page.followers)
             {
                 page.followerRow = page.followers - 1;
@@ -1085,11 +1060,11 @@ void Menu::ItemsRight()
 
             break;
 
-        case kFollowerCode:
+        case Menu::FollowerCode:
             page.unk4FD148 = 1;
             break;
 
-        case kTownsCode:
+        case Menu::TownsCode:
             ListDown(static_cast<i32>(this->towns.size()), this->townTop, this->townRow, this->townShown);
             break;
 
@@ -1103,7 +1078,7 @@ void Menu::ItemsRight()
 // swd32.exe 0x00446680: Shift: on the bestiary its next category
 void Menu::ItemsShift()
 {
-    if (this->code >= kBestiaryCode)
+    if (this->code >= Menu::SubpageCodes)
     {
         this->BestiaryShift();
         return;
@@ -1117,17 +1092,17 @@ void Menu::ItemsEnd()
 {
     Game& owner = this->game;
 
-    if (this->code >= kBestiaryCode)
+    if (this->code >= Menu::SubpageCodes)
     {
         this->BestiaryShift();
         return;
     }
 
-    if (this->code == kListCode)
+    if (this->code == Menu::PageCode)
     {
-        if (++this->mode > kDiscardMode)
+        if (++this->mode > Menu::DiscardMode)
         {
-            this->mode = kUseMode;
+            this->mode = Menu::UseMode;
         }
 
         owner.audio.PlaySound(SoundEffects::MoveSound, owner.config.soundVolume);
@@ -1171,19 +1146,19 @@ void Menu::ItemsUse(ItemNode& node)
             return;
 
         case kBestiaryItem:
-            this->code = kBestiaryCode;
+            this->code = Menu::SubpageCodes;
             this->BestiaryEnter();
             return;
 
         case kTownWarpItem:
-            if (owner.state.GameFlag(kTownWarpBlocked) || owner.scene.townWarpAllowed != 1)
+            if (owner.state.GameFlag(GameState::FileNameA) || owner.scene.townWarpAllowed != 1)
             {
-                this->code = kNoTownWarpCode;
+                this->code = Menu::NoTownWarpCode;
                 owner.audio.PlaySound(SoundEffects::RefusedSound, owner.config.soundVolume);
                 return;
             }
 
-            this->code = kTownsCode;
+            this->code = Menu::TownsCode;
             this->ListTowns();
             this->townTop = 0;
             this->townShown = kTownsShown;
@@ -1199,11 +1174,12 @@ void Menu::ItemsUse(ItemNode& node)
         case kExitWarpItem:
         case kOtherExitWarpItem:
         {
-            const std::size_t warp = owner.state.GameFlag(kExitWarpBlocked) ? 0 : this->FindExitWarp(owner.currentMap);
+            const std::size_t warp =
+                owner.state.GameFlag(GameState::FileNameB) ? 0 : this->FindExitWarp(owner.currentMap);
 
             if (warp == 0)
             {
-                this->code = kNoExitWarpCode;
+                this->code = Menu::NoExitWarpCode;
                 owner.audio.PlaySound(SoundEffects::RefusedSound, owner.config.soundVolume);
                 return;
             }
@@ -1231,13 +1207,13 @@ void Menu::ItemsUse(ItemNode& node)
                 page.followers += more->pending + more->count;
             }
 
-            this->code = kFollowersCode;
+            this->code = Menu::FollowersCode;
             return;
         }
 
         case kHomeItem:
         {
-            if (owner.currentMap == kNoWarpMap || owner.state.GameFlag(kHomeBlocked))
+            if (owner.currentMap == Field::DemonRefiningPot || owner.state.GameFlag(GameState::Unk17))
             {
                 owner.audio.PlaySound(SoundEffects::RefusedSound, owner.config.soundVolume);
                 return;
@@ -1272,7 +1248,7 @@ void Menu::ItemsUse(ItemNode& node)
 
     if (!owner.database.LoadSkill(script, node.record.data.skillScript) || (script.flags & Menu::WholeParty) == 0)
     {
-        this->code = kRoleCode;
+        this->code = Menu::RoleCode;
         owner.audio.PlaySound(SoundEffects::ChosenSound, owner.config.soundVolume);
         this->ItemsFit();
         return;
@@ -1299,44 +1275,44 @@ void Menu::ItemsSelect()
     Game& owner = this->game;
     InventoryPage& page = this->itemsPage;
 
-    if (this->code >= kBestiaryCode)
+    if (this->code >= Menu::SubpageCodes)
     {
         return;
     }
 
     switch (this->code)
     {
-        case kListCode:
+        case Menu::PageCode:
         {
             ItemNode* chosen = ItemAfter(this->itemList.top + this->itemList.row, this->itemObjects);
 
-            if (this->mode != kSortMode &&
+            if (this->mode != Menu::SortMode &&
                 (this->itemList.count <= 0 || chosen == nullptr || chosen->id >= ItemNode::Empty))
             {
                 return;
             }
 
-            if (this->mode == kUseMode)
+            if (this->mode == Menu::UseMode)
             {
                 this->ItemsUse(*chosen);
                 return;
             }
 
-            if (this->mode == kSortMode)
+            if (this->mode == Menu::SortMode)
             {
                 this->ItemsReturn();
                 MergePendingCounts(owner.party.inventory);
-                this->mode = kUseMode;
+                this->mode = Menu::UseMode;
                 owner.audio.PlaySound(kSortSound, owner.config.soundVolume);
                 this->ItemsFill();
             }
-            else if (this->mode == kDiscardMode)
+            else if (this->mode == Menu::DiscardMode)
             {
                 page.discardChoice = 1;
 
                 if ((chosen->record.data.kind & ObjectData::UnkKind20) == 0)
                 {
-                    this->code = kDiscardCode;
+                    this->code = Menu::DiscardCode;
                 }
                 else
                 {
@@ -1348,11 +1324,11 @@ void Menu::ItemsSelect()
             return;
         }
 
-        case kRoleCode:
+        case Menu::RoleCode:
         {
             ItemNode* chosen = ItemAfter(this->itemList.top + this->itemList.row, this->itemObjects);
 
-            if (this->mode == kUseMode)
+            if (this->mode == Menu::UseMode)
             {
                 if (chosen != nullptr &&
                     (chosen->record.data.usableBy & ObjectData::UseScopeMask) >= ObjectData::FieldUsable)
@@ -1366,13 +1342,13 @@ void Menu::ItemsSelect()
                     if ((chosen->record.data.kind & ObjectData::ReusableKind) == 0 &&
                         AddItem(this->itemObjects, chosen->id, -1, ItemCountMode::Pending, owner.database) == nullptr)
                     {
-                        this->code = kListCode;
+                        this->code = Menu::PageCode;
                     }
 
                     owner.audio.PlaySound(SoundEffects::ChosenSound, owner.config.soundVolume);
                 }
             }
-            else if (this->mode == kDiscardMode && chosen != nullptr && chosen->id != ItemNode::Empty)
+            else if (this->mode == Menu::DiscardMode && chosen != nullptr && chosen->id != ItemNode::Empty)
             {
                 if ((chosen->record.data.kind & ObjectData::UnkKind20) != 0)
                 {
@@ -1389,11 +1365,11 @@ void Menu::ItemsSelect()
             return;
         }
 
-        case kDescriptionCode:
+        case Menu::DescriptionCode:
             this->ItemsCancel();
             return;
 
-        case kDiscardCode:
+        case Menu::DiscardCode:
             if (page.discardChoice == 0)
             {
                 const ItemNode* chosen = ItemAfter(this->itemList.top + this->itemList.row, this->itemObjects);
@@ -1406,10 +1382,10 @@ void Menu::ItemsSelect()
                 }
             }
 
-            this->code = kListCode;
+            this->code = Menu::PageCode;
             return;
 
-        case kFollowersCode:
+        case Menu::FollowersCode:
         {
             Role role;
 
@@ -1417,7 +1393,7 @@ void Menu::ItemsSelect()
             {
                 // swd32.exe 0x00446E7A: 0x004A6FA8 + 0x004A6FB8
                 DebugLog(u8"靈界指標問題 Maps找不到這個指標 [%d]", page.followerRow);
-                this->code = kListCode;
+                this->code = Menu::PageCode;
             }
             else
             {
@@ -1429,12 +1405,12 @@ void Menu::ItemsSelect()
             return;
         }
 
-        case kFollowerCode:
-            this->code = kFollowersCode;
+        case Menu::FollowerCode:
+            this->code = Menu::FollowersCode;
 
             if (page.unk4FD148 == 0 && this->ItemsCallFollower())
             {
-                this->code = kListCode;
+                this->code = Menu::PageCode;
 
                 if (page.followerPresent == 0)
                 {
@@ -1445,7 +1421,7 @@ void Menu::ItemsSelect()
 
             return;
 
-        case kTownsCode:
+        case Menu::TownsCode:
         {
             AddItem(this->itemObjects, kTownWarpItem, -1, ItemCountMode::Pending, owner.database);
             const auto index = static_cast<std::size_t>(this->townTop + this->townRow);
@@ -1462,9 +1438,9 @@ void Menu::ItemsSelect()
             return;
         }
 
-        case kNoTownWarpCode:
-        case kNoExitWarpCode:
-            this->code = kListCode;
+        case Menu::NoTownWarpCode:
+        case Menu::NoExitWarpCode:
+            this->code = Menu::PageCode;
             return;
 
         default:
@@ -1476,7 +1452,7 @@ void Menu::ItemsSelect()
 // box answers "no", the followers and the towns close, the follower box goes back to the followers
 void Menu::ItemsCancel()
 {
-    if (this->code >= kBestiaryCode)
+    if (this->code >= Menu::SubpageCodes)
     {
         this->BestiaryCancel();
         return;
@@ -1484,35 +1460,35 @@ void Menu::ItemsCancel()
 
     switch (--this->code)
     {
-        case kDescriptionCode - 1:
-            this->code = kListCode;
+        case Menu::DescriptionCode - 1:
+            this->code = Menu::PageCode;
             this->descriptionSlide = kDescriptionClose;
             return;
 
-        case kListCode - 1:
+        case Menu::PageCode - 1:
             this->ItemsLeave();
             this->SetPage(this->code);
             this->background.action = kMenuBackground;
             return;
 
-        case kDiscardCode - 1:
+        case Menu::DiscardCode - 1:
             this->itemsPage.discardChoice = 1;
-            this->code = kListCode;
+            this->code = Menu::PageCode;
             return;
 
-        case kFollowersCode - 1:
-        case kNoTownWarpCode - 1:
-        case kNoExitWarpCode - 1:
-            this->code = kListCode;
+        case Menu::FollowersCode - 1:
+        case Menu::NoTownWarpCode - 1:
+        case Menu::NoExitWarpCode - 1:
+            this->code = Menu::PageCode;
             return;
 
-        case kFollowerCode - 1:
-            this->code = kFollowersCode;
+        case Menu::FollowerCode - 1:
+            this->code = Menu::FollowersCode;
             return;
 
-        case kTownsCode - 1:
+        case Menu::TownsCode - 1:
             this->ItemsFreeTowns();
-            this->code = kListCode;
+            this->code = Menu::PageCode;
             return;
 
         default:
@@ -1527,7 +1503,7 @@ void Menu::ItemsDrawNotice(Pixel color)
 {
     Game& owner = this->game;
     const std::optional<std::string>& given =
-        this->code == kNoTownWarpCode ? owner.scene.noTownWarpText : owner.scene.noExitWarpText;
+        this->code == Menu::NoTownWarpCode ? owner.scene.noTownWarpText : owner.scene.noExitWarpText;
     const std::string text = given.value_or(Big5(kCannotUseHere));
     this->DrawBox(kNoticeX, kNoticeY, kNoticeWidth, kNoticeHeight, static_cast<int>(FillMode::Eighth), 0, 0, 0);
 
@@ -1617,7 +1593,7 @@ void Menu::ItemsDrawFollowers(Pixel color, std::string& line)
         }
     }
 
-    if (this->code != kFollowerCode)
+    if (this->code != Menu::FollowerCode)
     {
         return;
     }
@@ -1712,8 +1688,8 @@ void Menu::ItemsDrawTowns(Pixel color)
     }
 
     int arrows = 0;
-    const u32 upMask = static_cast<u32>(kNibble) << 8;
-    const u32 downMask = static_cast<u32>(kNibble) << 0xC;
+    const u32 upMask = static_cast<u32>(Menu::ScrollUpMask) << 8;
+    const u32 downMask = static_cast<u32>(Menu::ScrollUpMask) << 0xC;
 
     if ((page.arrows & upMask) != 0)
     {
@@ -1757,13 +1733,14 @@ void Menu::ItemsDraw()
     const auto gray = static_cast<Pixel>(painter.MakeColor(kGrayRed, kGrayGreen, kGrayBlue));
     const auto red = static_cast<Pixel>(painter.MakeColor(kRedRed, kRedGreen, kRedBlue));
 
-    if (this->code >= kBestiaryCode)
+    if (this->code >= Menu::SubpageCodes)
     {
         this->BestiaryDraw();
         return;
     }
 
-    if (this->code == kListCode && owner.input.IsKeyDown(owner.config.keys[static_cast<std::size_t>(Button::F1)]) != 0)
+    if (this->code == Menu::PageCode &&
+        owner.input.IsKeyDown(owner.config.keys[static_cast<std::size_t>(Button::F1)]) != 0)
     {
         ItemNode* first = nullptr;
         SkipItems(this->itemList.top, this->itemObjects, first);
@@ -1771,7 +1748,7 @@ void Menu::ItemsDraw()
         if (first != nullptr && first->id != ItemNode::Empty)
         {
             this->descriptionSlide = kDescriptionOpen;
-            this->code = kDescriptionCode;
+            this->code = Menu::DescriptionCode;
         }
     }
 
@@ -1835,7 +1812,7 @@ void Menu::ItemsDraw()
         Pixel tabColor = color;
         painter.TintPixels(std::span<u16>(&tabColor, 1), kDim, kDim, kDim);
 
-        if (page.glow == tab + kUseMode && this->page == Menu::FirstRolePage)
+        if (page.glow == tab + Menu::UseMode && this->page == Menu::FirstRolePage)
         {
             tabColor = color;
             raise = -1;
@@ -1857,9 +1834,9 @@ void Menu::ItemsDraw()
         );
     }
 
-    if (page.glow == kSortMode || page.glow >= kSortedGlow)
+    if (page.glow == Menu::SortMode || page.glow >= kSortedGlow)
     {
-        const i32 glow = page.glow == kSortMode ? kSortedGlow : page.glow;
+        const i32 glow = page.glow == Menu::SortMode ? kSortedGlow : page.glow;
         page.glow = glow + 1;
 
         if (glow + 1 > kSortedGlowEnd)
@@ -1929,7 +1906,7 @@ void Menu::ItemsDraw()
                 rowColor = red;
             }
 
-            if (this->code > kListCode)
+            if (this->code > Menu::PageCode)
             {
                 painter.TintPixels(std::span<u16>(&rowColor, 1), kDim, kDim, kDim);
             }
@@ -1957,9 +1934,9 @@ void Menu::ItemsDraw()
                 );
             }
 
-            if (row == this->itemList.row && this->mode != kSortMode)
+            if (row == this->itemList.row && this->mode != Menu::SortMode)
             {
-                const bool open = this->code == kListCode;
+                const bool open = this->code == Menu::PageCode;
                 FillBox(
                     painter,
                     kHighlightX,
@@ -1986,13 +1963,14 @@ void Menu::ItemsDraw()
     {
         int arrows = 0;
 
-        if ((page.arrows & kNibble) != 0)
+        if ((page.arrows & Menu::ScrollUpMask) != 0)
         {
             arrows = 1;
-            page.arrows = static_cast<u16>((page.arrows & ~kNibble) | ((page.arrows & kNibble) - 1));
+            page.arrows =
+                static_cast<u16>((page.arrows & ~Menu::ScrollUpMask) | ((page.arrows & Menu::ScrollUpMask) - 1));
         }
 
-        if ((page.arrows & (kNibble << 4)) != 0)
+        if ((page.arrows & (Menu::ScrollUpMask << 4)) != 0)
         {
             arrows |= 2;
             page.arrows = static_cast<u16>(page.arrows - (1u << 4));
@@ -2007,7 +1985,7 @@ void Menu::ItemsDraw()
         }
     }
 
-    if (this->code == kRoleCode && this->mode == kUseMode)
+    if (this->code == Menu::RoleCode && this->mode == Menu::UseMode)
     {
         int top = kItemHeight * this->itemList.row + kRoleBoxTop;
 
@@ -2055,7 +2033,7 @@ void Menu::ItemsDraw()
 
             if (role == page.target)
             {
-                if (this->code == kRoleCode)
+                if (this->code == Menu::RoleCode)
                 {
                     shift = -1;
                 }
@@ -2073,7 +2051,7 @@ void Menu::ItemsDraw()
                 TextFont::BoldShadow
             );
 
-            if (role == page.target && this->code == kRoleCode)
+            if (role == page.target && this->code == Menu::RoleCode)
             {
                 FillBox(
                     painter,
@@ -2092,7 +2070,7 @@ void Menu::ItemsDraw()
         }
     }
 
-    if (this->code == kDiscardCode)
+    if (this->code == Menu::DiscardCode)
     {
         const int top = kItemHeight * this->itemList.row;
         this->DrawBox(
@@ -2136,17 +2114,17 @@ void Menu::ItemsDraw()
         this->DrawDescriptionBox(text, lines);
     }
 
-    if (this->code == kFollowersCode || this->code == kFollowerCode)
+    if (this->code == Menu::FollowersCode || this->code == Menu::FollowerCode)
     {
         this->ItemsDrawFollowers(textColor, line);
     }
 
-    if (this->code == kTownsCode)
+    if (this->code == Menu::TownsCode)
     {
         this->ItemsDrawTowns(textColor);
     }
 
-    if (this->code == kNoTownWarpCode || this->code == kNoExitWarpCode)
+    if (this->code == Menu::NoTownWarpCode || this->code == Menu::NoExitWarpCode)
     {
         this->ItemsDrawNotice(textColor);
     }
