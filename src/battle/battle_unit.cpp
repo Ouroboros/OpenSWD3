@@ -3795,7 +3795,7 @@ void BattleUnit::StartDefeatDraw(BattleServices& services, const Picture& pictur
 {
     if (this->glowLevel == 0)
     {
-        services.audio.PlaySound(BattleUnit::DefeatSound, services.config.soundVolume);
+        services.audio.PlaySound(SoundEffects::DefeatSound, services.config.soundVolume);
     }
 
     services.painter.SetSource(picture.data.data());
@@ -3964,7 +3964,7 @@ int BattleUnit::DefeatSlide(BattleServices& services, const Picture& picture)
 }
 
 // Pose 50: the picture hops (BattleUnit::HopHeights) upside down, more transparent each frame, for 15 frames; the
-// cast act's sound plays first (the stand act's sound set to BattleUnit::DefeatSound).
+// cast act's sound plays first (the stand act's sound set to SoundEffects::DefeatSound).
 int BattleUnit::DefeatHop(BattleServices& services, const Picture& picture, int x, int y)
 {
     smooth::Scene scene;

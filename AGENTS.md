@@ -96,7 +96,7 @@ SDL3与FFmpeg由构建脚本自行下载源码并构建，不查找或复用本�
 - 类型（class、struct、enum class、别名）、函数与成员函数用 PascalCase，例如 `TextFont`、`DrawGlyph`。
 - 成员变量、局部变量与参数用 camelCase，不加前缀或后缀：不用 `m_`、`g_`、`s_`、尾下划线，也不用匈牙利前缀（`dw`、`n`、`p`、`lp`、`sz`、`b`、`h` 等）。
 - 不带限定名使用的常量（命名空间作用域与函数内的 `constexpr`）用 `k` 加 PascalCase，例如 `kTableEnd`；经类型限定使用的常量（类内 `static constexpr`、枚举值）用 PascalCase，不加 `k`，例如 `Display::Width`、`TalkWindow::Typed`。
-- 属于某个类型字段的取值（旗标位、掩码、模式、种类、特殊值）写在该类型内：成组的位与掩码写成类型内带底层类型的 `enum`（例如 `enum Flag : u32`，用法 `Role::Solid`），封闭的取值集合写成 `enum class`，单个特殊值写成 `static constexpr`。跨文件共享常量遵循四层归属：L1 所属类型静态成员/枚举 → L2 封闭领域值表 → L3 既有模块内部头 → L4 单文件匿名命名空间私有；全仓保持零 `*_constants.h`，严禁新建任何 `*_constants.h` 或伪常量命名空间。
+- 属于某个类型字段的取值（旗标位、掩码、命令、状态机、阶段、模式、操作码、动作、种类、装备槽、音效表、文本控制码等封闭领域协议表）须**整表集中**定义在所属类型内：成组的位与掩码/协议值写成类型内带底层类型的 `enum`（例如 `enum Command : u16`、`enum Flag : u32`，用法 `BattleUnit::ThrowCommand`、`Role::Solid`），封闭的强类型取值集合写成 `enum class`，单个特殊值写成 `static constexpr`；不得按引用次数把同一协议表拆成一半在头文件 `static constexpr`、一半散落在各 `.cpp` 匿名命名空间或函数局部变量。跨文件共享常量遵循四层归属：L1 所属类型静态成员/枚举 → L2 封闭领域值表 → L3 既有模块内部头 → L4 单文件匿名命名空间私有；全仓保持零 `*_constants.h`，严禁新建任何 `*_constants.h` 或伪常量命名空间。
 - 具名常量只用于有领域含义的魔数，不为纯数学因子（如 `2`、`0.5`、`1`、`0`、`-1`）造 `kHalf`/`kTwo`/`kThird` 等无意义数字别名，也不为已有具名常量建纯透传别名（除非局部承载不同领域语义映射）；界面布局等单页内聚常量组留在各自 `.cpp` 内，不拆散硬抽。
 - 命名空间用小写（`swd3`）；文件与目录用小写下划线（`text_font.cpp`）。
 - 名字表达含义；原地址只写在注释里，不进入标识符。

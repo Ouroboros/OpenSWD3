@@ -41,7 +41,6 @@ constexpr int kFadeFrames = 8;
 constexpr std::size_t kSharedEscortWords = 5;
 constexpr std::array<i32, 6> kOpeningPlaces = {0x60, 0x60, 0xF0, 0xFA, 0xF2, 0x64};
 constexpr u16 kOpeningPanels = 6;
-constexpr u16 kIntroSound = 0xC0;  // BattleIntro
 constexpr u16 kIntroBottomBar = 0x234D;
 constexpr int kIntroBottomBarY = 0x180;
 constexpr int kIntroPixelBits = 0x10;
@@ -742,20 +741,20 @@ void Game::SwayFrame(int step, int scale)
     this->painter.DrawZoomed(-sway, 0, Display::Width, Display::Height);
 }
 
-// swd32.exe 0x004527E0: the opening of battle with transition `style` (kIntroSound): the screen shown is kept as a
-// picture and the first battle frame drawn into the battle surfaces (style 0: after the transition). Over 34 frames
-// the old screen dims and stretches down (0), sways apart (1) or zooms away upwards (2); then the battle sways in (1),
-// the frame is cleared (2) or slides in row by row (0). The battle music of the region starts (Europa for battles
-// 1..0x70, Arab 0x72..0xB9, China 0xC6..0x10E, nothing else: the install directory itself) unless one plays. Unless
-// panel flag 0x40 forbids it, a roll may give a first strike: the party's (one in 2, then 27..32 of 100: the roles
-// standing that are not guests get full gauges and queue, the enemies turn away; 我方搶先攻擊!!) or the enemies'
+// swd32.exe 0x004527E0: the opening of battle with transition `style` (SoundEffects::BattleIntroSound): the screen
+// shown is kept as a picture and the first battle frame drawn into the battle surfaces (style 0: after the transition).
+// Over 34 frames the old screen dims and stretches down (0), sways apart (1) or zooms away upwards (2); then the battle
+// sways in (1), the frame is cleared (2) or slides in row by row (0). The battle music of the region starts (Europa for
+// battles 1..0x70, Arab 0x72..0xB9, China 0xC6..0x10E, nothing else: the install directory itself) unless one plays.
+// Unless panel flag 0x40 forbids it, a roll may give a first strike: the party's (one in 2, then 27..32 of 100: the
+// roles standing that are not guests get full gauges and queue, the enemies turn away; 我方搶先攻擊!!) or the enemies'
 // (55..60 of 100: every enemy standing queues, the roles turn away; 敵方搶先攻擊!!), marking the facing change (0x80).
 void Game::BattleIntro(u16 style)
 {
     BattleState& battle = this->battleState;
     Painter& painter = this->painter;
     DrawOptions& options = painter.Options();
-    this->audio.PlaySound(kIntroSound, this->config.soundVolume);
+    this->audio.PlaySound(SoundEffects::BattleIntroSound, this->config.soundVolume);
     battle.unk53BFC0 = 1;
     Surface* primary = this->graphics.GetSurface(Graphics::SurfaceId::Primary);
     Surface& field = *battle.surfaces[0];

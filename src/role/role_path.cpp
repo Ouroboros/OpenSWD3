@@ -12,6 +12,7 @@
 #include "map/blocking_map.h"
 #include "role/path_finder.h"
 #include "role/path_script.h"
+#include "talk/script_text.h"
 
 namespace swd3
 {
@@ -19,8 +20,6 @@ namespace swd3
 namespace
 {
 
-constexpr u16 kFree = 0xFFFF;
-constexpr u8 kPathEnd = 0xFF;
 constexpr u32 kBlockedTries = 8;   // after this many blocked steps a role walks through other roles
 constexpr int kNearMargin = 0x50;  // a follower or moved role appears this far around the camera
 constexpr int kFarMargin = 0xA0;
@@ -33,7 +32,6 @@ constexpr int kUnkMoveSlot = 0x20;  // FindPath: false only for this slot, which
 constexpr int kFastWalkGap = 0x80;  // a follower further than this from its target walks fast
 constexpr u16 kFlagListEnd = 0xFFFF;
 constexpr u16 kKeepAct = 0xFFFF;      // SetAct: the act, action or direction left as it is
-constexpr u16 kLabelEnd = 0x5125;     // "%Q" ends the text of a label
 constexpr u16 kLabelColors = 0xA;     // a label colour past it becomes 0
 constexpr i32 kVariableLimit = 1000;  // path variables are capped here
 
@@ -157,7 +155,7 @@ bool RolePath::FindPath(int index, u16 tileX, u16 tileY)
     GameState& state = this->game.state;
     int slot = 0;
 
-    while (state.moves[static_cast<std::size_t>(slot)].role != kFree)
+    while (state.moves[static_cast<std::size_t>(slot)].role != MoveRecord::NoRole)
     {
         if (++slot >= RolePath::Moves)
         {
@@ -274,7 +272,7 @@ int RolePath::Step(int index)
 
     const u8 direction = move.CurrentDirection();
 
-    if (direction == kPathEnd)
+    if (direction == MoveRecord::EndOfPath)
     {
         move.Clear();
         return RolePath::PathEnded;
@@ -353,7 +351,7 @@ int RolePath::Wander(int index)
     {
         slot = 0;
 
-        while (state.moves[static_cast<std::size_t>(slot)].role != kFree)
+        while (state.moves[static_cast<std::size_t>(slot)].role != MoveRecord::NoRole)
         {
             if (++slot >= RolePath::Moves)
             {
@@ -392,7 +390,7 @@ int RolePath::Wander(int index)
 
     const u8 direction = move.directions[0];
 
-    if (direction == kPathEnd)
+    if (direction == MoveRecord::EndOfPath)
     {
         return 1;
     }
@@ -455,7 +453,7 @@ void RolePath::Follow(int index)
         return move.CurrentDirection();
     };
 
-    if (move.role == kFree || move.blockedTries != 0 || direction() == kPathEnd)
+    if (move.role == MoveRecord::NoRole || move.blockedTries != 0 || direction() == MoveRecord::EndOfPath)
     {
         const BlockingMap grid = this->Grid();
         PathFinder finder(owner.pathNodes, grid, owner.errors);
@@ -516,7 +514,7 @@ void RolePath::Follow(int index)
 
                 if (x > left && x < right && y > top && y < bottom)
                 {
-                    if (step != kPathEnd && step < RolePath::Directions)
+                    if (step != MoveRecord::EndOfPath && step < RolePath::Directions)
                     {
                         role.act.direction = RolePath::Facing[step];
                     }
@@ -524,7 +522,7 @@ void RolePath::Follow(int index)
                     break;
                 }
 
-                if (step == kPathEnd || step >= RolePath::Directions)
+                if (step == MoveRecord::EndOfPath || step >= RolePath::Directions)
                 {
                     break;
                 }
@@ -553,7 +551,7 @@ void RolePath::Follow(int index)
     move.stepY = 0;
     move.stepX = 0;
 
-    if (step == kPathEnd)
+    if (step == MoveRecord::EndOfPath)
     {
         role.act.action = 0;
         role.act.direction = state.roles[static_cast<std::size_t>(state.playerRole)].act.direction;
@@ -1169,7 +1167,7 @@ void RolePath::RunScript(int index)
 
                 std::size_t end = at + PathScript::WordBytes * PathScript::CommandWords(1);
 
-                while (end + 1 < data.size() && word(end) != kLabelEnd)
+                while (end + 1 < data.size() && word(end) != ScriptText::End)
                 {
                     ++end;
                 }
@@ -1227,7 +1225,7 @@ bool RolePath::ResumeMove(int index)
 
     MoveRecord& move = state.moves[static_cast<std::size_t>(slot)];
 
-    if (move.nextRole == kFree)
+    if (move.nextRole == MoveRecord::NoRole)
     {
         if (move.Kind() != MoveKind::Path)
         {
@@ -1393,7 +1391,7 @@ int RolePath::ScriptStep(int index)
     MoveRecord& move = *found;
     const u8 direction = move.CurrentDirection();
 
-    if (direction == kPathEnd)
+    if (direction == MoveRecord::EndOfPath)
     {
         if (role.x != move.x || role.y != move.y)
         {
@@ -1654,7 +1652,7 @@ int RolePath::MoveRoleTo(int index, u16 x, u16 y, u32 options, i16 act, i16 acti
     const auto right = static_cast<u32>(field.cameraRight + kFarMargin);
     const u32 top = field.cameraTop - kNearMargin < 0 ? 0u : static_cast<u32>(field.cameraTop - kNearMargin);
     const u32 left = field.cameraLeft - kFarMargin < 0 ? 0u : static_cast<u32>(field.cameraLeft - kFarMargin);
-    u8 step = kPathEnd;
+    u8 step = MoveRecord::EndOfPath;
 
     for (;;)
     {
@@ -1667,7 +1665,7 @@ int RolePath::MoveRoleTo(int index, u16 x, u16 y, u32 options, i16 act, i16 acti
             break;
         }
 
-        if (step == kPathEnd || step >= RolePath::Directions)
+        if (step == MoveRecord::EndOfPath || step >= RolePath::Directions)
         {
             break;
         }
@@ -1677,7 +1675,7 @@ int RolePath::MoveRoleTo(int index, u16 x, u16 y, u32 options, i16 act, i16 acti
         role.y += kStepsPerTile * RolePath::StepY[step];
     }
 
-    if (step != kPathEnd && step < RolePath::Directions)
+    if (step != MoveRecord::EndOfPath && step < RolePath::Directions)
     {
         role.act.direction = RolePath::Facing[step];
     }

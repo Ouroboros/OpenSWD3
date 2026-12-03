@@ -52,10 +52,6 @@ constexpr i32 kQuitFadeFrom = 0x1E;
 constexpr i32 kQuitFadeEnd = 0x3C;
 constexpr int kQuitMusicFade = 0x1E;
 
-// The sounds.
-constexpr int kSwapSound = 0xB8;
-constexpr int kKeyRowSound = 0x107;
-
 // The mouse areas.
 constexpr u32 kTabsLeft = 0xD4;
 constexpr u32 kTabsRight = 0x200;
@@ -1583,7 +1579,7 @@ void Menu::OptionsSelect()
             }
             else if (page.keyRow != OptionsPage::DiscardButton)
             {
-                owner.audio.PlaySound(kKeyRowSound, settings.soundVolume);
+                owner.audio.PlaySound(SoundEffects::RoleSound, settings.soundVolume);
                 page.stage = OptionsPage::KeyChosen;
                 return;
             }
@@ -2119,7 +2115,7 @@ void Menu::OptionsDrawKeys(Pixel color)
                 page.swappedKey = page.keys[otherSlot];
                 page.keys[otherSlot] = kNoKey;
                 page.keys[slot] = key;
-                owner.audio.PlaySound(kSwapSound, settings.soundVolume);
+                owner.audio.PlaySound(SoundEffects::SwapSound, settings.soundVolume);
                 return;
             }
         }

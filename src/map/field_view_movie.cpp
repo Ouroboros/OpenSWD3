@@ -26,10 +26,9 @@ MovieHeader MovieHeader::Read(std::span<const u8, MovieHeader::Bytes> bytes)
 
 u16 MapMovie::Rgb555(u8 red, u8 green, u8 blue)
 {
-    constexpr int kChannelBits = 5;
-    constexpr int kDropped = CHAR_BIT - kChannelBits;
+    constexpr int kDropped = CHAR_BIT - Painter::ChannelBits;
     return static_cast<u16>(
-        (red >> kDropped) << (2 * kChannelBits) | (green >> kDropped) << kChannelBits | blue >> kDropped
+        (red >> kDropped) << (2 * Painter::ChannelBits) | (green >> kDropped) << Painter::ChannelBits | blue >> kDropped
     );
 }
 

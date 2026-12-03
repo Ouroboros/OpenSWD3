@@ -34,10 +34,39 @@ class SoundEffects
 {
 public:
     static constexpr int Sounds = 3000;
-    static constexpr u16 MoveSound = 0x2E;
-    static constexpr u16 ChosenSound = 0x8B;
-    static constexpr u16 RefusedSound = 0x8C;
-    static constexpr u16 RoleSound = 0x107;
+
+    // Sound IDs in all.snd used across battle, menus, shop, and save screens.
+    enum Sound : u16
+    {
+        GaugeReadySound = 0x2C,
+        SortSound = 0x2D,
+        MoveSound = 0x2E,
+        DefeatSound = 0x31,
+        ChosenSound = 0x8B,
+        RefusedSound = 0x8C,
+        MorphSound = 0xB7,
+        SwapSound = 0xB8,
+        CountSound = 0xB9,
+        MenuSound = 0xBB,
+        FurySound = 0xBC,
+        ShopMoveSound = 0xBF,
+        BattleIntroSound = 0xC0,
+        SavePageSound = 0xC2,
+        RoleSound = 0x107,
+        FailedSound = 0x116,
+        SucceededSound = 0x117,
+        VictorySound = 0x12C,
+        AltarOpenSound = 0x136,
+        LearnedSound = 0x160,
+        AltarDoneSound = 0x208,
+    };
+
+    // SoundEntry::sizeFlags header kind (bits 26..27).
+    enum HeaderKind : u32
+    {
+        BareFmtKind = 0,    // a fmt record without the RIFF header
+        WholeRiffKind = 1,  // a whole RIFF image, left as it is
+    };
 
     explicit SoundEffects(AudioDevice& device);
     ~SoundEffects();

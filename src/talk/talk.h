@@ -70,6 +70,7 @@ public:
         0xFFF0;  // an operand standing for the role of the event, the controlled role or the map
     static constexpr u16 Keep = 0xFFFF;     // an operand that leaves its value as it is
     static constexpr u16 ListEnd = 0xFF00;  // ends variable-length operand lists (JumpIfAllFlags, JumpIfAnyFlag, shake)
+    static constexpr u16 MoveCountMask = 0x3FFF;  // role count of MoveRoles / MoveRolesActing (bits 14..15: progress)
 
     // ExpandText measures a text as lines << LinesShift | characters, LineCharacters to a line.
     static constexpr int LinesShift = 16;

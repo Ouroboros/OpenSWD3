@@ -16,13 +16,9 @@ namespace
 constexpr int kShopRate = 0x3C;
 constexpr int kFullRate = 0x64;
 constexpr i32 kListBLimit = 0xD;
-constexpr u32 kNoPriceKind = 0x40;
-constexpr int kKindShift = 16;     // ItemPriority: the kind moved up by default
-constexpr u32 kFirstKind = 0x100;  // a kind with this bit sorts first
+constexpr int kKindShift = 16;  // ItemPriority: the kind moved up by default
 constexpr u32 kFirstPriority = 1;
-constexpr u32 kTopByteKind = 0x200;  // a kind with this bit sorts by its top byte
 constexpr int kTopByteShift = 24;
-constexpr u32 kLastKind = 0x400;  // a kind with this bit sorts last
 constexpr u32 kLastPriority = 0x800;
 constexpr int kGaugePerSpeed = 100;  // the gauge fills at kGaugePerSpeed * (kSpeeds - speed)
 constexpr int kSpeeds = 20;
@@ -61,17 +57,17 @@ u32 ItemPriority(u32 kind)
 {
     u32 priority = kind << kKindShift;
 
-    if ((kind & kFirstKind) != 0)
+    if ((kind & ObjectData::FirstSortKind) != 0)
     {
         priority = kFirstPriority;
     }
 
-    if ((kind & kTopByteKind) != 0)
+    if ((kind & ObjectData::TopByteSortKind) != 0)
     {
         priority = kind >> kTopByteShift;
     }
 
-    if ((kind & kLastKind) != 0)
+    if ((kind & ObjectData::LastSortKind) != 0)
     {
         return kLastPriority;
     }
@@ -94,7 +90,7 @@ void SortBattleItems(BattleState& battle, ItemLink& source)
         item.workCount = 0;
 
         if ((battle.mode & BattleState::ListModes) == BattleState::SellMode &&
-            (item.record.data.price == 0 || (item.record.data.kind & kNoPriceKind) != 0))
+            (item.record.data.price == 0 || (item.record.data.kind & ObjectData::NoPriceKind) != 0))
         {
             link = &item.next;
             continue;

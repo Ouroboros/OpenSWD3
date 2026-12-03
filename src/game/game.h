@@ -133,9 +133,48 @@ public:
         VideoPlaying = 0x20,  // a full-screen video plays
     };
 
-    // `storyState`: 0 while the story runs, SaveSlotsState while the save slots are shown.
-    static constexpr i32 StoryRunning = 0;
-    static constexpr i32 SaveSlotsState = 3;
+    // `storyState` values.
+    enum StoryState : i32
+    {
+        StoryRunning = 0,
+        SaveSlotsShown = 1,
+        SaveSlotsState = 3,
+    };
+
+    // Win32 mouse button / modifier masks forwarded to window handlers.
+    enum MouseFlag : u32
+    {
+        LeftButton = 0x1,   // MK_LBUTTON
+        RightButton = 0x2,  // MK_RBUTTON
+        ShiftKey = 0x4,     // MK_SHIFT
+        ControlKey = 0x8,   // MK_CONTROL
+        MiddleButton = 0x10,
+    };
+
+    // FightTalkFrame return values.
+    enum BattleOutcome : int
+    {
+        BattleOver = 0,
+        BattleLost = 2,
+        BattleEscaped = 3,
+    };
+
+    // Save screen subpage (Game::saveScreenPage).
+    enum SaveScreenPage : i32
+    {
+        FlagView = 0,   // F1
+        SlotsPage = 1,  // F2
+    };
+
+    // Save slot confirmation prompt (Game::slotPrompt).
+    enum SlotPrompt : i32
+    {
+        Browsing = 0,
+        OverwriteYes = 5,
+        OverwriteNo = 6,
+        SlotChosen = 7,
+    };
+
     static constexpr std::u8string_view UnknownPlace = u8"不知道";  // 0x0049FEA4
 
     explicit Game(std::u8string installDirectory);

@@ -28,8 +28,12 @@ struct SavePreviewRole
 // The preview of a save slot (0x2A8 bytes in the original, three of them from 0x004CB968).
 struct SavePreview
 {
-    static constexpr u16 Missing = 1;
-    static constexpr u16 Loaded = 2;
+    // SavePreview::state values.
+    enum State : u16
+    {
+        Missing = 1,
+        Loaded = 2,
+    };
 
     std::array<SavePreviewRole, Party::Roles> roles;  // +0x00
     i32 unk20 = 0;                                    // +0x20

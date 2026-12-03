@@ -26,12 +26,6 @@ namespace
 constexpr int kLastSlot = 0xA;          // the slots of a role shown: 0..10
 constexpr int kRows = 0xA;              // the list's rows
 constexpr std::size_t kTriedStats = 4;  // EquipPage::stats: the role chosen with the object tried
-constexpr int kWeaponSlot = 0;
-constexpr int kFirstMagicSlot = 7;
-constexpr int kSecondMagicSlot = 8;
-constexpr int kFirstGuardSlot = 9;
-constexpr int kSecondGuardSlot = 0xA;
-constexpr int kResistanceSlots = 9;  // the resistances show for the first nine slots
 constexpr int kWordShift = 16;
 constexpr u32 kWordMask = 0xFFFF;
 constexpr i32 kDescriptionSlide = 0x100;
@@ -519,7 +513,7 @@ void Menu::EquipExtraStats(const ItemNode* tried, EquipStats& stats)
 
     // The rebuild (deviations.md): a weapon's strikes counted and its top (as the magic's below) instead of its
     // percent.
-    if (page.slot == kWeaponSlot && present)
+    if (page.slot == static_cast<int>(Party::WeaponSlot) && present)
     {
         const u16 most = tried->record.data.counterMax;
         const auto struck =
@@ -529,7 +523,9 @@ void Menu::EquipExtraStats(const ItemNode* tried, EquipStats& stats)
 
     stats[kProficiencyStat] = -1;
 
-    if ((page.slot == kFirstMagicSlot || page.slot == kSecondMagicSlot) && present)
+    if ((page.slot == static_cast<int>(Party::FirstAccessorySlot) ||
+         page.slot == static_cast<int>(Party::SecondAccessorySlot)) &&
+        present)
     {
         u16 maximum = 0;
         u16 value = 0;
@@ -539,7 +535,9 @@ void Menu::EquipExtraStats(const ItemNode* tried, EquipStats& stats)
 
     stats[kFameStat] = -1;
 
-    if ((page.slot == kFirstGuardSlot || page.slot == kSecondGuardSlot) && present)
+    if ((page.slot == static_cast<int>(Party::FirstEscortSlot) ||
+         page.slot == static_cast<int>(Party::SecondEscortSlot)) &&
+        present)
     {
         stats[kFameStat] =
             static_cast<u16>(FindCounterValue(owner.party.fame.lists[Fame::FameList], static_cast<i16>(tried->id)));
@@ -821,7 +819,8 @@ void Menu::EquipPutOn()
     ItemNode* chosen = ItemAt(page.objects, static_cast<u16>(page.top + page.row));
     ItemNode* worn = this->EquipSlotNode();
 
-    if (chosen == nullptr || worn == nullptr || (page.slot == kWeaponSlot && chosen->id == ItemNode::Empty))
+    if (chosen == nullptr || worn == nullptr ||
+        (page.slot == static_cast<int>(Party::WeaponSlot) && chosen->id == ItemNode::Empty))
     {
         page.stage = EquipPage::RefusedStage;
         owner.audio.PlaySound(SoundEffects::RefusedSound, owner.config.soundVolume);
@@ -1377,7 +1376,8 @@ void Menu::EquipDraw()
         );
     }
 
-    if (shownObject != nullptr && shownObject->id != ItemNode::Empty && page.slot < kResistanceSlots)
+    if (shownObject != nullptr && shownObject->id != ItemNode::Empty &&
+        page.slot < static_cast<int>(Party::ResistanceSlots))
     {
         owner.mediumFont
             .DrawText(owner.drawSurface, kElementsX, slide + kElementsY, kElementsTop, color, TextFont::BoldShadow);
@@ -1601,7 +1601,7 @@ void Menu::EquipDrawStats(int slot, int role)
     );
     line(kAgilityLabel, now[kAgilityStat], tried[kAgilityStat], kAgilityY, slide + kAgilityTopX);
 
-    if (slot == kWeaponSlot)
+    if (slot == static_cast<int>(Party::WeaponSlot))
     {
         if (tried[kPercentStat] != -1)
         {
@@ -1621,7 +1621,8 @@ void Menu::EquipDrawStats(int slot, int role)
         return;
     }
 
-    if ((slot == kFirstMagicSlot || slot == kSecondMagicSlot) && tried[kProficiencyStat] != -1)
+    if ((slot == static_cast<int>(Party::FirstAccessorySlot) || slot == static_cast<int>(Party::SecondAccessorySlot)) &&
+        tried[kProficiencyStat] != -1)
     {
         const auto value = static_cast<u32>(tried[kProficiencyStat]);
         owner.mediumFont.DrawText(
@@ -1637,7 +1638,8 @@ void Menu::EquipDrawStats(int slot, int role)
         );
     }
 
-    if ((slot == kFirstGuardSlot || slot == kSecondGuardSlot) && tried[kFameStat] != -1)
+    if ((slot == static_cast<int>(Party::FirstEscortSlot) || slot == static_cast<int>(Party::SecondEscortSlot)) &&
+        tried[kFameStat] != -1)
     {
         owner.mediumFont.DrawText(
             owner.drawSurface,
@@ -1660,7 +1662,8 @@ std::string Menu::DescriptionText(const ItemNode& node, int& lines)
     std::string text = node.record.description.value_or(std::string());
     lines = Menu::DescriptionLines;
 
-    if ((data.kind & Party::SlotKinds[kWeaponSlot]) == 0 || data.counterMax == 0 || data.masteryValue == 0)
+    if ((data.kind & Party::SlotKinds[static_cast<int>(Party::WeaponSlot)]) == 0 || data.counterMax == 0 ||
+        data.masteryValue == 0)
     {
         return text;
     }

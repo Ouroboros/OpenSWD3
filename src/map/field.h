@@ -79,6 +79,19 @@ public:
         MediterraneanEastCoast = 0xC8,  // 地中海東岸
     };
 
+    // Map effect bits (maps.dat table 3, byte 5).
+    enum EffectFlag : u8
+    {
+        FirefliesEffect = 1,
+        SpotlightEffect = 2,
+        LightningEffect = 4,
+        HeatHazeEffect = 8,
+        LeavesEffect = 0x10,
+        ShadeWeatherEffect = 0x20,
+        GlowWeatherEffect = 0x40,
+        OverlaysFirstEffect = 0x80,
+    };
+
     static constexpr int Layers = 3;
     static constexpr int RowMargin = 0x14;
     static constexpr int Units = 0x300;

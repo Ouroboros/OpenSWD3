@@ -151,17 +151,17 @@ u32 Talk::ExpandText(std::string& text)
     const std::string_view firstName(owner.party.names[0].data(), std::strlen(owner.party.names[0].data()));
     const std::string_view secondName(owner.party.names[1].data(), std::strlen(owner.party.names[1].data()));
 
-    while (ReadWord(text, at) != kTextEnd)
+    while (ReadWord(text, at) != ScriptText::End)
     {
         if (at >= text.size() || text[at] == '\0')
         {
             break;
         }
 
-        if (ReadWord(text, at) == kItemName)
+        if (ReadWord(text, at) == ScriptText::ItemName)
         {
             std::string code = "%T";
-            std::size_t digit = at + kCodeBytes;
+            std::size_t digit = at + ScriptText::CodeBytes;
 
             while (digit < text.size() && text[digit] != '.')
             {
@@ -169,9 +169,9 @@ u32 Talk::ExpandText(std::string& text)
                 ++digit;
             }
 
-            std::string number = code.substr(kCodeBytes);
+            std::string number = code.substr(ScriptText::CodeBytes);
 
-            if (code.size() >= kCodeBytes + kItemDigits)
+            if (code.size() >= ScriptText::CodeBytes + kItemDigits)
             {
                 number.push_back('.');
                 DebugLog(u8"物品名稱代換 !! 警告 !!\n號碼字串太長\n%s", code + ".");
@@ -225,7 +225,7 @@ u32 Talk::ExpandText(std::string& text)
     u32 lines = 1;
     std::size_t cursor = 0;
 
-    if (ReadWord(text, 0) == kTextEnd)
+    if (ReadWord(text, 0) == ScriptText::End)
     {
         return characters + (lines << Talk::LinesShift);
     }
@@ -236,23 +236,23 @@ u32 Talk::ExpandText(std::string& text)
 
         switch (ReadWord(text, cursor))
         {
-            case kNewLine:
-            case kLine:
-            case kKey:
-            case kPage:
-                cursor += kCodeBytes;
+            case ScriptText::NewLine:
+            case ScriptText::Line:
+            case ScriptText::Key:
+            case ScriptText::Page:
+                cursor += ScriptText::CodeBytes;
                 lineEnds = true;
                 break;
 
-            case kSpeed:
-            case kColor:
-            case kShadeCode:
-                cursor += kCodeDigitBytes;
+            case ScriptText::Speed:
+            case ScriptText::Color:
+            case ScriptText::Shade:
+                cursor += ScriptText::CodeDigitBytes;
                 break;
 
-            case kChoice:
-            case kSound:
-                cursor += kCodeBytes;
+            case ScriptText::Choice:
+            case ScriptText::Sound:
+                cursor += ScriptText::CodeBytes;
                 break;
 
             default:
@@ -268,7 +268,7 @@ u32 Talk::ExpandText(std::string& text)
             ++lines;
         }
 
-        if (cursor >= text.size() || text[cursor] == '\0' || ReadWord(text, cursor) == kTextEnd)
+        if (cursor >= text.size() || text[cursor] == '\0' || ReadWord(text, cursor) == ScriptText::End)
         {
             return characters + (lines << Talk::LinesShift);
         }
@@ -365,7 +365,7 @@ bool Talk::SetupDialog(
 
     std::size_t end = textAt;
 
-    while (end + 1 < record.size() && ReadWord(record, end) != kTextEnd)
+    while (end + 1 < record.size() && ReadWord(record, end) != ScriptText::End)
     {
         ++end;
     }

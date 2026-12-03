@@ -10,8 +10,6 @@ namespace
 constexpr i32 kFirstPageBackground = 0x29;  // Menu::background shows page p with action p + this
 constexpr i32 kAltarBackground = 0x38;      // the two the swapped pages exchange
 constexpr i32 kOptionsBackground = 0x39;
-constexpr int kTitleSound = 0x8B;
-constexpr int kPageSound = 0xBB;
 constexpr u32 kMouseSuppressed = 0xC;  // Controls::mouseSuppressed after a right click goes back
 
 // The main page's titles (the mouse).
@@ -153,7 +151,7 @@ void Menu::MainLeft()
     this->mode = static_cast<u16>(PageModeStep * page - (PageModeStep * FirstRolePage - FirstPageMode));
     this->unk4FC200 = this->mode;
     this->ShowPageBackground(page);
-    owner.audio.PlaySound(kTitleSound, owner.config.soundVolume);
+    owner.audio.PlaySound(SoundEffects::ChosenSound, owner.config.soundVolume);
 }
 
 // swd32.exe 0x004452B0: right on the main page: the next title (up to page 0xF, 0x10 with the pages swapped)
@@ -173,7 +171,7 @@ void Menu::MainRight()
     this->mode = static_cast<u16>(PageModeStep * page - (PageModeStep * FirstRolePage - FirstPageMode));
     this->unk4FC200 = this->mode;
     this->ShowPageBackground(page);
-    owner.audio.PlaySound(kTitleSound, owner.config.soundVolume);
+    owner.audio.PlaySound(SoundEffects::ChosenSound, owner.config.soundVolume);
 }
 
 // swd32.exe 0x00445360: Enter on the main page: the page of the title opens (its background, its handlers, its
@@ -190,7 +188,7 @@ void Menu::MainSelect()
 
     this->SetPage(this->code);
     this->Call(this->enterTable[this->page]);
-    owner.audio.PlaySound(kPageSound, owner.config.soundVolume);
+    owner.audio.PlaySound(SoundEffects::MenuSound, owner.config.soundVolume);
 }
 
 // swd32.exe 0x004453F0: Escape on the main page: the menu closes

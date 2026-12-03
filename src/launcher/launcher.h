@@ -38,6 +38,32 @@ public:
         Exit = 6,
     };
 
+    // Dialog item indices of Launcher::Layout.
+    enum ItemIndex : std::size_t
+    {
+        ContinueItem = 0,
+        StartItem = 1,
+        WebsiteItem = 2,
+        ReadmeItem = 3,
+        ExitItem = 4,
+    };
+
+    // WM_COMMAND IDs handled by Launcher::OnCommand.
+    enum Command : i16
+    {
+        StartCommand = 0x3FE,
+        WebsiteCommand = 0x3FF,
+        ReadmeCommand = 0x400,
+        ExitCommand = 0x401,
+        Command3 = 0x402,
+    };
+
+    // Mouse button bits passed to Launcher::OnMouse.
+    enum MouseFlag : u32
+    {
+        LeftButton = 1,
+    };
+
     // Where the highlight pictures are placed (WM_INITDIALOG) and the mouse ranges that light them, in client pixels.
     struct Item
     {

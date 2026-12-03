@@ -31,9 +31,6 @@ namespace
 
 constexpr i32 kKeyBlockLimit = 0x3E8;  // Game::slotMouseBlock past this is reset
 constexpr i32 kKeyBlockFrames = 0x78;  // a key or click blocks the mouse slot choice this long
-constexpr i32 kSaveSlotsShown = 1;     // Game::storyState once the save screen runs
-constexpr i32 kFlagView = 0;           // Game::saveScreenPage: the flag view (F1)
-constexpr i32 kSlotsPage = 1;          // the save slots (F2)
 constexpr u32 kKeyPause = 0x1F4;       // milliseconds after F1 or F2
 constexpr u32 kLeavePause = 0x96;
 constexpr u32 kSavedPause = 0x258;
@@ -56,12 +53,6 @@ constexpr std::string_view kFlagClear = " ";
 constexpr Pixel kFlagSetColor = 0xFF00;
 constexpr Pixel kCursorBackground = 0xFFFF;
 
-// The slot prompt (Game::slotPrompt).
-constexpr i32 kBrowsing = 0;
-constexpr i32 kOverwriteYes = 5;
-constexpr i32 kOverwriteNo = 6;
-constexpr i32 kSlotChosen = 7;
-
 // The mouse areas of the slots page.
 constexpr u32 kSlotsLeft = 0x10;
 constexpr u32 kSlotsRight = 0x270;
@@ -79,10 +70,6 @@ constexpr u32 kDownArrowBottom = 0x1E5;
 constexpr i32 kUpPointer = 0;  // Scene::pointerRole actions over the arrows
 constexpr i32 kDownPointer = 1;
 constexpr u8 kArrowFlash = 3;
-
-constexpr u16 kSlotSound = 0x107;
-constexpr u16 kPageSound = 0xC2;
-constexpr u16 kEmptySlotSound = 0xB8;
 
 // The save file (reverse/analysis/save-format.md).
 constexpr std::string_view kSaveDateFormat = "%04d%02d%02d%02d%02d";
@@ -233,17 +220,17 @@ void Game::SaveScreenFrame()
 
     if (this->storyState == Game::SaveSlotsState)
     {
-        this->storyState = kSaveSlotsShown;
+        this->storyState = Game::SaveSlotsShown;
     }
 
     this->scene.pointerRole.act.action = Scene::ChoicePointer;
     this->SaveScreenKeys();
 
-    if (this->saveScreenPage == kFlagView)
+    if (this->saveScreenPage == Game::FlagView)
     {
         this->FlagViewKeys();
     }
-    else if (this->saveScreenPage == kSlotsPage)
+    else if (this->saveScreenPage == Game::SlotsPage)
     {
         this->SaveSlotsFrame();
     }
@@ -268,13 +255,13 @@ void Game::SaveScreenKeys()
     if (this->input.IsKeyDown(Input::F1) != 0 && this->menuMode == Menu::NoSlotsMode)
     {
         SleepMilliseconds(kKeyPause);
-        this->saveScreenPage = kFlagView;
+        this->saveScreenPage = Game::FlagView;
     }
 
     if (this->input.IsKeyDown(Input::F2) != 0 && this->menuMode == Menu::NoSlotsMode)
     {
         SleepMilliseconds(kKeyPause);
-        this->saveScreenPage = kSlotsPage;
+        this->saveScreenPage = Game::SlotsPage;
     }
 
     if (this->input.IsKeyDown(Input::Escape) != 0 || this->input.IsKeyDown(Input::LeftControl) != 0 ||
@@ -426,12 +413,12 @@ void Game::DrawSaveScreen()
     this->painter.SetTarget(this->drawSurface);
     this->painter.UnlockSurface(*this->offscreen);
 
-    if (this->saveScreenPage == kFlagView)
+    if (this->saveScreenPage == Game::FlagView)
     {
         std::fill_n(this->drawSurface, static_cast<std::size_t>(Display::Width) * Display::Height, u16{0});
         this->DrawFlagView();
     }
-    else if (this->saveScreenPage == kSlotsPage)
+    else if (this->saveScreenPage == Game::SlotsPage)
     {
         this->DrawSlotsPage();
     }
@@ -504,7 +491,7 @@ void Game::SaveSlotsFrame()
     const ButtonState& mouse = this->controls.At(Button::MouseLeft);
     SlotsStep step = SlotsStep::Keys;
 
-    if (this->slotPrompt == kSlotChosen)
+    if (this->slotPrompt == Game::SlotChosen)
     {
         step = SlotsStep::Chosen;
     }
@@ -556,7 +543,7 @@ void Game::SaveSlotsFrame()
         return;
     }
 
-    if (step == SlotsStep::Chosen && this->slotPrompt == kSlotChosen && this->slotsLoad == 0)
+    if (step == SlotsStep::Chosen && this->slotPrompt == Game::SlotChosen && this->slotsLoad == 0)
     {
         this->SaveGame();
         return;
@@ -581,7 +568,7 @@ Game::SlotsStep Game::SlotsMouse()
     i32 prompt = this->slotPrompt;
     const bool inSlots = x < kSlotsRight && x > kSlotsLeft && y < kSlotsBottom && y > kSlotsTop;
 
-    if (prompt == kBrowsing && inSlots)
+    if (prompt == Game::Browsing && inSlots)
     {
         if (click == 1 && mouse.heldFrames != 0)
         {
@@ -591,7 +578,7 @@ Game::SlotsStep Game::SlotsMouse()
 
             if (delta != 0)
             {
-                this->audio.PlaySound(kSlotSound, this->config.soundVolume);
+                this->audio.PlaySound(SoundEffects::RoleSound, this->config.soundVolume);
                 this->saveSlots.ResetActs();
             }
         }
@@ -604,7 +591,7 @@ Game::SlotsStep Game::SlotsMouse()
             {
                 if (!free)
                 {
-                    this->slotPrompt = kOverwriteYes;
+                    this->slotPrompt = Game::OverwriteYes;
                     this->controls.buttons.fill(ButtonState{});
                     return SlotsStep::Done;
                 }
@@ -617,9 +604,9 @@ Game::SlotsStep Game::SlotsMouse()
                 return this->TakeSlot();
             }
 
-            this->slotPrompt = kBrowsing;
-            this->audio.PlaySound(kEmptySlotSound, this->config.soundVolume);
-            prompt = kBrowsing;
+            this->slotPrompt = Game::Browsing;
+            this->audio.PlaySound(SoundEffects::SwapSound, this->config.soundVolume);
+            prompt = Game::Browsing;
         }
 
         if (right.press == 2 && right.heldFrames != 0)
@@ -628,14 +615,14 @@ Game::SlotsStep Game::SlotsMouse()
         }
     }
 
-    if (prompt >= kOverwriteYes)
+    if (prompt >= Game::OverwriteYes)
     {
         const u32 row = kSlotHeight * static_cast<u32>(this->saveSlots.newest % SaveSlots::Visible);
 
         if (x < kAnswersRight && x > kAnswersLeft && y < row + kAnswersBottom && y > row + kAnswersTop)
         {
             const u32 answer = (x - kAnswersLeft) / kAnswerWidth;
-            prompt = static_cast<i32>(answer) + kOverwriteYes;
+            prompt = static_cast<i32>(answer) + Game::OverwriteYes;
             this->slotPrompt = prompt;
 
             if (click != 0 && mouse.heldFrames != 0)
@@ -645,21 +632,21 @@ Game::SlotsStep Game::SlotsMouse()
                     return this->TakeSlot();
                 }
 
-                this->slotPrompt = kBrowsing;
+                this->slotPrompt = Game::Browsing;
                 this->controls.buttons.fill(ButtonState{});
                 return SlotsStep::Done;
             }
 
             if (right.press != 0 && right.heldFrames != 0)
             {
-                this->slotPrompt = kBrowsing;
+                this->slotPrompt = Game::Browsing;
                 this->controls.buttons.fill(ButtonState{});
                 return SlotsStep::Done;
             }
         }
     }
 
-    if (x < static_cast<u32>(Display::Width) && x != 0 && prompt == kBrowsing)
+    if (x < static_cast<u32>(Display::Width) && x != 0 && prompt == Game::Browsing)
     {
         if (y <= kUpArrowBottom)
         {
@@ -692,7 +679,7 @@ Game::SlotsStep Game::SlotsMouse()
 // A slot taken (inline in 0x004070A0): the prompt marks it.
 Game::SlotsStep Game::TakeSlot()
 {
-    this->slotPrompt = kSlotChosen;
+    this->slotPrompt = Game::SlotChosen;
     return SlotsStep::Chosen;
 }
 
@@ -710,7 +697,7 @@ Game::SlotsStep Game::SlotsKeys()
     {
         this->slotMouseBlock = kKeyBlockFrames;
 
-        if (this->slotPrompt == kBrowsing)
+        if (this->slotPrompt == Game::Browsing)
         {
             this->saveSlots.newest += delta;
 
@@ -740,7 +727,7 @@ Game::SlotsStep Game::SlotsKeys()
 
     auto answer = [this](i32 prompt)
     {
-        if (this->slotPrompt >= kOverwriteYes && this->slotPrompt != kSlotChosen)
+        if (this->slotPrompt >= Game::OverwriteYes && this->slotPrompt != Game::SlotChosen)
         {
             this->slotPrompt = prompt;
         }
@@ -748,26 +735,26 @@ Game::SlotsStep Game::SlotsKeys()
 
     if (repeating(Button::Left) || repeating(Button::Up))
     {
-        move(-1, kSlotSound, false, this->downArrowPress);
-        answer(kOverwriteYes);
+        move(-1, SoundEffects::RoleSound, false, this->downArrowPress);
+        answer(Game::OverwriteYes);
     }
 
     if (repeating(Button::Right) || repeating(Button::Down))
     {
-        move(1, kSlotSound, false, this->upArrowPress);
-        answer(kOverwriteNo);
+        move(1, SoundEffects::RoleSound, false, this->upArrowPress);
+        answer(Game::OverwriteNo);
     }
 
     if (repeating(Button::PageUp))
     {
-        move(-SaveSlots::Visible, kPageSound, true, this->upArrowPress);
-        answer(kOverwriteYes);
+        move(-SaveSlots::Visible, SoundEffects::SavePageSound, true, this->upArrowPress);
+        answer(Game::OverwriteYes);
     }
 
     if (repeating(Button::PageDown))
     {
-        move(SaveSlots::Visible, kPageSound, true, this->downArrowPress);
-        answer(kOverwriteNo);
+        move(SaveSlots::Visible, SoundEffects::SavePageSound, true, this->downArrowPress);
+        answer(Game::OverwriteNo);
     }
 
     const ButtonState& space = this->controls.At(Button::Space);
@@ -784,8 +771,8 @@ Game::SlotsStep Game::SlotsKeys()
     {
         if (SaveGames::IsFree(this->config.SaveDirectory(), this->saveSlots.newest))
         {
-            this->audio.PlaySound(kEmptySlotSound, this->config.soundVolume);
-            this->slotPrompt = kBrowsing;
+            this->audio.PlaySound(SoundEffects::SwapSound, this->config.soundVolume);
+            this->slotPrompt = Game::Browsing;
             return SlotsStep::Keys;
         }
 
@@ -794,20 +781,20 @@ Game::SlotsStep Game::SlotsKeys()
 
     switch (this->slotPrompt)
     {
-        case kBrowsing:
+        case Game::Browsing:
             if (!SaveGames::IsFree(this->config.SaveDirectory(), this->saveSlots.newest))
             {
-                this->slotPrompt = kOverwriteYes;
+                this->slotPrompt = Game::OverwriteYes;
                 return SlotsStep::Done;
             }
 
             return this->TakeSlot();
 
-        case kOverwriteYes:
+        case Game::OverwriteYes:
             return this->TakeSlot();
 
-        case kOverwriteNo:
-            this->slotPrompt = kBrowsing;
+        case Game::OverwriteNo:
+            this->slotPrompt = Game::Browsing;
             return SlotsStep::Done;
 
         default:
@@ -822,7 +809,7 @@ void Game::SaveGame()
 {
     this->SaveFameFile();
     this->menu.flags |= Menu::GameSavedFlag;
-    this->slotPrompt = kBrowsing;
+    this->slotPrompt = Game::Browsing;
     const Role& leader = this->state.roles[static_cast<std::size_t>(this->state.playerRole)];
     this->SaveRoleStates(
         static_cast<i16>(static_cast<u32>(leader.x) >> MapHeader::TileShift),
@@ -1055,7 +1042,7 @@ void Game::LoadGame()
 
     view.ResetEffects();
     this->audio.StopMusic();
-    this->slotPrompt = kBrowsing;
+    this->slotPrompt = Game::Browsing;
     std::fill_n(this->drawSurface, static_cast<std::size_t>(Display::Width) * Display::Height, u16{0});
     this->ShowFrame();
     File& maps = this->databases.maps;
@@ -1591,7 +1578,7 @@ void Game::DrawSlotsPage()
             .DrawText(this->drawSurface, kThumbnailX, y + kThumbnailTop, number, color, TextFont::BoldShadow);
     }
 
-    if (this->slotsLoad == 0 && (this->slotPrompt == kOverwriteYes || this->slotPrompt == kOverwriteNo))
+    if (this->slotsLoad == 0 && (this->slotPrompt == Game::OverwriteYes || this->slotPrompt == Game::OverwriteNo))
     {
         int y = kSlotStep * (this->saveSlots.newest % SaveSlots::Visible);
         DrawWindowFrame(

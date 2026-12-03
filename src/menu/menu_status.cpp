@@ -22,9 +22,6 @@ namespace swd3
 namespace
 {
 
-constexpr std::size_t kResistanceSlots = 7;  // the slots whose resistances add up
-constexpr std::size_t kFirstMagicSlot = 7;
-constexpr std::size_t kLastMagicSlot = 8;
 constexpr i32 kMagicScale = -1000;
 constexpr i32 kPercent = 100;
 constexpr i32 kTenth = 10;
@@ -176,7 +173,7 @@ void Menu::StatusCompute()
     add(page.total.attackBonus, page.bonus.attackBonus);
     add(page.total.defenseBonus, page.bonus.defenseBonus);
 
-    for (std::size_t slot = 0; slot < kResistanceSlots; ++slot)
+    for (std::size_t slot = 0; slot < Party::ArmourSlots; ++slot)
     {
         if (const ItemNode* worn = slotOf(slot); worn != nullptr)
         {
@@ -188,7 +185,7 @@ void Menu::StatusCompute()
         }
     }
 
-    for (std::size_t slot = kFirstMagicSlot; slot <= kLastMagicSlot; ++slot)
+    for (std::size_t slot = Party::FirstAccessorySlot; slot <= Party::SecondAccessorySlot; ++slot)
     {
         const ItemNode* worn = slotOf(slot);
 

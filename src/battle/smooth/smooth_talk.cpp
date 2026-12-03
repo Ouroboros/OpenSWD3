@@ -475,7 +475,7 @@ void TalkFrame::DrawWindowAdvance(TalkWindow& window, Surface& surface, u16* pix
 
         const u16 code = word(cursor);
 
-        if (code == kTextEnd)
+        if (code == ScriptText::End)
         {
             flush();
 
@@ -504,7 +504,7 @@ void TalkFrame::DrawWindowAdvance(TalkWindow& window, Surface& surface, u16* pix
 
         const int after = x + column;
 
-        if (unit * after > window.width || code == kNewLine)
+        if (unit * after > window.width || code == ScriptText::NewLine)
         {
             flush();
 
@@ -517,10 +517,10 @@ void TalkFrame::DrawWindowAdvance(TalkWindow& window, Surface& surface, u16* pix
                     regions.flags |= ClickRegions::TalkChoices;
                 }
 
-                if (word(cursor) == kNewLine)
+                if (word(cursor) == ScriptText::NewLine)
                 {
-                    window.typed = consumed + kCodeBytes + window.page;
-                    consumed += kCodeBytes;
+                    window.typed = consumed + ScriptText::CodeBytes + window.page;
+                    consumed += ScriptText::CodeBytes;
                 }
 
                 if (window.shownAt == 0)
@@ -542,10 +542,10 @@ void TalkFrame::DrawWindowAdvance(TalkWindow& window, Surface& surface, u16* pix
             shown.clear();
             ++line;
 
-            if (code == kNewLine)
+            if (code == ScriptText::NewLine)
             {
-                cursor += kCodeBytes;
-                consumed += kCodeBytes;
+                cursor += ScriptText::CodeBytes;
+                consumed += ScriptText::CodeBytes;
             }
 
             if (firstLine == 0)
@@ -558,21 +558,21 @@ void TalkFrame::DrawWindowAdvance(TalkWindow& window, Surface& surface, u16* pix
 
         switch (code)
         {
-            case kLine:
+            case ScriptText::Line:
                 if (reached >= window.typed)
                 {
                     flush();
                     window.page += static_cast<std::size_t>(firstLine);
-                    window.typed += kCodeBytes;
+                    window.typed += ScriptText::CodeBytes;
                     done = true;
                     break;
                 }
 
-                cursor += kCodeBytes;
-                consumed += kCodeBytes;
+                cursor += ScriptText::CodeBytes;
+                consumed += ScriptText::CodeBytes;
                 break;
 
-            case kPage:
+            case ScriptText::Page:
                 flush();
 
                 if (!regions.regions.empty())
@@ -580,8 +580,8 @@ void TalkFrame::DrawWindowAdvance(TalkWindow& window, Surface& surface, u16* pix
                     regions.flags |= ClickRegions::TalkChoices;
                 }
 
-                window.typed = consumed + kCodeBytes + window.page;
-                consumed += kCodeBytes;
+                window.typed = consumed + ScriptText::CodeBytes + window.page;
+                consumed += ScriptText::CodeBytes;
 
                 if (window.shownAt == 0)
                 {
@@ -598,11 +598,11 @@ void TalkFrame::DrawWindowAdvance(TalkWindow& window, Surface& surface, u16* pix
                 done = true;
                 break;
 
-            case kSpeed:
+            case ScriptText::Speed:
             {
-                const auto digit = static_cast<u8>(byte(cursor + kCodeBytes) - '0');
-                cursor += kCodeDigitBytes;
-                consumed += kCodeDigitBytes;
+                const auto digit = static_cast<u8>(byte(cursor + ScriptText::CodeBytes) - '0');
+                cursor += ScriptText::CodeDigitBytes;
+                consumed += ScriptText::CodeDigitBytes;
                 window.speed = static_cast<u16>(Talk::SpeedScale * (owner.config.textSpeed + digit));
 
                 if ((window.flags & TalkWindow::Skipping) != 0)
@@ -613,24 +613,24 @@ void TalkFrame::DrawWindowAdvance(TalkWindow& window, Surface& surface, u16* pix
                 break;
             }
 
-            case kColor:
-            case kSwappedShadeCode:
-            case kStyle:
+            case ScriptText::Color:
+            case ScriptText::SwappedShade:
+            case ScriptText::Style:
             {
-                cursor += kCodeDigitBytes;
-                consumed += kCodeDigitBytes;
+                cursor += ScriptText::CodeDigitBytes;
+                consumed += ScriptText::CodeDigitBytes;
                 flush();
                 const int digit = byte(cursor - 1) - '0';
                 x = after;
                 column = 0;
                 shown.clear();
 
-                if (code == kColor)
+                if (code == ScriptText::Color)
                 {
                     color = digit;
                     shade = digit;
                 }
-                else if (code == kSwappedShadeCode)
+                else if (code == ScriptText::SwappedShade)
                 {
                     shade = digit;
                 }
@@ -642,13 +642,13 @@ void TalkFrame::DrawWindowAdvance(TalkWindow& window, Surface& surface, u16* pix
                 break;
             }
 
-            case kChoice:
-            case kChoiceSeen:
+            case ScriptText::Choice:
+            case ScriptText::ChoiceSeen:
             {
                 window.flags |= TalkWindow::Choices;
                 ++choiceIndex;
                 flush();
-                std::size_t at = cursor + kCodeBytes;
+                std::size_t at = cursor + ScriptText::CodeBytes;
                 std::string label;
 
                 while (byte(at) != '.' && at < text.size())
@@ -658,7 +658,7 @@ void TalkFrame::DrawWindowAdvance(TalkWindow& window, Surface& surface, u16* pix
                 }
 
                 count = static_cast<int>(label.size());
-                consumed += kCodeBytes + label.size() + 1;
+                consumed += ScriptText::CodeBytes + label.size() + 1;
                 cursor = at + 1;
                 const int labelX = after * unit;
 
@@ -691,7 +691,7 @@ void TalkFrame::DrawWindowAdvance(TalkWindow& window, Surface& surface, u16* pix
                 column = 0;
                 shown.clear();
 
-                if (word(codeAt) == kChoice)
+                if (word(codeAt) == ScriptText::Choice)
                 {
                     ClickRegion region;
                     region.unk00 = 1;
@@ -702,14 +702,14 @@ void TalkFrame::DrawWindowAdvance(TalkWindow& window, Surface& surface, u16* pix
                     regions.regions.push_back(region);
                 }
 
-                setWord(codeAt, kChoiceSeen);
+                setWord(codeAt, ScriptText::ChoiceSeen);
                 break;
             }
 
-            case kSound:
-            case kSoundSeen:
+            case ScriptText::Sound:
+            case ScriptText::SoundSeen:
             {
-                std::size_t at = cursor + kCodeBytes;
+                std::size_t at = cursor + ScriptText::CodeBytes;
                 std::string number;
 
                 while (byte(at) != '.' && at < text.size())
@@ -722,22 +722,22 @@ void TalkFrame::DrawWindowAdvance(TalkWindow& window, Surface& surface, u16* pix
                 cursor = at + 1;
                 Talk::ParseNumber(number, count);
 
-                if (word(codeAt) == kSound)
+                if (word(codeAt) == ScriptText::Sound)
                 {
                     owner.audio.PlaySound(kChoiceSound, owner.config.soundVolume);
                 }
 
-                setWord(codeAt, kSoundSeen);
+                setWord(codeAt, ScriptText::SoundSeen);
                 break;
             }
 
-            case kKey:
-            case kKeySeen:
+            case ScriptText::Key:
+            case ScriptText::KeySeen:
                 window.speed = 0;
                 window.delay = 0;
-                cursor += kCodeBytes;
+                cursor += ScriptText::CodeBytes;
                 window.flags |= TalkWindow::Skipping;
-                consumed += kCodeBytes;
+                consumed += ScriptText::CodeBytes;
                 break;
 
             default:

@@ -101,7 +101,7 @@ void TurnFrame::DrawVictoryPanelAdvance(Scene& scene)
     {
         game.audio.StopMusic();
         game.audio.StopAllSounds();
-        game.audio.PlaySound(BattleState::VictorySound, game.config.soundVolume);
+        game.audio.PlaySound(SoundEffects::VictorySound, game.config.soundVolume);
 
         for (u32 index = 0; index < battle.enemyCount; ++index)
         {
@@ -312,7 +312,7 @@ void TurnFrame::DrawLearnedBoxAdvance(std::u8string_view line, bool sound, Scene
 
     if (sound && messages.panelHeight == 0)
     {
-        game.audio.PlaySound(BattleState::LearnedSound, game.config.soundVolume);
+        game.audio.PlaySound(SoundEffects::LearnedSound, game.config.soundVolume);
     }
 
     const auto role = static_cast<std::size_t>(battle.partyRoles[battle.levelUpRole]);

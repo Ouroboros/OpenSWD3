@@ -22,7 +22,6 @@ namespace
 
 constexpr i32 kRepeatAfter = 7;  // frames a key slot is held before it repeats
 
-constexpr int kMenuSound = 0xBB;
 constexpr int kSlideMaximum = 0x320;
 constexpr int kTabGlowMaximum = 0x10;
 constexpr int kTabGlowMinimum = 6;
@@ -183,7 +182,7 @@ void Menu::Run()
                 this->Open(Menu::FirstPageMode, Menu::MainCode);
             }
 
-            owner.audio.PlaySound(kMenuSound, owner.config.soundVolume);
+            owner.audio.PlaySound(SoundEffects::MenuSound, owner.config.soundVolume);
         }
 
         if (menu == Game::TitleScreenMenu || menu == Game::NameEntryMenu)

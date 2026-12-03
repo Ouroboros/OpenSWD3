@@ -65,6 +65,24 @@ struct RoleBattleBlock
 class Party
 {
 public:
+    // The eleven equipment slots of a role (within SlotsPerRole).
+    enum EquipSlot : std::size_t
+    {
+        WeaponSlot = 0,
+        HeadSlot = 1,
+        BodySlot = 2,
+        HandSlot = 3,
+        FootSlot = 4,
+        FirstOrnamentSlot = 5,
+        SecondOrnamentSlot = 6,
+        ArmourSlots = 7,         // slots below it give the bonus words and resistances
+        FirstAccessorySlot = 7,  // battle accessory/talisman slots
+        SecondAccessorySlot = 8,
+        ResistanceSlots = 9,  // slots below it show resistances on the equip screen
+        FirstEscortSlot = 9,  // escort/guard slots (no resistances)
+        SecondEscortSlot = 0xA,
+    };
+
     // swd32.exe 0x0049E344: the object kind of each equipment slot (the kinds match in all of their bits).
     static constexpr std::array<u32, 11> SlotKinds =
         {0x100, 0x10000200, 0x40000200, 0x20000200, 0x80000200, 0x400, 0x400, 0x40, 0x40, 0x800, 0x800};

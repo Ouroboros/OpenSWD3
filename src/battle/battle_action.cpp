@@ -28,8 +28,6 @@ constexpr u16 kAbsorbShown = 0x1E;  // and after a successful one
 constexpr u16 kAbsorbMessage = 2;
 constexpr i16 kKnownAbsorbs = 0x14;
 constexpr u16 kGuardedAct = 0x1C;
-constexpr u16 kSucceededSound = 0x117;
-constexpr u16 kFailedSound = 0x116;
 constexpr int kNoticeX = 0x118;
 constexpr int kNoticeY = 0xA;
 constexpr i16 kAbsorbFrames = 0x28;
@@ -59,24 +57,18 @@ constexpr u16 kPoseAct = 0x7FFF;
 constexpr u16 kPoseDone = 2;
 constexpr int kTimingX = 0x140;  // RoleActionFrame command 0x1A: the timing bar
 constexpr int kTimingY = 0xC8;
-constexpr u16 kTimingSound = 0x2C;
 constexpr u32 kLowWord = 0xFFFF;
 constexpr u32 kHighWord = 0xFFFF0000;
 constexpr u16 kTimingStart = 1;
 constexpr int kTimerSeconds = 5;
-constexpr int kTimerFlag = 0x4B;
-constexpr int kTimerDefeatFlag = 0x4A;
-constexpr u16 kTimerSound = 0x2E;
 constexpr u16 kMaxEscorts = 2;
 constexpr i8 kListGlowOn = static_cast<i8>(0x80);
 constexpr i16 kFadeWord = 8;
-constexpr u16 kGaugeFullSound = 0x2C;  // RoleFrame
 constexpr i16 kSkillNameFrames = 0x28;
 constexpr u16 kRetreatLevel = 0xC8;
 constexpr i16 kRetreatFrames = 0x1E;
 constexpr std::u8string_view kRetreatFailed = u8"撤退失敗!!";  // swd32.exe 0x004A7808
 constexpr std::u8string_view kRetreated = u8"撤退成功!!";      // swd32.exe 0x004A77FC
-constexpr u16 kRetreatFailedSound = 0x8C;
 
 }  // namespace
 
@@ -754,7 +746,10 @@ int Game::AbsorbFrame(BattleRole& unit, int target)
         }
 
         const bool succeeded = battle.absorbSucceeded == 1;
-        this->audio.PlaySound(succeeded ? kSucceededSound : kFailedSound, this->config.soundVolume);
+        this->audio.PlaySound(
+            succeeded ? SoundEffects::SucceededSound : SoundEffects::FailedSound,
+            this->config.soundVolume
+        );
         this->battleMessages
             .Add(kNoticeX, kNoticeY, kAbsorbFrames, succeeded ? kAbsorbSucceeded : kAbsorbFailed, kNoticeFlags);
         battle.unk53BF94 = 0;
@@ -1033,7 +1028,7 @@ int Game::StealFrame(BattleRole& unit, int target)
         this->database.LoadObject(battle.lastObject, stolen);
         this->database.FreeDescription(battle.lastObject);
         const std::string name = ObjectName(battle.lastObject);
-        this->audio.PlaySound(kSucceededSound, this->config.soundVolume);
+        this->audio.PlaySound(SoundEffects::SucceededSound, this->config.soundVolume);
         this->battleMessages.AddFormatted(
             kNoticeX,
             kNoticeY,
@@ -1045,7 +1040,7 @@ int Game::StealFrame(BattleRole& unit, int target)
     }
     else
     {
-        this->audio.PlaySound(kFailedSound, this->config.soundVolume);
+        this->audio.PlaySound(SoundEffects::FailedSound, this->config.soundVolume);
         this->battleMessages.Add(
             kNoticeX,
             kNoticeY,
@@ -1222,7 +1217,7 @@ int Game::TimingAttackFrame(BattleRole& unit, int target)
             if (hud.timingHit != 0)
             {
                 hud.timingHit = 0;
-                this->audio.PlaySound(kTimingSound, this->config.soundVolume);
+                this->audio.PlaySound(SoundEffects::GaugeReadySound, this->config.soundVolume);
                 unit.ClearStatus(BattleUnit::Held);
             }
             else
@@ -1341,9 +1336,9 @@ int Game::TimerAttackFrame(BattleRole& unit, int target)
         this->battleHud.ResetEffectAt();
     }
 
-    if (this->state.GameFlag(kTimerFlag))
+    if (this->state.GameFlag(GameState::SecondTimerExpired))
     {
-        this->state.ClearGameFlag(kTimerFlag);
+        this->state.ClearGameFlag(GameState::SecondTimerExpired);
         battle.timerAttack = 0;
         battle.unk53BF58 = 0;
         battle.darkenUnit = -1;
@@ -1355,7 +1350,7 @@ int Game::TimerAttackFrame(BattleRole& unit, int target)
         return 0;
     }
 
-    this->audio.PlaySound(kTimerSound, this->config.soundVolume);
+    this->audio.PlaySound(SoundEffects::MoveSound, this->config.soundVolume);
     this->battleHud.ResetEffectAt();
     battle.timerAttack = BattleState::TimerStarted;
     battle.unk53BF58 = 1;
@@ -1366,7 +1361,7 @@ int Game::TimerAttackFrame(BattleRole& unit, int target)
 
     if (battle.unk53AF68 == 0 && enemy.Damage(services, battle.hitDamage, 0, 0) == 1)
     {
-        this->state.ClearGameFlag(kTimerDefeatFlag);
+        this->state.ClearGameFlag(GameState::SecondTimer);
         this->RoleDefeated(target);
         battle.hitDamage = 0;
         battle.timerAttack = 0;
@@ -1451,7 +1446,7 @@ int Game::RoleFrame(int role)
             }
             else
             {
-                this->audio.PlaySound(kGaugeFullSound, this->config.soundVolume);
+                this->audio.PlaySound(SoundEffects::GaugeReadySound, this->config.soundVolume);
                 auto free = std::find(battle.roleOrder.begin(), battle.roleOrder.end(), 0);
 
                 if (free != battle.roleOrder.end())
@@ -2124,7 +2119,7 @@ void Game::RoleRetreatFrame(BattleRole& unit, int role)
                     this->battleMessages.Add(kNoticeX, kNoticeY, kRetreatFrames, kRetreatFailed, kNoticeFlags);
                 }
 
-                this->audio.PlaySound(kRetreatFailedSound, this->config.soundVolume);
+                this->audio.PlaySound(SoundEffects::RefusedSound, this->config.soundVolume);
                 battle.unk53BF1C = 0;
                 battle.sweptUnits = 1;
                 battle.levelUpFrames = 0;

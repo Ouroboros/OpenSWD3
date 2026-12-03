@@ -298,7 +298,6 @@ public:
     static constexpr i32 FlightDoubling = 0x20;
     static constexpr i32 FlightGrowth = 0x30;
     static constexpr int Arrived = -1;
-    static constexpr u16 DefeatSound = 0x31;
     static constexpr i32 DrainTint = 5;
     static constexpr u16 StripFlags = ParticleEffect::WithinRange | ParticleEffect::Mixed;
 

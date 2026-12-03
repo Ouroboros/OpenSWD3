@@ -3804,7 +3804,7 @@ int UnitFrame::DefeatHopAdvance(BattleServices& services, const Picture& picture
     if (unit.glowLevel == 0)
     {
         const u16 sound = unit.castAct.view;
-        unit.standAct.view = BattleUnit::DefeatSound;
+        unit.standAct.view = SoundEffects::DefeatSound;
         services.audio.PlaySound(sound, services.config.soundVolume);
     }
 
@@ -4200,7 +4200,7 @@ int UnitFrame::DefeatZoomAdvance(BattleServices& services, const Picture& pictur
 
     if (unit.glowLevel == 0)
     {
-        services.audio.PlaySound(BattleUnit::DefeatSound, services.config.soundVolume);
+        services.audio.PlaySound(SoundEffects::DefeatSound, services.config.soundVolume);
     }
 
     ScenePainter painter(services, scene);
@@ -4295,10 +4295,10 @@ int UnitFrame::DefeatBurstAdvance(BattleServices& services, const Picture& pictu
 
         if (unit.defeatPose == BattleUnit::BurstPose)
         {
-            unit.castAct.view = BattleUnit::DefeatSound;
+            unit.castAct.view = SoundEffects::DefeatSound;
         }
 
-        services.audio.PlaySound(BattleUnit::DefeatSound, services.config.soundVolume);
+        services.audio.PlaySound(SoundEffects::DefeatSound, services.config.soundVolume);
         unit.glowLevel = 1;
     }
 
@@ -4391,7 +4391,7 @@ int UnitFrame::DefeatParticlesAdvance(BattleServices& services, const Picture& p
         effect.tintGreen = kStripTint;
         effect.tintBlue = kStripTint;
         services.state.projector.SetScreen(Display::Width, Display::Height);
-        services.audio.PlaySound(BattleUnit::DefeatSound, services.config.soundVolume);
+        services.audio.PlaySound(SoundEffects::DefeatSound, services.config.soundVolume);
         unit.glowLevel = kParticlesStarted;
     }
 
@@ -4443,7 +4443,7 @@ int UnitFrame::DefeatProjectedAdvance(BattleServices& services, const Picture& p
 
         projected.pixels = unit.projectedPixels;
         const u16 sound = unit.castAct.view;
-        unit.standAct.view = BattleUnit::DefeatSound;
+        unit.standAct.view = SoundEffects::DefeatSound;
         services.audio.PlaySound(sound, services.config.soundVolume);
     }
 

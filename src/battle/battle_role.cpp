@@ -101,14 +101,9 @@ constexpr u16 kStealRoll = 10;          // the roll is 0..9 less one per kStealS
 constexpr u16 kStealShare = 25;
 constexpr u16 kSureSteal = 100;  // a proficiency of 100 or more always steals
 
-// UseSelectedItem: bits of the item's object.
-constexpr u16 kMultiUse = 0x400;  // ObjectData::useKind: the item has uses in the low byte
-constexpr u16 kUsesMask = 0xFF;
-
 // CancelCommand and AddFury.
 constexpr i32 kFuryFull = 0x38;
 constexpr double kFuryScale = 47.0;  // swd32.exe 0x00499D40
-constexpr u16 kFurySound = 0xBC;
 
 // Regenerate: the gains show 6 frames apart.
 constexpr u16 kRegenerateDelay = 6;
@@ -133,16 +128,11 @@ constexpr u16 kLastSkillType = 0x1E;
 constexpr u16 kShownObject = 0x8000;  // ListObject flags
 constexpr u16 kCostlyObject = 0x4000;
 constexpr u16 kNoSkill = 0xFFFF;
-constexpr u16 kFixedCostBit = 0x800;
 constexpr u16 kFixedCost = 1000;
 constexpr u16 kNoSkillChosen = 0xFFFF;
-constexpr u32 kOffensiveKind = 8;
-constexpr u16 kItemCostBit = 0x800;  // ObjectData::costBits: the low 11 bits name an object the skill takes
-constexpr u16 kItemCostMask = 0x7FF;
 constexpr i16 kRefusalFrames = 0x14;
 constexpr std::u8string_view kNoObjectEffect = u8"%d物品特效號碼沒設";  // swd32.exe 0x004A7CDC
 constexpr u32 kNoObjectActLine = 0x926;
-constexpr u32 kSeparateKind = 0x800;  // ObjectData::kind: the object plays its own act (UnkCommandFlag1000)
 constexpr u16 kThrownChoice = 2;
 constexpr u16 kOtherThrowChoice = 3;
 constexpr int kUnk1FScale = 4;           // Unk1F: unk29A4 is 4 percent of the proficiency and 1
@@ -350,7 +340,7 @@ void BattleRole::ApplyEquipment(
         const ItemNode& item = *slots[slot];
         const ObjectData& stats = item.record.data;
 
-        if (slot == BattleRole::WeaponSlot)
+        if (slot == Party::WeaponSlot)
         {
             this->weapon = item.record;
             this->weaponId = item.id;
@@ -380,9 +370,9 @@ void BattleRole::ApplyEquipment(
             record.defenseBonus = static_cast<u16>(record.defenseBonus + stats.enduranceUp);
         }
 
-        if (slot == BattleRole::FirstAccessorySlot || slot == BattleRole::SecondAccessorySlot)
+        if (slot == Party::FirstAccessorySlot || slot == Party::SecondAccessorySlot)
         {
-            ObjectRecord& accessory = this->accessories[slot - BattleRole::FirstAccessorySlot];
+            ObjectRecord& accessory = this->accessories[slot - Party::FirstAccessorySlot];
             accessory = item.record;
 
             if (item.id != ItemNode::Empty)
@@ -392,14 +382,14 @@ void BattleRole::ApplyEquipment(
 
             this->ApplyAccessory(accessory, proficiency);
         }
-        else if (slot != BattleRole::NoResistanceSlotA && slot != BattleRole::NoResistanceSlotB)
+        else if (slot != Party::FirstEscortSlot && slot != Party::SecondEscortSlot)
         {
             for (std::size_t element = 0; element < record.resistances.size(); ++element)
             {
                 record.resistances[element] = static_cast<u8>(record.resistances[element] + stats.resistances[element]);
             }
 
-            if (slot < BattleRole::ArmourSlots && stats.useKind == 0)
+            if (slot < Party::ArmourSlots && stats.useKind == 0)
             {
                 this->bonusA = static_cast<u16>(this->bonusA + stats.hitPointsUp);
                 this->bonusB = static_cast<u16>(this->bonusB + stats.spiritUp);
@@ -990,8 +980,8 @@ int BattleRole::LeapSpellFrame(BattleServices& services, BattleUnit& target)
 }
 
 // swd32.exe 0x00470E20: the selected item used up: 0 when none is selected or it is not in the list, otherwise its id
-// (usedItem; 0 for an item with ObjectData::ListedCostBit). A multi-use item (kMultiUse, uses in the low byte) loses a
-// use and is spent only with its last; a spent item that is not kept (ObjectData::ReusableKind without
+// (usedItem; 0 for an item with ObjectData::ListedCostBit). A multi-use item (ObjectData::MultiUseBit, uses in the low
+// byte) loses a use and is spent only with its last; a spent item that is not kept (ObjectData::ReusableKind without
 // ObjectData::RefinedKind) loses a count (else a pending count) and workCount, and the selection is cleared; an item
 // left with no count is freed from the list. The original then reads the flag of the item before it (of the list head
 // for the first item, past it).
@@ -1035,10 +1025,10 @@ u16 BattleRole::UseSelectedItem()
     const u16 uses = data.useKind;
     bool spent = true;
 
-    if ((uses & kMultiUse) != 0 && (uses & kUsesMask) != 0)
+    if ((uses & ObjectData::MultiUseBit) != 0 && (uses & ObjectData::UsesMask) != 0)
     {
-        data.useKind = static_cast<u16>((uses & ~kUsesMask) | ((uses & kUsesMask) - 1));
-        spent = (uses & kUsesMask) == 1;
+        data.useKind = static_cast<u16>((uses & ~ObjectData::UsesMask) | ((uses & ObjectData::UsesMask) - 1));
+        spent = (uses & ObjectData::UsesMask) == 1;
     }
 
     if (spent && ((data.kind & ObjectData::ReusableKind) == 0 || (data.kind & ObjectData::RefinedKind) != 0))
@@ -1136,8 +1126,8 @@ void BattleRole::CancelCommand()
 
 // swd32.exe 0x00482DA0: the fury gauge (roleBlock[0], full at kFuryFull) raised by `damage` taken: -1 fills it, 0
 // empties it; otherwise, below full, by damage / maximum hit points * 47 (a whole hit point or more fills it), the
-// damage carried while that is 0 (with the original's double compare it never is). Full plays kFurySound. Not for a
-// forced unit.
+// damage carried while that is 0 (with the original's double compare it never is). Full plays SoundEffects::FurySound.
+// Not for a forced unit.
 void BattleRole::AddFury(BattleServices& services, int damage)
 {
     if (this->autoControl == 1 || this->guestControl == 1)
@@ -1194,7 +1184,7 @@ void BattleRole::AddFury(BattleServices& services, int damage)
     if (fury >= kFuryFull)
     {
         fury = kFuryFull;
-        services.audio.PlaySound(kFurySound, services.config.soundVolume);
+        services.audio.PlaySound(SoundEffects::FurySound, services.config.soundVolume);
     }
 }
 
@@ -1853,9 +1843,9 @@ int BattleRole::ThrowableObject(int throwable, int index, std::string& name, u16
 
 // swd32.exe 0x00470180: the `index`th skill of `category` (0..2) usable by roles bit 0 or 2, of `type` 0 (unk52
 // kFirstSkillType..kLastSkillType) or 1 (kSkillType1): its name and `cost` (unk40 with bit 15: the low 15 bits; with
-// ObjectData::StaminaCostBit: the low 14 with kShownObject; with kFixedCostBit: kFixedCost; type 1: 1; otherwise kept),
-// and the element icon of its skill script (SkillElements by its resistance). Past the end `cost` and the result are
-// 0xFFFF. Other types give cost 0 and the icon of element 0.
+// ObjectData::StaminaCostBit: the low 14 with kShownObject; with ObjectData::ItemCostBit: kFixedCost; type 1: 1;
+// otherwise kept), and the element icon of its skill script (SkillElements by its resistance). Past the end `cost` and
+// the result are 0xFFFF. Other types give cost 0 and the icon of element 0.
 u16 BattleRole::ListSkill(Database& database, int category, int type, int index, std::string& name, u16& cost)
 {
     const u32 kinds = BattleRole::CategoryKinds(category, kSkillCategories);
@@ -1918,7 +1908,7 @@ u16 BattleRole::ListSkill(Database& database, int category, int type, int index,
             cost = static_cast<u16>((bits & ObjectData::StaminaCostMask) | kShownObject);
         }
 
-        if ((bits & kFixedCostBit) != 0)
+        if ((bits & ObjectData::ItemCostBit) != 0)
         {
             cost = kFixedCost;
         }
@@ -2082,7 +2072,8 @@ u16 BattleRole::SelectSkill(Database& database, int category, int type, int inde
         }
 
         const bool offensive =
-            ((kinds & kOffensiveKind) != 0 && (data.kind & kOffensiveKind) != 0) || (kinds & kCategory0) != 0;
+            ((kinds & ObjectData::OffensiveKind) != 0 && (data.kind & ObjectData::OffensiveKind) != 0) ||
+            (kinds & kCategory0) != 0;
         return offensive ? 1 : 0;
     }
 
@@ -2091,10 +2082,10 @@ u16 BattleRole::SelectSkill(Database& database, int category, int type, int inde
 
 // swd32.exe 0x00470380: whether the role can pay for the `index`th skill of `category` (unk52
 // kFirstSkillType..kLastSkillType; 0 for index 0 or past the end). Its unk40 sets the cost: bit 15 the spirit
-// (unk2F10, no item chosen), ObjectData::StaminaCostBit the stamina (unk2F12, no item chosen), kItemCostBit an object
-// (unk2F10 its id, which must be in the inventory with some left: it becomes the chosen item). Costs the skill does not
-// set keep their last values (as in the original). A shortfall shows kNotEnoughItems, kNotEnoughSpirit or
-// kNotEnoughStamina with SoundEffects::RefusedSound when no message is up.
+// (unk2F10, no item chosen), ObjectData::StaminaCostBit the stamina (unk2F12, no item chosen), ObjectData::ItemCostBit
+// an object (unk2F10 its id, which must be in the inventory with some left: it becomes the chosen item). Costs the
+// skill does not set keep their last values (as in the original). A shortfall shows kNotEnoughItems, kNotEnoughSpirit
+// or kNotEnoughStamina with SoundEffects::RefusedSound when no message is up.
 int BattleRole::CanPaySkill(BattleServices& services, int category, int index)
 {
     const u32 kinds = BattleRole::CategoryKinds(category, kSkillCategories);
@@ -2157,9 +2148,9 @@ int BattleRole::CanPaySkill(BattleServices& services, int category, int index)
         this->staminaCost = static_cast<u16>(cost & ObjectData::StaminaCostMask);
     }
 
-    if ((cost & kItemCostBit) != 0)
+    if ((cost & ObjectData::ItemCostBit) != 0)
     {
-        this->unk2F10 = static_cast<u16>(cost & kItemCostMask);
+        this->unk2F10 = static_cast<u16>(cost & ObjectData::ItemCostMask);
         this->ShowAllItems();
 
         while (true)
@@ -2218,11 +2209,11 @@ int BattleRole::CanPaySkill(BattleServices& services, int category, int index)
 // bytes of the skill name cleared, the used item 0; UnkCommandFlag4000 set and the object chosen. A listed object of
 // category 4 loads its unk3E script, unk29A4 its unk24 (1). Otherwise its actionKind script (unk3E without one); a
 // spirit or stamina cost (unk2F10, unk2F12) above the role's gives 0. The heals as SelectSkill; `act` the cast act (a
-// maintenance assert "%d物品特效號碼沒設" with the object's id when it has none); an object of kind kSeparateKind sets
-// UnkCommandFlag1000 with its unk50 as the used item. `kind` 1 for category 0 or a shared kind bit 8; category 5
-// (throwing) 2 for BattleState::ThrownObject with UnkCommandFlag2000, 3 for another object without it. The object's
-// taken count rises unless it is of kind bit ObjectData::ReusableKind (without kind bit kThrowKind) or of category 3. 0
-// past the end or for index 0.
+// maintenance assert "%d物品特效號碼沒設" with the object's id when it has none); an object of kind
+// ObjectData::Absorbable sets UnkCommandFlag1000 with its unk50 as the used item. `kind` 1 for category 0 or a shared
+// kind bit 8; category 5 (throwing) 2 for BattleState::ThrownObject with UnkCommandFlag2000, 3 for another object
+// without it. The object's taken count rises unless it is of kind bit ObjectData::ReusableKind (without kind bit
+// kThrowKind) or of category 3. 0 past the end or for index 0.
 int BattleRole::SelectObject(Database& database, ErrorReporter& reporter, int category, int index, u32& act, u16& kind)
 {
     const u32 kinds = BattleRole::CategoryKinds(category, kObjectCategories);
@@ -2314,13 +2305,13 @@ int BattleRole::SelectObject(Database& database, ErrorReporter& reporter, int ca
             MaintenanceAssert(reporter, kNoObjectEffect, node->id, kManroleFile, kNoObjectActLine);
         }
 
-        if ((data.kind & kSeparateKind) != 0)
+        if ((data.kind & ObjectData::Absorbable) != 0)
         {
             this->commandFlags = static_cast<u16>(this->commandFlags | BattleUnit::UnkCommandFlag1000);
             this->usedItem = data.act;
         }
 
-        if ((kinds & kOffensiveKind) != 0 && (data.kind & kOffensiveKind) != 0)
+        if ((kinds & ObjectData::OffensiveKind) != 0 && (data.kind & ObjectData::OffensiveKind) != 0)
         {
             kind = 1;
         }

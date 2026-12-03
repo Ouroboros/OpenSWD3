@@ -570,7 +570,7 @@ bool Talk::OpenDialog(EventRun& run)
     this->AppendWindow(std::move(window));
     std::size_t at = run.cursor + kOpcodeBytes;
 
-    while (at < script.size() && TextWord(script, at) != kTextEnd)
+    while (at < script.size() && TextWord(script, at) != ScriptText::End)
     {
         ++at;
     }
@@ -596,7 +596,6 @@ bool Talk::MoveRoles(EventRun& run)
     Game& owner = this->game;
     GameState& state = owner.state;
     const Role& player = state.roles[static_cast<std::size_t>(state.playerRole)];
-    constexpr u16 kCountMask = 0x3FFF;
     constexpr u16 kSent = 0x4000;  // the moves were started
     constexpr std::size_t kCountWord = kFirstOperand;
     constexpr std::size_t kEntriesAt = kCountWord + 1;
@@ -609,7 +608,7 @@ bool Talk::MoveRoles(EventRun& run)
     constexpr std::size_t kActingWords = 6;  // and the act, action and direction
     const u16 header = this->Word(run, kCountWord);
     const std::size_t entry = run.code == EventCommand::MoveRoles ? kTileWords : kActingWords;
-    const u32 count = header & kCountMask;
+    const u32 count = header & Talk::MoveCountMask;
 
     if ((header & kSent) == 0)
     {
@@ -710,7 +709,7 @@ bool Talk::MoveRoles(EventRun& run)
         return false;
     }
 
-    this->SetWord(run, kCountWord, static_cast<u16>(header & kCountMask));
+    this->SetWord(run, kCountWord, static_cast<u16>(header & Talk::MoveCountMask));
     run.valueA = static_cast<i32>(kWordBytes * entry);
     this->Advance(run, static_cast<int>(kWordBytes * (kEntriesAt + count * entry)));
     return true;

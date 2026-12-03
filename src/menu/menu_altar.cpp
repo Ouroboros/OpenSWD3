@@ -24,7 +24,6 @@ namespace swd3
 namespace
 {
 
-constexpr int kEastAltarFlag = 0x1BA9;  // the east altar is open
 constexpr int kLastTab = 2;
 constexpr int kTooHighLevels = 9;  // a result this many levels above the first role is refused
 constexpr u16 kDefaultResult = 0x65;
@@ -49,10 +48,6 @@ constexpr i32 kMorphBackground = 0x46;
 constexpr i32 kFaceLeaveAction = 3;
 constexpr i32 kAltarAct = 0x232C;
 constexpr i32 kMorphFrameAction = 0x4E;
-constexpr u16 kOpenSound = 0x136;
-constexpr u16 kSwitchSound = 0x107;
-constexpr u16 kMorphSound = 0xB7;
-constexpr u16 kDoneSound = 0x208;
 
 // The morph (AltarMorph): the counter runs from -40.
 constexpr i32 kMorphStart = -0x28;
@@ -269,7 +264,7 @@ void Menu::AltarEnter()
     CountShown(altar.firstShown, altar.shown, AltarPage::Rows);
     altar.slotA.id = ItemNode::Empty;
     altar.slotB.id = ItemNode::Empty;
-    owner.audio.PlaySound(kOpenSound, owner.config.soundVolume);
+    owner.audio.PlaySound(SoundEffects::AltarOpenSound, owner.config.soundVolume);
     altar.columnsA.assign(AltarPage::MorphColumns, 0);
     altar.columnsB.assign(AltarPage::MorphColumns, 0);
     altar.rowsA.assign(AltarPage::MorphRows, 0);
@@ -637,14 +632,14 @@ void Menu::AltarChooseEast(bool soundFirst)
 
     if (soundFirst && altar.chosen != 0)
     {
-        owner.audio.PlaySound(kSwitchSound, owner.config.soundVolume);
+        owner.audio.PlaySound(SoundEffects::RoleSound, owner.config.soundVolume);
     }
 
-    if (owner.state.GameFlag(kEastAltarFlag) && (altar.tooHigh & AltarPage::EastTooHigh) == 0)
+    if (owner.state.GameFlag(GameState::EastAltar) && (altar.tooHigh & AltarPage::EastTooHigh) == 0)
     {
         if (!soundFirst && altar.chosen != 0)
         {
-            owner.audio.PlaySound(kSwitchSound, owner.config.soundVolume);
+            owner.audio.PlaySound(SoundEffects::RoleSound, owner.config.soundVolume);
         }
 
         altar.chosen = 0;
@@ -659,7 +654,7 @@ void Menu::AltarChooseWest()
 
     if (altar.chosen != 1)
     {
-        owner.audio.PlaySound(kSwitchSound, owner.config.soundVolume);
+        owner.audio.PlaySound(SoundEffects::RoleSound, owner.config.soundVolume);
     }
 
     if ((altar.tooHigh & AltarPage::WestTooHigh) == 0)
@@ -841,7 +836,7 @@ void Menu::AltarSwitch(u16 slotSound)
             altar.chosen = 0;
         }
 
-        if (owner.state.GameFlag(kEastAltarFlag))
+        if (owner.state.GameFlag(GameState::EastAltar))
         {
             altar.chosen = 1;
         }
@@ -856,7 +851,7 @@ void Menu::AltarSwitch(u16 slotSound)
             altar.chosen = 0;
         }
 
-        owner.audio.PlaySound(kSwitchSound, owner.config.soundVolume);
+        owner.audio.PlaySound(SoundEffects::RoleSound, owner.config.soundVolume);
         return;
     }
 
@@ -869,7 +864,7 @@ void Menu::AltarSwitch(u16 slotSound)
 // swd32.exe 0x0043E250: Shift: the other slot; on the altars the other one
 void Menu::AltarShift()
 {
-    this->AltarSwitch(kSwitchSound);
+    this->AltarSwitch(SoundEffects::RoleSound);
 }
 
 // swd32.exe 0x0043E310: End: as Shift, the slot changing with the move sound
@@ -907,11 +902,12 @@ void Menu::AltarSelect()
             this->background.id = Menu::FaceAct;
             ++altar.stage;
             this->background.action = kAltarsBackground;
-            altar.chosen = owner.state.GameFlag(kEastAltarFlag) ? 0 : 1;
+            altar.chosen = owner.state.GameFlag(GameState::EastAltar) ? 0 : 1;
             altar.tooHigh = 0;
             const int level = owner.party.roles[0].level;
 
-            if (owner.state.GameFlag(kEastAltarFlag) && altar.resultEast.record.data.level - level > kTooHighLevels)
+            if (owner.state.GameFlag(GameState::EastAltar) &&
+                altar.resultEast.record.data.level - level > kTooHighLevels)
             {
                 altar.chosen = 1;
                 altar.tooHigh |= AltarPage::EastTooHigh;
@@ -1169,7 +1165,7 @@ void Menu::AltarFrame()
     {
         const bool inResults = inside(y, kResultsTop, kResultsBottom);
 
-        if (inResults && inside(x, kEastLeft, kEastRight) && owner.state.GameFlag(kEastAltarFlag) &&
+        if (inResults && inside(x, kEastLeft, kEastRight) && owner.state.GameFlag(GameState::EastAltar) &&
             (altar.tooHigh & AltarPage::EastTooHigh) == 0)
         {
             if ((clicks & Menu::LeftClick) != 0)
@@ -1466,7 +1462,7 @@ void Menu::AltarDrawList(Pixel color)
             TextFont::BoldShadow
         );
 
-        if ((side == 1 || owner.state.GameFlag(kEastAltarFlag)) && altar.resultEast.id != ItemNode::Empty &&
+        if ((side == 1 || owner.state.GameFlag(GameState::EastAltar)) && altar.resultEast.id != ItemNode::Empty &&
             altar.resultWest.id != ItemNode::Empty)
         {
             owner.mediumFont.DrawText(
@@ -1496,7 +1492,7 @@ void Menu::AltarDrawResults(Pixel color)
     Game& owner = this->game;
     AltarPage& altar = this->altar;
 
-    if (owner.state.GameFlag(kEastAltarFlag))
+    if (owner.state.GameFlag(GameState::EastAltar))
     {
         this->AltarDrawResult(
             altar.resultEast,
@@ -1727,12 +1723,12 @@ void Menu::AltarMorph()
 
             if (counter < kSoundEnd && (counter & kSoundMask) != kSoundMask)
             {
-                owner.audio.PlaySound(kMorphSound, owner.config.soundVolume);
+                owner.audio.PlaySound(SoundEffects::MorphSound, owner.config.soundVolume);
             }
 
             if (counter == kMixEnd)
             {
-                owner.audio.PlaySound(kDoneSound, owner.config.soundVolume);
+                owner.audio.PlaySound(SoundEffects::AltarDoneSound, owner.config.soundVolume);
                 altar.pictureA = altar.result;
                 altar.pictureB = altar.result;
             }

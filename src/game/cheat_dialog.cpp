@@ -11,17 +11,13 @@ namespace swd3
 namespace
 {
 
-constexpr u32 kPendingKindBit = 0x8000;    // cleared from the kind bits compared with a slot's kind
-constexpr std::size_t kWeaponSlot = 0;     // Party::SlotKinds: the kinds with a percent counter
-constexpr std::size_t kMagicSlot = 7;      // with a proficiency
-constexpr std::size_t kCountedSlot = 9;    // with a capped counter
 constexpr u16 kLastCountedObject = 0x1F4;  // objects 1..0x1F4 also have a capped counter
 constexpr i32 kNoValue = -1;
 
 // Whether `kind` holds all of `slot`'s kind bits (bit 15 aside).
 bool HasKind(u32 kind, u32 slot)
 {
-    return ((kind & slot) & ~kPendingKindBit) == slot;
+    return ((kind & slot) & ~ObjectData::UnkKind8000) == slot;
 }
 
 }  // namespace
@@ -83,13 +79,13 @@ void CheatDialog::ObjectCounter(const ItemNode& node, i32& value, i32& maximum) 
     value = kNoValue;
     maximum = kNoValue;
 
-    if (HasKind(kind, Party::SlotKinds[kWeaponSlot]))
+    if (HasKind(kind, Party::SlotKinds[Party::WeaponSlot]))
     {
         value = static_cast<u16>(FindCounterPercent(lists[Fame::UnkList0], static_cast<i16>(node.id)));
         maximum = 0;
     }
 
-    if (HasKind(kind, Party::SlotKinds[kMagicSlot]))
+    if (HasKind(kind, Party::SlotKinds[Party::FirstAccessorySlot]))
     {
         u16 most = 0;
         u16 got = 0;
@@ -98,7 +94,7 @@ void CheatDialog::ObjectCounter(const ItemNode& node, i32& value, i32& maximum) 
         maximum = most;
     }
 
-    if (HasKind(kind, Party::SlotKinds[kCountedSlot]))
+    if (HasKind(kind, Party::SlotKinds[Party::FirstEscortSlot]))
     {
         value = static_cast<u16>(FindCounterValue(lists[Fame::FameList], static_cast<i16>(node.id)));
         maximum = kNoValue;
@@ -116,7 +112,7 @@ void CheatDialog::SetObjectCounter(const ItemNode& node, u16 id, i32 value)
     std::array<CounterList, Fame::Lists>& lists = this->party.fame.lists;
     const u32 kind = node.record.data.kind;
 
-    if (HasKind(kind, Party::SlotKinds[kWeaponSlot]))
+    if (HasKind(kind, Party::SlotKinds[Party::WeaponSlot]))
     {
         SetCounterProgress(
             lists[Fame::UnkList0],
@@ -126,12 +122,12 @@ void CheatDialog::SetObjectCounter(const ItemNode& node, u16 id, i32 value)
         );
     }
 
-    if (HasKind(kind, Party::SlotKinds[kMagicSlot]))
+    if (HasKind(kind, Party::SlotKinds[Party::FirstAccessorySlot]))
     {
         SetProficiency(lists[Fame::ProficiencyList], id, static_cast<u16>(value), this->database);
     }
 
-    if (HasKind(kind, Party::SlotKinds[kCountedSlot]))
+    if (HasKind(kind, Party::SlotKinds[Party::FirstEscortSlot]))
     {
         SetCounterCapped(lists[Fame::FameList], static_cast<i16>(id), static_cast<u16>(value));
     }

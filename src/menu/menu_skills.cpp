@@ -13,6 +13,7 @@
 #include "menu/menu_list.h"
 #include "org/database.h"
 #include "platform/display.h"
+#include "talk/script_text.h"
 #include "text/big5.h"
 #include "ui/ui_draw.h"
 
@@ -31,11 +32,8 @@ constexpr int kFirstExtraTabFlag = 0x15;  // two flags a role add the fourth and
 constexpr int kTabFlagsPerRole = 2;
 // swd32.exe 0x00499CDC: the skill kind (ObjectData::category) of each tab; kind 0 shows on every tab.
 constexpr std::array<u16, 5> kTabKinds = {0x1C, 0x1B, 0x1F, 0x1D, 0x1E};
-constexpr u16 kCostBits = 0xC000;
-constexpr u16 kBattleOnly = 1;
 constexpr u16 kExitWarp = 0x619;
 constexpr u16 kTownWarp = 0x61E;
-constexpr u16 kTownNameEnd = 0x5125;  // "%Q"
 constexpr u16 kTableEnd = 0xFFFF;
 constexpr std::size_t kTownNameBytes = 0x40;
 constexpr std::size_t kTownsMost = 0x200;
@@ -46,8 +44,6 @@ constexpr i32 kPageBackground = 0x45;
 constexpr i32 kLeaveBackground = 0x36;
 constexpr int kMessageLines = 3;
 constexpr std::size_t kMessageLineBytes = 0x10;
-
-constexpr u16 kUsedSound = 0x8B;
 
 // The texts.
 // swd32.exe 0x004A6F80..0x004A6FA0: the names of the tabs.
@@ -878,7 +874,7 @@ void Menu::SkillsSelect()
             }
 
             PayCost(role, data.costBits);
-            owner.audio.PlaySound(kUsedSound, owner.config.soundVolume);
+            owner.audio.PlaySound(SoundEffects::ChosenSound, owner.config.soundVolume);
 
             for (int member = 0; member < Party::Roles; ++member)
             {
@@ -913,7 +909,7 @@ void Menu::SkillsSelect()
                     chosen->record.data,
                     owner.database
                 );
-                owner.audio.PlaySound(kUsedSound, owner.config.soundVolume);
+                owner.audio.PlaySound(SoundEffects::ChosenSound, owner.config.soundVolume);
             }
 
             return;
@@ -1352,7 +1348,7 @@ void Menu::SkillsDraw()
 
             const u16 use = node->record.data.usableBy & ObjectData::UseScopeMask;
 
-            if (use == kBattleOnly)
+            if (use == ObjectData::BattleOnly)
             {
                 shift = 0;
                 rowColor = battleOnly;
@@ -1395,7 +1391,7 @@ void Menu::SkillsDraw()
                     text = WinFormat(kCostFormat, {static_cast<i32>(cost & ObjectData::StaminaCostMask)});
                 }
 
-                if ((cost & kCostBits) != 0)
+                if ((cost & ObjectData::AllCostBits) != 0)
                 {
                     owner.mediumFont.DrawText(
                         owner.drawSurface,
@@ -1774,7 +1770,7 @@ void Menu::ListTowns()
     {
         std::string name;
 
-        while (at + 1 < maps.size() && TableWord(maps, at) != kTownNameEnd)
+        while (at + 1 < maps.size() && TableWord(maps, at) != ScriptText::End)
         {
             if (name.size() < kTownNameBytes)
             {

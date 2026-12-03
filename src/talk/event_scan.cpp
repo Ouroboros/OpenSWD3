@@ -16,7 +16,6 @@ namespace swd3
 namespace
 {
 
-constexpr u16 kCountMask = 0x3FFF;            // the role count of 0x14 and 0xA9 (bits 14 and 15 mark its progress)
 constexpr std::size_t kMoveBytes = 6;         // a role of 0x14 and of 0x74: role, x, y
 constexpr std::size_t kActingMoveBytes = 12;  // a role of 0xA9: role, x, y, act, action, direction
 constexpr std::size_t kDwordBytes = 4;
@@ -58,10 +57,10 @@ std::size_t ScannedBytes(std::span<const u8> bytes, std::size_t at, EventCommand
             return kOpcodeBytes + kWordBytes;
 
         case EventCommand::MoveRoles:
-            return kOpcodeBytes + kWordBytes + kMoveBytes * (TextWord(bytes, operands) & kCountMask);
+            return kOpcodeBytes + kWordBytes + kMoveBytes * (TextWord(bytes, operands) & Talk::MoveCountMask);
 
         case EventCommand::MoveRolesActing:
-            return kOpcodeBytes + kWordBytes + kActingMoveBytes * (TextWord(bytes, operands) & kCountMask);
+            return kOpcodeBytes + kWordBytes + kActingMoveBytes * (TextWord(bytes, operands) & Talk::MoveCountMask);
 
         case EventCommand::PutRoles:
             return kOpcodeBytes + kWordBytes + kMoveBytes * TextWord(bytes, operands);

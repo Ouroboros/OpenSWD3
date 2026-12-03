@@ -31,11 +31,6 @@ constexpr u32 kCatchUpFrames = 4;       // a game frame this many intervals late
 constexpr u64 kNanosecondsPerMillisecond = 1000000;
 constexpr u64 kNanosecondsPerMicrosecond = 1000;
 constexpr u64 kNanosecondsPerSecond = 1000000000;
-constexpr u32 kLeftButton = 0x1;   // MK_LBUTTON
-constexpr u32 kRightButton = 0x2;  // MK_RBUTTON
-constexpr u32 kShiftKey = 0x4;     // MK_SHIFT
-constexpr u32 kControlKey = 0x8;   // MK_CONTROL
-constexpr u32 kMiddleButton = 0x10;
 constexpr Uint32 kLauncherWait = 16;
 constexpr Uint64 kSlowLauncherFrame =
     50;  // a launcher frame this long (its messages, drawing and presenting) is logged
@@ -50,7 +45,7 @@ constexpr std::u8string_view kDrawKernelFailed = u8"DrawKernel init Failed.";
 constexpr std::u8string_view kDirectDrawFailed = u8"DDraw init Failed.";
 constexpr std::u8string_view kTimerFailed = u8"mmTimer init Failed.";
 constexpr std::u8string_view kErrorTitle = u8"SWD3";
-constexpr u32 kStopVideoButtons = kLeftButton | kRightButton | kControlKey | kMiddleButton;
+constexpr u32 kStopVideoButtons = Game::LeftButton | Game::RightButton | Game::ControlKey | Game::MiddleButton;
 constexpr std::size_t kMusicPathLimit = 0x400;  // MusicPath: a longer path is reported (the original buffer)
 constexpr u32 kScreenshotDiskMegabytes = 0x40;  // key P: a screenshot needs more free space than this
 constexpr int kScreenshotNames = 0x1869E;       // ScrnShot\00000.bmp..ScrnShot\99997.bmp
@@ -75,9 +70,6 @@ constexpr int kMapLargeAdvance = 22;
 constexpr int kMapSmallAdvance = 16;
 constexpr i32 kTalkUnit = 0xB;
 constexpr i32 kTimerStopped = -1;  // Scene::timerFrames and secondTimerFrames once run out
-constexpr int kBattleOver = 0;     // FightTalkFrame: the battle and its talk are over
-constexpr int kBattleLost = 2;
-constexpr int kBattleEscaped = 3;
 
 // A new game.
 constexpr std::array<int, 5> kNewGameFlags = {
@@ -157,12 +149,12 @@ constexpr int kCursorGreen = 0xD;
 u32 MouseKeys(SDL_MouseButtonFlags buttons)
 {
     u32 keys = 0;
-    keys |= (buttons & SDL_BUTTON_LMASK) != 0 ? kLeftButton : 0;
-    keys |= (buttons & SDL_BUTTON_RMASK) != 0 ? kRightButton : 0;
-    keys |= (buttons & SDL_BUTTON_MMASK) != 0 ? kMiddleButton : 0;
+    keys |= (buttons & SDL_BUTTON_LMASK) != 0 ? Game::LeftButton : 0;
+    keys |= (buttons & SDL_BUTTON_RMASK) != 0 ? Game::RightButton : 0;
+    keys |= (buttons & SDL_BUTTON_MMASK) != 0 ? Game::MiddleButton : 0;
     const SDL_Keymod modifiers = SDL_GetModState();
-    keys |= (modifiers & SDL_KMOD_SHIFT) != 0 ? kShiftKey : 0;
-    keys |= (modifiers & SDL_KMOD_CTRL) != 0 ? kControlKey : 0;
+    keys |= (modifiers & SDL_KMOD_SHIFT) != 0 ? Game::ShiftKey : 0;
+    keys |= (modifiers & SDL_KMOD_CTRL) != 0 ? Game::ControlKey : 0;
     return keys;
 }
 
@@ -2218,7 +2210,7 @@ void Game::BattleMainFrame()
         }
     };
 
-    if (result == kBattleOver)
+    if (result == Game::BattleOver)
     {
         this->battleRequest = 0;
         this->inBattle = 0;
@@ -2231,7 +2223,7 @@ void Game::BattleMainFrame()
         return;
     }
 
-    if (result == kBattleLost)
+    if (result == Game::BattleLost)
     {
         this->state.ClearGameFlag(GameState::Timer);
         this->state.ClearGameFlag(GameState::TimerEvent);
@@ -2247,7 +2239,7 @@ void Game::BattleMainFrame()
         return;
     }
 
-    if (result == kBattleEscaped)
+    if (result == Game::BattleEscaped)
     {
         this->inBattle = 0;
         this->battleRequest = 0;
@@ -2344,11 +2336,11 @@ void Game::HandleEvent(const SDL_Event& event)
         const SDL_MouseButtonFlags buttons = SDL_GetMouseState(nullptr, nullptr);
         const SDL_Keymod modifiers = SDL_GetModState();
         u32 held = 0;
-        held |= (buttons & SDL_BUTTON_LMASK) != 0 ? kLeftButton : 0u;
-        held |= (buttons & SDL_BUTTON_RMASK) != 0 ? kRightButton : 0u;
-        held |= (modifiers & SDL_KMOD_SHIFT) != 0 ? kShiftKey : 0u;
-        held |= (modifiers & SDL_KMOD_CTRL) != 0 ? kControlKey : 0u;
-        held |= (buttons & SDL_BUTTON_MMASK) != 0 ? kMiddleButton : 0u;
+        held |= (buttons & SDL_BUTTON_LMASK) != 0 ? Game::LeftButton : 0u;
+        held |= (buttons & SDL_BUTTON_RMASK) != 0 ? Game::RightButton : 0u;
+        held |= (modifiers & SDL_KMOD_SHIFT) != 0 ? Game::ShiftKey : 0u;
+        held |= (modifiers & SDL_KMOD_CTRL) != 0 ? Game::ControlKey : 0u;
+        held |= (buttons & SDL_BUTTON_MMASK) != 0 ? Game::MiddleButton : 0u;
 
         if (held == kStopVideoButtons)
         {

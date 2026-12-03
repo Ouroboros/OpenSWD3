@@ -52,12 +52,6 @@ public:
     static constexpr std::u8string_view NotEnoughItems = u8"物品不夠!!";      // 0x004A7CD0
     static constexpr std::u8string_view NotEnoughSpirit = u8"靈力值不夠!!";   // 0x004A7CC0
     static constexpr std::u8string_view NotEnoughStamina = u8"體力值不夠!!";  // 0x004A7CB0
-    static constexpr std::size_t WeaponSlot = 0;
-    static constexpr std::size_t FirstAccessorySlot = 7;
-    static constexpr std::size_t SecondAccessorySlot = 8;
-    static constexpr std::size_t ArmourSlots = 7;  // slots below it give the bonus words
-    static constexpr std::size_t NoResistanceSlotA = 9;
-    static constexpr std::size_t NoResistanceSlotB = 0xA;
 
     static constexpr std::size_t ExtraActs = 5;
     // The magic act is MagicActs entries after the unit's act (inferred: the second half of the 3000-entry archive).

@@ -24,16 +24,6 @@ namespace swd3
 namespace
 {
 
-// The effect bits of a map (maps.dat table 3, byte 5).
-constexpr u8 kFireflies = 1;
-constexpr u8 kSpotlight = 2;
-constexpr u8 kLightning = 4;
-constexpr u8 kHeatHaze = 8;
-constexpr u8 kLeaves = 0x10;
-constexpr u8 kShadeWeather = 0x20;
-constexpr u8 kGlowWeather = 0x40;
-constexpr u8 kOverlaysFirst = 0x80;
-
 constexpr int kSceneFadeLength = 0xF;  // the fade of the scene music when the map changes it
 constexpr int kLoadingAction = 0x4F;
 constexpr int kLoadingBarWidth = 0x18A;
@@ -696,7 +686,7 @@ void Game::LoadCity(int map, int x, int y, i16 act, i16 action, i16 direction, i
         view.townWarpAllowed = (kind & kNoUnk4ACDB4) == 0 ? 1 : 0;
         game.ClearGameFlag(GameState::OverlaysFirst);
 
-        if ((effects & kOverlaysFirst) != 0)
+        if ((effects & Field::OverlaysFirstEffect) != 0)
         {
             game.SetGameFlag(GameState::OverlaysFirst);
         }
@@ -705,12 +695,12 @@ void Game::LoadCity(int map, int x, int y, i16 act, i16 action, i16 direction, i
         view.weatherActions = Scene::GlowWeatherActions;
         game.ClearGameFlag(GameState::Weather);
 
-        if ((effects & kGlowWeather) != 0)
+        if ((effects & Field::GlowWeatherEffect) != 0)
         {
             game.SetGameFlag(GameState::Weather);
         }
 
-        if ((effects & kShadeWeather) != 0)
+        if ((effects & Field::ShadeWeatherEffect) != 0)
         {
             game.SetGameFlag(GameState::Weather);
             view.weatherAction = Scene::WeatherFirstAction;
@@ -718,11 +708,11 @@ void Game::LoadCity(int map, int x, int y, i16 act, i16 action, i16 direction, i
         }
 
         constexpr std::array<std::pair<u8, int>, 5> kEffectFlags = {{
-            {kLeaves, GameState::Leaves},
-            {kHeatHaze, GameState::HeatHaze},
-            {kLightning, GameState::Lightning},
-            {kSpotlight, GameState::Spotlight},
-            {kFireflies, GameState::Fireflies},
+            {Field::LeavesEffect, GameState::Leaves},
+            {Field::HeatHazeEffect, GameState::HeatHaze},
+            {Field::LightningEffect, GameState::Lightning},
+            {Field::SpotlightEffect, GameState::Spotlight},
+            {Field::FirefliesEffect, GameState::Fireflies},
         }};
 
         for (const auto& [bit, flag] : kEffectFlags)

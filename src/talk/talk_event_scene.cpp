@@ -481,7 +481,7 @@ bool Talk::OpenMapMovie(EventRun& run)
 
     std::size_t end = 0;
 
-    while (end + 1 < copy.size() && TextWord(copy, end) != kTextEnd)
+    while (end + 1 < copy.size() && TextWord(copy, end) != ScriptText::End)
     {
         ++run.context.eventCursor;
         ++end;

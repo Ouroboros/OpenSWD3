@@ -864,7 +864,7 @@ void Game::AnnounceMastery()
 }
 
 // swd32.exe 0x00467710: the 戰鬥勝利 panel. The first time (the gold not yet given, bit 15 of unk53BF12): the music
-// and the sounds stop, BattleState::VictorySound plays; each enemy's drop is added to the inventory as pending and to
+// and the sounds stop, SoundEffects::VictorySound plays; each enemy's drop is added to the inventory as pending and to
 // the loot list (a new object at the end, at most LootSlots of them); each party role standing (not forced) below the
 // level cap (timingWindow) gains unk53BF14 experience, every worn accessory unk53BF16 proficiency (accessoryGained when
 // one counts), its battle count 1 (2 against three enemies or more), its effects end and its main act restarts; then
@@ -957,7 +957,7 @@ void Game::CheckLevelUps()
         record.ailmentChance = static_cast<i16>(record.ailmentChance + after.ailmentChance - before.ailmentChance);
         record.evasion = static_cast<i16>(record.evasion + after.evasion - before.evasion);
         battle.levelUpRole = static_cast<u8>(index);
-        this->audio.StopSound(BattleState::VictorySound);
+        this->audio.StopSound(SoundEffects::VictorySound);
         this->audio.PlaySound(kLevelUpSound, this->config.soundVolume);
         break;
     }
@@ -973,7 +973,7 @@ void Game::DrawNewSpell()
     this->DrawLearnedBox(kNewSpellLine, false);
 }
 
-// swd32.exe 0x00468AD0: the box of a new special skill (%s學到新絕招), with BattleState::LearnedSound as it opens
+// swd32.exe 0x00468AD0: the box of a new special skill (%s學到新絕招), with SoundEffects::LearnedSound as it opens
 void Game::DrawNewSpecial()
 {
     static constexpr std::u8string_view kNewSpecialLine = u8"%s學到新絕招";  // swd32.exe 0x004A7AC4
@@ -1563,7 +1563,7 @@ void Game::BattleEndFrame()
 
                 if (!noLevelRole())
                 {
-                    this->audio.PlaySound(BattleState::LearnedSound, this->config.soundVolume);
+                    this->audio.PlaySound(SoundEffects::LearnedSound, this->config.soundVolume);
 
                     if (!levelRole().IsDefeated())
                     {
@@ -1590,7 +1590,7 @@ void Game::BattleEndFrame()
 
                 if (!noLevelRole())
                 {
-                    this->audio.PlaySound(BattleState::LearnedSound, this->config.soundVolume);
+                    this->audio.PlaySound(SoundEffects::LearnedSound, this->config.soundVolume);
 
                     if (!levelRole().IsDefeated())
                     {
@@ -1605,7 +1605,7 @@ void Game::BattleEndFrame()
 
                     if (messages.lootCount != 0)
                     {
-                        this->audio.PlaySound(BattleState::LearnedSound, this->config.soundVolume);
+                        this->audio.PlaySound(SoundEffects::LearnedSound, this->config.soundVolume);
                     }
 
                     return;

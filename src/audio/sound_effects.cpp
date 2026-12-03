@@ -29,8 +29,6 @@ constexpr std::size_t kMovedFmtBytes = 0x12;
 constexpr std::size_t kDataTagEnd = 0x26;  // the last two letters of "data", patched
 constexpr std::size_t kDataSizeAt = 0x28;
 constexpr u32 kBareFmtPad = 0x18;  // a kind 0 sound is its fmt record, put after the template
-constexpr u32 kBareFmtKind = 0;
-constexpr u32 kWholeRiffKind = 1;  // a whole RIFF image, left as it is
 
 // An index record: the size (and the kind in kKindMask << kKindShift), the offset, the kind.
 constexpr std::size_t kRecordSizeAt = 0x14;
@@ -492,12 +490,12 @@ std::shared_ptr<std::vector<u8>> SoundEffects::LoadSound(int id)
     this->file.SeekBegin(static_cast<i32>(entry.offset));
     u32 size = entry.sizeFlags & kSizeMask;
     const u32 kind = entry.sizeFlags >> kKindShift;
-    const u32 pad = kind == kBareFmtKind ? kBareFmtPad : 0;
+    const u32 pad = kind == SoundEffects::BareFmtKind ? kBareFmtPad : 0;
     auto image = std::make_shared<std::vector<u8>>(std::max<std::size_t>(size + pad, kRiffTemplate.size() + 1), 0);
     std::memcpy(image->data(), kRiffTemplate.data(), kRiffTemplate.size() + 1);
     this->file.Read(image->data() + pad, size);
 
-    if (kind != kWholeRiffKind)
+    if (kind != SoundEffects::WholeRiffKind)
     {
         std::memmove(image->data() + kFmtAt, image->data() + kBareFmtPad, kMovedFmtBytes);
         WriteDword(image->data() + kFmtSizeAt, kFmtBytes);

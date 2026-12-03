@@ -1049,7 +1049,6 @@ void Game::ConfirmRefine()
 void Game::ConfirmEnd()
 {
     constexpr i32 kEndLevelUpFrames = 0x1E;
-    constexpr u16 kLevelUpPanelSound = 0x2C;
 
     BattleState& battle = this->battleState;
     BattleMessages& messages = this->battleMessages;
@@ -1087,7 +1086,7 @@ void Game::ConfirmEnd()
                 {
                     if (messages.lootCount != 0)
                     {
-                        this->audio.PlaySound(BattleState::LearnedSound, this->config.soundVolume);
+                        this->audio.PlaySound(SoundEffects::LearnedSound, this->config.soundVolume);
                     }
 
                     battle.endFrames = 0;
@@ -1097,7 +1096,7 @@ void Game::ConfirmEnd()
                 }
                 else
                 {
-                    this->audio.PlaySound(kLevelUpPanelSound, this->config.soundVolume);
+                    this->audio.PlaySound(SoundEffects::GaugeReadySound, this->config.soundVolume);
                     battle.levelUpPending = 0;
                     battle.endFrames = 0;
                     battle.result = BattleState::EndStats;
@@ -1147,7 +1146,7 @@ void Game::ConfirmEnd()
                     );
                 }
 
-                this->audio.PlaySound(BattleState::LearnedSound, this->config.soundVolume);
+                this->audio.PlaySound(SoundEffects::LearnedSound, this->config.soundVolume);
                 battle.endFrames = 0;
                 battle.result = BattleState::EndNewSpell;
             }
