@@ -233,10 +233,53 @@ public:
         SpiritFan = 0x40,
     };
 
-    // BattleUnit::accessoryCommands bits shared across battle_role.cpp, battle_unit.cpp and smooth_unit.cpp.
-    static constexpr u32 AccessoryBit17 = 0x4;  // Steal: a party role walks home after its attack
-    static constexpr u32 AccessoryBit19 = 0x10;
-    static constexpr u32 AccessoryBit1D = 0x100;  // AttackDown does not cut the attack
+    // BattleUnit::accessoryCommands bits.
+    enum AccessoryBit : u32
+    {
+        RepeatAttackBit = 0x1,  // skill 0x15: the attack repeats extraAttacks times
+        AccessoryBit16 = 0x2,
+        AccessoryBit17 = 0x4,  // Steal: a party role walks home after its attack
+        AccessoryBit18 = 0x8,
+        AccessoryBit19 = 0x10,
+        AccessoryBit1A = 0x20,
+        AccessoryBit1B = 0x40,
+        AccessoryBit1D = 0x100,  // AttackDown does not cut the attack
+        AccessoryBit1E = 0x200,
+    };
+
+    // BattleUnit::defeatPose values (DefeatFrame).
+    enum DefeatPose : u8
+    {
+        RisingPose = 1,
+        BurstPose = 2,
+        SplitRowsPose = 3,
+        SplitColumnsPose = 4,
+        FillPose = 5,
+        FadePose = 6,
+        QuartersPose = 7,
+        SweepPose = 8,
+        WavePose = 9,
+        BlueFillPose = 0xA,
+        SinkPose = 0xB,
+        ZoomPose = 0xC,
+        StripsPose = 0xD,
+        HalvesPose = 0xE,
+        SlidePose = 0xF,
+        HopPose = 0x32,
+        ProjectedPose = 0x33,
+        ParticlePose = 0x64,
+    };
+
+    // Enemy command choice kinds (ChooseCommand).
+    enum Choice : int
+    {
+        ItemChoice = 0,
+        SkillChoice = 1,
+        HealChoice = 2,
+        StatusChoice = 4,  // a status of bit 5 or 8: the attack
+        IdleChoice = 5,    // no idle turn yet: the attack
+        NoChoice = 0xFFFF,
+    };
 
     static constexpr u16 AimNone = 0x8000;  // GetWord29A2: the role aims at no enemy
     static constexpr std::size_t ClearedNameBytes = 0x10;
@@ -255,8 +298,6 @@ public:
     static constexpr i32 FlightDoubling = 0x20;
     static constexpr i32 FlightGrowth = 0x30;
     static constexpr int Arrived = -1;
-    static constexpr u8 BlueFillPose = 0xA;
-    static constexpr u8 BurstPose = 2;
     static constexpr u16 DefeatSound = 0x31;
     static constexpr i32 DrainTint = 5;
     static constexpr u16 StripFlags = ParticleEffect::WithinRange | ParticleEffect::Mixed;
@@ -279,6 +320,7 @@ public:
         UnkStatus1000 = 0x1000,
         DefenseDown = 0x100000,
         AttackDown = 0x1000000,
+        StaminaDrain = 0x2000000,
         Barrier = 0x4000000,
         SpeedDown = 0x8000000,
         AttackUp = 0x10000000,
@@ -290,25 +332,50 @@ public:
     static constexpr int SlotActs = 11;
     static constexpr i32 PartyRole = 1;
 
-    // BattleUnit::commandA / commandB values (meanings not yet known).
+    // BattleUnit::commandA / commandB and BattleState turn command values.
     enum Command : u16
     {
-        UnkCommand1 = 1,  // fades in with action 0x28
-        UnkCommand2 = 2,
-        UnkCommand3 = 3,
-        UnkCommand6 = 6,
-        UnkCommand13 = 0xD,
-        UnkCommand14 = 0xE,
-        UnkCommand15 = 0xF,
-        UnkCommand16 = 0x16,
-        UnkCommand18 = 0x18,
-        UnkCommand1A = 0x1A,
-        UnkCommand1B = 0x1B,
-        UnkCommand1C = 0x1C,
-        UnkCommand1F = 0x1F,
-        UnkCommand22 = 0x22,
-        UnkCommand23 = 0x23,
-        UnkCommand24 = 0x24,
+        AttackCommand = 1,  // fades in with action 0x28
+        SpellCommand = 2,
+        ItemCommand = 3,
+        SkillCommand = 4,  // menu: 絕招; role action: magic/skill attack
+        GuardCommand = 5,
+        AbsorbCommand = 6,  // menu: RefineMenuCommand; enemy: drain
+        DefeatCommand = 7,
+        EnemyFadeOutCommand = 0xA,
+        FadeInCommand = 0xB,   // enemy/talk: aim self / fade in
+        FadeOutCommand = 0xC,  // enemy/talk: hide / hold
+        ThrowCommand = 0xD,
+        CatchCommand = 0xE,   // turn order: refine
+        EscortCommand = 0xF,  // enemy: call reinforcement
+        LeaveCommand = 0x11,
+        AimedCommand15 = 0x15,
+        CoinCommand = 0x16,
+        StealCommand = 0x17,
+        PoseCommand = 0x18,
+        ControlCommand = 0x19,
+        TimingCommand = 0x1A,
+        DirectCommand = 0x1B,
+        HideCommand = 0x1C,
+        SlowCommand = 0x1D,
+        RefineCommand = 0x1E,
+        TimerCommand = 0x1F,
+        BarrierCommand = 0x20,
+        KillCommand = 0x21,
+        SelfDamageCommand = 0x22,
+        SelfSpiritCommand = 0x23,
+        SelfStaminaCommand = 0x24,
+        ReleaseControlCommand = 0x63,  // command A: end enemy control; turn order: talk order
+        DoneCommand = 0x64,            // command A: 100
+        WalkCommand = 0xC8,            // command A: 200 (walking / delayed attack)
+        ReturnCommand = 0x12C,         // command A: 300 (return home after action)
+        ChargeCommand = 0x190,
+        SwarmCommand = 0x192,
+        ComboCommand = 0x194,
+        DrainSpellCommand = 0x195,
+        BeamCommand = 0x196,
+        LeapCommand = 0x199,
+        MagicCommand = 0x1F4,
     };
 
     // BattleUnit::stage bits: the stages of an attack (AttackFrame).

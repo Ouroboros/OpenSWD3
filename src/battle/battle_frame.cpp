@@ -38,7 +38,6 @@ constexpr int kTimerY = 8;
 constexpr int kSecondTimerX = 0xA;
 constexpr int kFadeLight = 0x18;
 constexpr int kFadeFrames = 8;
-constexpr int kQuakePanel = 0x100;
 constexpr std::size_t kSharedEscortWords = 5;
 constexpr std::array<i32, 6> kOpeningPlaces = {0x60, 0x60, 0xF0, 0xFA, 0xF2, 0x64};
 constexpr u16 kOpeningPanels = 6;
@@ -417,7 +416,7 @@ int Game::BattleFrame()
 
     const bool smooth = this->smoothMotion;
 
-    if (battle.quaking == 1 || (battle.panelFlags & kQuakePanel) != 0)
+    if (battle.quaking == 1 || (battle.panelFlags & BattleState::QuakePanel) != 0)
     {
         this->QuakeFrame();
     }

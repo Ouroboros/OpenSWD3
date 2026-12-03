@@ -268,7 +268,7 @@ void TurnFrame::DrawControlMenuAdvance(int x, int y, int cursor, Scene& scene)
         game.drawSurface,
         x,
         y - kControlTitleTextUp,
-        Big5(BattleState::AccessoryCommandNames[BattleState::ControlCommand - BattleState::FirstAccessoryCommand]),
+        Big5(BattleState::AccessoryCommandNames[BattleUnit::ControlCommand - BattleState::FirstAccessoryCommand]),
         Painter::WhitePixel,
         TextFont::BoldOutline
     );

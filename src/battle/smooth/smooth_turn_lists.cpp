@@ -265,7 +265,6 @@ void TurnFrame::DrawRefineListAdvance(int x, int y, int cursor, Scene& scene)
     constexpr int kRefineFrameRight = 0xEE;
     constexpr int kRefineFrameBottom = 0x98;
     constexpr int kRefineTitleX = 0x6A;
-    constexpr u16 kRefineCommand = 0x1E;
     constexpr int kRefineColumns = 2;
     constexpr int kRefineBarLeft = 4;
     constexpr int kRefineBarUp = 3;
@@ -323,7 +322,7 @@ void TurnFrame::DrawRefineListAdvance(int x, int y, int cursor, Scene& scene)
         scene
     );
     const std::string title =
-        Big5(BattleState::AccessoryCommandNames[kRefineCommand - BattleState::FirstAccessoryCommand]);
+        Big5(BattleState::AccessoryCommandNames[BattleUnit::RefineCommand - BattleState::FirstAccessoryCommand]);
     font.DrawText(
         game.drawSurface,
         x + kRefineTitleX,

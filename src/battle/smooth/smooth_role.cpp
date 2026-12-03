@@ -423,7 +423,7 @@ int RoleFrame::AttackAdvance(BattleServices& services, BattleUnit& target, int s
         static_cast<i32>(role.actId),
         battle.criticalAttack,
         static_cast<u32>(role.extraAttacks),
-        (role.accessoryCommands & BattleRole::RepeatAttack) != 0 ? 1 : 0,
+        (role.accessoryCommands & BattleUnit::RepeatAttackBit) != 0 ? 1 : 0,
         static_cast<u32>(role.commandA)
     );
 
@@ -431,7 +431,7 @@ int RoleFrame::AttackAdvance(BattleServices& services, BattleUnit& target, int s
     {
         if (role.extraAttacks == 0)
         {
-            role.accessoryCommands &= ~BattleRole::RepeatAttack;
+            role.accessoryCommands &= ~BattleUnit::RepeatAttackBit;
         }
 
         if (role.extraAttacks != 0)

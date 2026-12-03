@@ -305,16 +305,16 @@ int BattleUnit::ClearIdleAction()
 // other to commandA
 int BattleUnit::SetCommand(int command)
 {
-    if (command == BattleUnit::UnkCommand14 || command == BattleUnit::UnkCommand15)
+    if (command == BattleUnit::CatchCommand || command == BattleUnit::EscortCommand)
     {
         this->commandFlags = static_cast<u16>(this->commandFlags | BattleUnit::UnkCommandFlag4000);
     }
-    else if (command == BattleUnit::UnkCommand6)
+    else if (command == BattleUnit::AbsorbCommand)
     {
         this->commandFlags = static_cast<u16>(this->commandFlags | BattleUnit::UnkCommandFlag800);
     }
     else if (
-        command != BattleUnit::UnkCommand2 && command != BattleUnit::UnkCommand13 && command != BattleUnit::UnkCommand3
+        command != BattleUnit::SpellCommand && command != BattleUnit::ThrowCommand && command != BattleUnit::ItemCommand
     )
     {
         this->commandA = static_cast<u16>(command);
@@ -1075,7 +1075,6 @@ constexpr int kWalkShare = 16;
 constexpr u16 kEffectTick = 0xF;
 constexpr std::size_t kPoisonResistance = 4;  // RoleRecord::resistances: the resistance of element 5
 constexpr i16 kPoisonElement = 5;
-constexpr u32 kStaminaDrainBits = 0x2000000;
 constexpr i16 kStaminaDrain = 10;
 constexpr int kDrainLeft = 0x32;
 constexpr int kDrainDown = 0x28;
@@ -1097,13 +1096,7 @@ constexpr i16 kRiseStep = 10;
 constexpr i16 kDropStep = 0x1E;
 
 // ChooseCommand.
-constexpr int kNoChoice = 0xFFFF;
-constexpr int kItemChoice = 0;
-constexpr int kSkillChoice = 1;
-constexpr int kHealChoice = 2;
-constexpr int kStatusChoice = 4;  // a status of bit 5 or 8: the attack
-constexpr int kIdleChoice = 5;    // no idle turn yet: the attack
-constexpr u8 kItemsChosen = 1;    // choicePhase
+constexpr u8 kItemsChosen = 1;  // choicePhase
 constexpr u8 kSkillsChosen = 2;
 constexpr u32 kUnusedChoiceRoll = 2;
 constexpr u32 kChoiceRoll = 10;
@@ -1117,7 +1110,6 @@ constexpr i32 kFirstItemAction = 0x2C;       // the ready poses of an act Battle
 constexpr i32 kSecondItemAction = 0x2D;
 constexpr i32 kThirdItemAction = 0x2E;
 constexpr i32 kHealAction = 0x2F;
-constexpr u16 kDelayedCommand = 0xC8;
 
 // EnemyHitDamage.
 constexpr u16 kSacrificeAilment = 0x8000;  // the ailment landed, the attacker falls (inferred)
@@ -1155,27 +1147,9 @@ constexpr int kInvisibleSlowdown = 4;
 constexpr int kDefenseChangePercent = 30;
 constexpr int kBarrierPercent = 70;
 
-// DefeatFrame: the defeat poses (defeatPose) and their timing.
+// DefeatFrame: the defeat action and timing.
 constexpr i32 kDefeatAction = 0x24;
 constexpr i16 kDefeatedAtOnce = 0x3E8;
-constexpr u8 kRisingPose = 1;
-
-constexpr u8 kSplitRowsPose = 3;
-constexpr u8 kSplitColumnsPose = 4;
-constexpr u8 kFillPose = 5;
-constexpr u8 kFadePose = 6;
-constexpr u8 kQuartersPose = 7;
-constexpr u8 kSweepPose = 8;
-constexpr u8 kWavePose = 9;
-
-constexpr u8 kSinkPose = 0xB;
-constexpr u8 kZoomPose = 0xC;
-constexpr u8 kStripsPose = 0xD;
-constexpr u8 kHalvesPose = 0xE;
-constexpr u8 kSlidePose = 0xF;
-constexpr u8 kHopPose = 0x32;
-constexpr u8 kProjectedPose = 0x33;
-constexpr u8 kParticlePose = 0x64;
 
 // The value of a skill script: the word at +0xE.
 u16 SkillValue(const SkillScript& skill)
@@ -2654,7 +2628,7 @@ void BattleUnit::LoadSkillAction(Database& database, u16 id, u16& act)
     this->skillName[length] = '\0';
     this->LoadCommand(database, this->object.data.skillScript);
     this->unk29A4 = static_cast<u16>(this->unk29A4 + static_cast<u16>(this->command.value));
-    this->SetCommand(BattleUnit::UnkCommand2);
+    this->SetCommand(BattleUnit::SpellCommand);
     this->commandFlags = static_cast<u16>(this->commandFlags | BattleUnit::UnkCommandFlag8000);
 }
 
@@ -2670,7 +2644,7 @@ u16 BattleUnit::PrepareCommand(Database& database)
         }
 
         this->commandFlags = static_cast<u16>(this->commandFlags | BattleUnit::UnkCommandFlag8000);
-        this->SetCommand(BattleUnit::UnkCommand2);
+        this->SetCommand(BattleUnit::SpellCommand);
         return this->command.castAct;
     }
 
@@ -2894,7 +2868,7 @@ i16 BattleUnit::HitDamage(BattleServices& services, BattleUnit& target, i16& spi
 
     const u16 kind = this->commandA;
 
-    if (kind == BattleUnit::UnkCommand1 || kind == BattleUnit::UnkCommand1A || kind == BattleUnit::UnkCommand18)
+    if (kind == BattleUnit::AttackCommand || kind == BattleUnit::TimingCommand || kind == BattleUnit::PoseCommand)
     {
         if ((this->accessoryCommands & kAttackFromBonus) != 0)
         {
@@ -3039,7 +3013,7 @@ i16 BattleUnit::HitDamage(BattleServices& services, BattleUnit& target, i16& spi
         }
     }
 
-    if (kind == BattleUnit::UnkCommand1B)
+    if (kind == BattleUnit::DirectCommand)
     {
         const i32 scale = kSkillScaleShare * this->proficiency / kPercent + 1;
         attack = static_cast<i16>(
@@ -3047,13 +3021,13 @@ i16 BattleUnit::HitDamage(BattleServices& services, BattleUnit& target, i16& spi
         );
     }
 
-    if (kind == BattleUnit::UnkCommand1F)
+    if (kind == BattleUnit::TimerCommand)
     {
         return (target.marks & BattleUnit::UnkMark8000) != 0 ? i16{0} : attack;
     }
 
-    if (kind == BattleUnit::UnkCommand2 || (this->commandFlags & BattleUnit::UnkCommandFlag200) != 0 ||
-        kind == BattleUnit::UnkCommand16 || kind == BattleUnit::UnkCommand3)
+    if (kind == BattleUnit::SpellCommand || (this->commandFlags & BattleUnit::UnkCommandFlag200) != 0 ||
+        kind == BattleUnit::CoinCommand || kind == BattleUnit::ItemCommand)
     {
         attack = this->command.value;
 
@@ -3091,13 +3065,13 @@ i16 BattleUnit::HitDamage(BattleServices& services, BattleUnit& target, i16& spi
 
     const bool healsHitPoints = static_cast<i16>(healHitPoints) != 0;
 
-    if (healsHitPoints || kind == BattleUnit::UnkCommand22)
+    if (healsHitPoints || kind == BattleUnit::SelfDamageCommand)
     {
         target.PushTarget(BattleUnit::HealTarget);
         attack = static_cast<i16>(-healHitPoints);
     }
 
-    if (kind == BattleUnit::UnkCommand23)
+    if (kind == BattleUnit::SelfSpiritCommand)
     {
         spiritDamage = static_cast<i16>(healSpirit);
         target.PushTarget(BattleUnit::SpiritGainTarget);
@@ -3108,7 +3082,7 @@ i16 BattleUnit::HitDamage(BattleServices& services, BattleUnit& target, i16& spi
         }
     }
 
-    if (kind == BattleUnit::UnkCommand24)
+    if (kind == BattleUnit::SelfStaminaCommand)
     {
         staminaDamage = static_cast<i16>(healStamina);
         target.PushTarget(BattleUnit::StaminaGainTarget);
@@ -3444,12 +3418,12 @@ int BattleUnit::LoadEnemyCommand(Database& database, int choice, u32& act)
     {
         act = this->command.castAct;
         this->commandFlags = static_cast<u16>(this->commandFlags | BattleUnit::UnkCommandFlag8000);
-        this->SetCommand(BattleUnit::UnkCommand2);
+        this->SetCommand(BattleUnit::SpellCommand);
         return 0;
     }
 
     this->unk2A8C = static_cast<u16>(choice);
-    this->SetCommand(BattleUnit::UnkCommand1);
+    this->SetCommand(BattleUnit::AttackCommand);
     return 1;
 }
 
@@ -3657,8 +3631,9 @@ int BattleUnit::Defense() const
 
 // swd32.exe 0x00479850: one frame of the unit's defeat while `dying`; 1 once it is over (the cast act cleared, the
 // turn reset, the unit defeated). A party role or a unit with unk2AF8 (not forced) ends at once: a role is marked
-// Defeated in its record and its effects expire. Others play the defeat pose (the fixed pose, or kParticlePose for
-// an UnkKind20 object) on the picture of the cast act's action kDefeatAction, glowLevel counting the frames.
+// Defeated in its record and its effects expire. Others play the defeat pose (the fixed pose, or
+// BattleUnit::ParticlePose for an UnkKind20 object) on the picture of the cast act's action kDefeatAction, glowLevel
+// counting the frames.
 int BattleUnit::DefeatFrame(BattleServices& services)
 {
     if (this->dying == 0)
@@ -3725,7 +3700,7 @@ int BattleUnit::DefeatFrame(BattleServices& services)
 
     if ((this->data->data.kind & ObjectData::UnkKind20) != 0)
     {
-        this->defeatPose = kParticlePose;
+        this->defeatPose = BattleUnit::ParticlePose;
     }
 
     if (this->fixedPose != 0)
@@ -3738,54 +3713,54 @@ int BattleUnit::DefeatFrame(BattleServices& services)
 
     switch (this->defeatPose)
     {
-        case kRisingPose:
+        case BattleUnit::RisingPose:
             return this->DefeatRising(services, picture, x, y);
 
         case BattleUnit::BurstPose:
-        case kSweepPose:
+        case BattleUnit::SweepPose:
             return this->DefeatBurst(services, picture, x, y);
 
-        case kSplitRowsPose:
+        case BattleUnit::SplitRowsPose:
             return this->DefeatSplitRows(services, picture, x, y);
 
-        case kSplitColumnsPose:
+        case BattleUnit::SplitColumnsPose:
             return this->DefeatSplitColumns(services, picture, x, y);
 
-        case kFillPose:
+        case BattleUnit::FillPose:
         case BattleUnit::BlueFillPose:
             return this->DefeatFill(services, picture, x, y);
 
-        case kFadePose:
+        case BattleUnit::FadePose:
             return this->DefeatFadeOut(services, picture);
 
-        case kQuartersPose:
+        case BattleUnit::QuartersPose:
             return this->DefeatQuarters(services, picture, x, y);
 
-        case kWavePose:
+        case BattleUnit::WavePose:
             return this->DefeatWave(services, picture);
 
-        case kSinkPose:
+        case BattleUnit::SinkPose:
             return this->DefeatSink(services, picture);
 
-        case kZoomPose:
+        case BattleUnit::ZoomPose:
             return this->DefeatZoom(services, picture);
 
-        case kStripsPose:
+        case BattleUnit::StripsPose:
             return this->DefeatStrips(services, picture, x, y);
 
-        case kHalvesPose:
+        case BattleUnit::HalvesPose:
             return this->DefeatHalves(services, picture, x, y);
 
-        case kSlidePose:
+        case BattleUnit::SlidePose:
             return this->DefeatSlide(services, picture);
 
-        case kHopPose:
+        case BattleUnit::HopPose:
             return this->DefeatHop(services, picture, x, y);
 
-        case kProjectedPose:
+        case BattleUnit::ProjectedPose:
             return this->DefeatProjected(services, picture);
 
-        case kParticlePose:
+        case BattleUnit::ParticlePose:
             return this->DefeatParticles(services, picture, x, y);
 
         default:
@@ -4270,7 +4245,7 @@ void BattleUnit::WalkToTarget(BattleServices& services, const BattleUnit& target
 // swd32.exe 0x0047DAD0: one tick of the unit's effects (not while held): each timer rises by kEffectTick; a full one
 // (gaugeFull) restarts and takes a turn off. A poison (UnkStatus1000) sets the pending damage when none is pending,
 // scaled by the element 5 resistance of the battle record and halved by an effect of element 5; a stamina drain
-// (kStaminaDrainBits) takes 10 stamina a turn, ending when less is left. Then the finished effects expire.
+// (BattleUnit::StaminaDrain) takes 10 stamina a turn, ending when less is left. Then the finished effects expire.
 void BattleUnit::TickEffects(BattleServices& services)
 {
     if (this->effects.next == nullptr || this->held != 0)
@@ -4310,7 +4285,7 @@ void BattleUnit::TickEffects(BattleServices& services)
 
         --node->turns;
 
-        if (node->bits != kStaminaDrainBits)
+        if (node->bits != BattleUnit::StaminaDrain)
         {
             continue;
         }
@@ -4551,7 +4526,7 @@ int BattleUnit::ChooseCommand(BattleServices& services, Database& database, u32&
 {
     Random& random = services.random;
     ObjectData& data = this->data->data;
-    int choice = kNoChoice;
+    int choice = BattleUnit::NoChoice;
     int chosen = 0;
 
     if ((this->commandFlags & BattleUnit::UnkCommandFlag8000) != 0)
@@ -4563,29 +4538,29 @@ int BattleUnit::ChooseCommand(BattleServices& services, Database& database, u32&
 
     if (this->healChoice != 0)
     {
-        choice = kHealChoice;
+        choice = BattleUnit::HealChoice;
     }
     else if (data.itemACount != 0)
     {
         if (data.skillACount != 0 && this->choicePhase == kItemsChosen)
         {
-            choice = kSkillChoice;
+            choice = BattleUnit::SkillChoice;
             this->choicePhase = kSkillsChosen;
         }
         else
         {
-            choice = kItemChoice;
+            choice = BattleUnit::ItemChoice;
             this->choicePhase = kItemsChosen;
         }
     }
     else if (data.itemBCount != 0 || data.itemCCount != 0)
     {
-        choice = kItemChoice;
+        choice = BattleUnit::ItemChoice;
         this->choicePhase = kItemsChosen;
     }
     else if (data.skillACount != 0 || data.skillBCount != 0)
     {
-        choice = kSkillChoice;
+        choice = BattleUnit::SkillChoice;
         this->choicePhase = kSkillsChosen;
     }
 
@@ -4593,9 +4568,9 @@ int BattleUnit::ChooseCommand(BattleServices& services, Database& database, u32&
 
     if (this->StatusBit5Or8() == 1)
     {
-        choice = kStatusChoice;
+        choice = BattleUnit::StatusChoice;
     }
-    else if (choice == kHealChoice)
+    else if (choice == BattleUnit::HealChoice)
     {
         rollIdle = false;
     }
@@ -4603,7 +4578,7 @@ int BattleUnit::ChooseCommand(BattleServices& services, Database& database, u32&
     if (rollIdle && this->idleTurns == 0)
     {
         random.Below(kUnusedChoiceRoll);
-        choice = kIdleChoice;
+        choice = BattleUnit::IdleChoice;
         this->choicePhase = static_cast<u8>(this->choicePhase != kItemsChosen ? 1 : 0);
     }
 
@@ -4615,7 +4590,7 @@ int BattleUnit::ChooseCommand(BattleServices& services, Database& database, u32&
                ((this->command.actionFlags & UnitCommand::UnkAction1000) != 0 && services.state.unk53BF28 != 0);
     };
 
-    if (choice == kItemChoice)
+    if (choice == BattleUnit::ItemChoice)
     {
         if ((this->marks & BattleUnit::UnkMark100) != 0 || data.itemChance == 0)
         {
@@ -4712,12 +4687,12 @@ int BattleUnit::ChooseCommand(BattleServices& services, Database& database, u32&
         this->commandFlags = static_cast<u16>(this->commandFlags | BattleUnit::UnkCommandFlag8000);
         this->unk29A4 = static_cast<u16>(this->unk29A4 + static_cast<u16>(this->command.value));
         const bool special = (this->command.actionFlags & UnitCommand::UnkAction1000) != 0;
-        this->SetCommand(special ? BattleUnit::UnkCommand15 : BattleUnit::UnkCommand2);
+        this->SetCommand(special ? BattleUnit::EscortCommand : BattleUnit::SpellCommand);
         this->idleTurns = 0;
         return 1;
     }
 
-    if (choice == kSkillChoice)
+    if (choice == BattleUnit::SkillChoice)
     {
         if (data.skillChance == 0)
         {
@@ -4783,7 +4758,7 @@ int BattleUnit::ChooseCommand(BattleServices& services, Database& database, u32&
         if ((this->command.actionFlags & UnitCommand::UnkAction1000) != 0)
         {
             this->commandFlags = static_cast<u16>(this->commandFlags | BattleUnit::UnkCommandFlag8000);
-            this->SetCommand(BattleUnit::UnkCommand15);
+            this->SetCommand(BattleUnit::EscortCommand);
             return 1;
         }
 
@@ -4791,17 +4766,17 @@ int BattleUnit::ChooseCommand(BattleServices& services, Database& database, u32&
         {
             act = this->command.castAct;
             this->commandFlags = static_cast<u16>(this->commandFlags | BattleUnit::UnkCommandFlag8000);
-            this->SetCommand(BattleUnit::UnkCommand2);
+            this->SetCommand(BattleUnit::SpellCommand);
             return 1;
         }
 
         this->unk2A8C = static_cast<u16>(skill + 1);
-        this->SetCommand(BattleUnit::UnkCommand1);
+        this->SetCommand(BattleUnit::AttackCommand);
         this->MarkDelayedAttack();
         return 0;
     }
 
-    if (choice == kHealChoice && (this->marks & BattleUnit::UnkMark100) == 0 && data.itemChance != 0 &&
+    if (choice == BattleUnit::HealChoice && (this->marks & BattleUnit::UnkMark100) == 0 && data.itemChance != 0 &&
         (this->healChoice == kFirstHeal || this->healChoice == kSecondHeal))
     {
         const bool first = this->healChoice == kFirstHeal;
@@ -4813,7 +4788,7 @@ int BattleUnit::ChooseCommand(BattleServices& services, Database& database, u32&
         this->healChoice = 0;
         --(first ? data.healCountA : data.healCountB);
         this->commandFlags = static_cast<u16>(this->commandFlags | BattleUnit::UnkCommandFlag8000);
-        this->SetCommand(BattleUnit::UnkCommand2);
+        this->SetCommand(BattleUnit::SpellCommand);
 
         if (this->actId == BattleUnit::ReadyAct)
         {
@@ -4832,7 +4807,7 @@ int BattleUnit::ChooseAttack(Database& database)
 {
     this->command = UnitCommand{};
     this->LoadCommand(database, this->data->data.skill);
-    this->SetCommand(BattleUnit::UnkCommand1);
+    this->SetCommand(BattleUnit::AttackCommand);
     ++this->idleTurns;
     ++this->itemWait;
     ++this->skillWait;
@@ -4854,10 +4829,10 @@ int BattleUnit::ChooseAttack(Database& database)
 // 0xC8 with command B 1.
 void BattleUnit::MarkDelayedAttack()
 {
-    if ((this->command.flags & UnitCommand::UnkFlag10) != 0 && this->commandA == BattleUnit::UnkCommand1)
+    if ((this->command.flags & UnitCommand::UnkFlag10) != 0 && this->commandA == BattleUnit::AttackCommand)
     {
-        this->commandB = BattleUnit::UnkCommand1;
-        this->commandA = kDelayedCommand;
+        this->commandB = BattleUnit::AttackCommand;
+        this->commandA = BattleUnit::WalkCommand;
     }
 }
 
@@ -4961,7 +4936,7 @@ i16 BattleUnit::EnemyHitDamage(BattleServices& services, BattleUnit& target)
         ));
     };
 
-    if (this->commandA != BattleUnit::UnkCommand1)
+    if (this->commandA != BattleUnit::AttackCommand)
     {
         const u32 spread = random.Below(kEnemySpreadRoll);
         const auto limit = static_cast<u16>((data.level + data.unk5C) / static_cast<u16>(spread + kEnemySpreadBase));
@@ -4972,7 +4947,7 @@ i16 BattleUnit::EnemyHitDamage(BattleServices& services, BattleUnit& target)
             damage = static_cast<i16>(damage + bonus);
         }
 
-        if (this->commandA == BattleUnit::UnkCommand2)
+        if (this->commandA == BattleUnit::SpellCommand)
         {
             scaleByElement();
         }

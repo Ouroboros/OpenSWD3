@@ -11,10 +11,6 @@ namespace swd3
 namespace
 {
 
-constexpr i32 kScrollUp = 1;  // BattleState::hoverScrollPart: the scroll part under the pointer
-constexpr i32 kScrollDown = 2;
-constexpr i32 kScrollAbove = 3;
-constexpr i32 kScrollBelow = 4;
 constexpr i32 kRepeatDelay = 0xF;  // the keys of the battle: held keys repeat from this frame
 constexpr i32 kRepeatStep = 3;
 
@@ -178,21 +174,21 @@ int Game::MouseHover()
 
         if (inside(y, kScrollUpTop, kScrollUpBottom))
         {
-            part = kScrollUp;
+            part = BattleState::ScrollUp;
         }
         else if (inside(y, downTop, downBottom))
         {
-            part = kScrollDown;
+            part = BattleState::ScrollDown;
         }
         else if (inside(y, hud.scrollTrackTop, hud.scrollThumbTop))
         {
-            part = kScrollAbove;
+            part = BattleState::ScrollAbove;
         }
         else if (
             static_cast<u32>(x) < static_cast<u32>(right) && inside(y, hud.scrollThumbBottom, hud.scrollTrackBottom)
         )
         {
-            part = kScrollBelow;
+            part = BattleState::ScrollBelow;
         }
 
         if (part == 0)
@@ -613,7 +609,7 @@ int Game::HoverTarget()
             battle.hoverUnit = index;
             enemy.SetAC0(1);
 
-            if (battle.menuCommand == BattleState::RefineMenuCommand && !enemy.IsSmallMachine())
+            if (battle.menuCommand == BattleUnit::AbsorbCommand && !enemy.IsSmallMachine())
             {
                 battle.turnPointer = 0;
             }
@@ -638,7 +634,7 @@ int Game::HoverTarget()
     auto chooses = [&battle](i32 role)
     {
         return battle.currentUnit - BattleState::FirstRoleUnit != role ||
-               battle.menuCommand == BattleState::SpellCommand || battle.menuCommand == BattleState::ItemCommand;
+               battle.menuCommand == BattleUnit::SpellCommand || battle.menuCommand == BattleUnit::ItemCommand;
     };
 
     auto aim = [this, &battle](i32 role)
@@ -773,12 +769,10 @@ void Game::BattleKeys()
     constexpr i32 kConfirmRepeatStep = 6;
     constexpr int kDigitCommands = 8;
     constexpr int kDigitKey1 = 2;  // the scan code of 1
-    constexpr i32 kSpaceMark = 1;
     constexpr u32 kRefusedPause = 0x14;
     constexpr u32 kRetreatPause = 0x32;
     constexpr i16 kRetreatMessageFrames = 5;
     static constexpr std::u8string_view kNoRetreatText = u8"無法撤退!!";  // swd32.exe 0x004A7954
-    constexpr i32 kThumbPart = 5;
     constexpr i32 kConfirmIdle = 0x12C;
     constexpr i32 kChoiceSignBit = 0x8000;
 
@@ -820,13 +814,13 @@ void Game::BattleKeys()
                 continue;
             }
 
-            if (command != BattleState::GuardCommand)
+            if (command != BattleUnit::GuardCommand)
             {
                 takeCommand(command);
                 return;
             }
 
-            if (battle.menuCommand != BattleState::GuardCommand)
+            if (battle.menuCommand != BattleUnit::GuardCommand)
             {
                 if (battle.result == 0)
                 {
@@ -835,7 +829,7 @@ void Game::BattleKeys()
 
                 battle.menuGrow = BattleState::MenuOpened;
                 battle.choiceReady = 1;
-                battle.menuCommand = BattleState::GuardCommand;
+                battle.menuCommand = BattleUnit::GuardCommand;
                 this->ConfirmKey();
             }
 
@@ -852,7 +846,7 @@ void Game::BattleKeys()
 
     if (battle.timingBarShown == 1 && space.heldFrames == 1 && space.press != 0)
     {
-        battle.timingPress |= kSpaceMark;
+        battle.timingPress |= BattleState::TimingPressed;
     }
 
     const ButtonState& rightControl = controls.At(Button::RightControl);
@@ -890,7 +884,7 @@ void Game::BattleKeys()
     if (controls.At(Button::KeyG).press != 0 && Game::KeyRepeats(controls.At(Button::KeyG)))
     {
         if (battle.unk53BF1C != 0 || battle.hitsAllRoles == 1 || battle.roleActing == 1 ||
-            battle.result == BattleState::TalkOrder || battle.result == BattleState::EndVictory ||
+            battle.result == BattleState::EndCheckState || battle.result == BattleState::EndVictory ||
             this->scene.talkWindows != nullptr)
         {
             return;
@@ -929,8 +923,8 @@ void Game::BattleKeys()
             }
 
             SleepMilliseconds(kRetreatPause);
-            battle.turnCommand = BattleState::LeaveCommand;
-            battle.turnTaken[static_cast<std::size_t>(battle.currentUnit)] = BattleState::LeaveCommand;
+            battle.turnCommand = BattleUnit::LeaveCommand;
+            battle.turnTaken[static_cast<std::size_t>(battle.currentUnit)] = BattleUnit::LeaveCommand;
             role.SetTarget(1);
             battle.unk53BF60 = 1;
             battle.turnUnit = battle.currentUnit;
@@ -954,7 +948,7 @@ void Game::BattleKeys()
         if (battle.result <= BattleState::MenuState && battle.roleCount != 0 && this->scene.talkWindows == nullptr)
         {
             // The rebuild's auto combo (deviations.md): the first aimed attack with 連擊 when it can.
-            const i32 command = this->AutoCombo(unit) ? BattleState::AimedCommand15 : 1;
+            const i32 command = this->AutoCombo(unit) ? BattleUnit::AimedCommand15 : BattleUnit::AttackCommand;
             // Diagnostics (auto combo)
             LogDiagnostic(
                 u8"auto battle started: unit=%d current=%d turn=%d state=%d command=%d",
@@ -1000,27 +994,27 @@ void Game::BattleKeys()
 
         battle.promptFrames = 0;
 
-        if (battle.hoverScrollPart == kScrollUp)
+        if (battle.hoverScrollPart == BattleState::ScrollUp)
         {
-            battle.pressedScrollPart = kScrollUp;
+            battle.pressedScrollPart = BattleState::ScrollUp;
             this->MenuUp();
         }
 
-        if (battle.hoverScrollPart == kScrollDown)
+        if (battle.hoverScrollPart == BattleState::ScrollDown)
         {
-            battle.pressedScrollPart = kScrollDown;
+            battle.pressedScrollPart = BattleState::ScrollDown;
             this->MenuDown();
         }
 
-        if (battle.hoverScrollPart == kScrollAbove)
+        if (battle.hoverScrollPart == BattleState::ScrollAbove)
         {
-            battle.pressedScrollPart = kScrollAbove;
+            battle.pressedScrollPart = BattleState::ScrollAbove;
             this->ScrollListBack();
         }
 
-        if (battle.hoverScrollPart == kScrollBelow)
+        if (battle.hoverScrollPart == BattleState::ScrollBelow)
         {
-            battle.pressedScrollPart = kScrollBelow;
+            battle.pressedScrollPart = BattleState::ScrollBelow;
             this->ScrollListForward();
         }
 
@@ -1036,7 +1030,7 @@ void Game::BattleKeys()
 
         if (battle.thumbDragged == 1 && held >= 1)
         {
-            battle.pressedScrollPart = kThumbPart;
+            battle.pressedScrollPart = BattleState::ScrollThumb;
         }
 
         controls.At(Button::Space).press = 1;
@@ -1064,7 +1058,7 @@ void Game::BattleKeys()
     {
         if (battle.timerAttack < 0)
         {
-            battle.timerAttack |= 1;
+            battle.timerAttack |= BattleState::TimerPressed;
         }
 
         if ((battle.mouseMode == 1 && battle.hoverRegion != nullptr) ||
@@ -1090,7 +1084,7 @@ void Game::BattleKeys()
     {
         this->MenuUp();
         this->SelectPreviousRole();
-        battle.pressedScrollPart = kScrollUp;
+        battle.pressedScrollPart = BattleState::ScrollUp;
     }
 
     if (controls.At(Button::Down).press != 0 && Game::KeyRepeats(controls.At(Button::Down)) &&
@@ -1098,7 +1092,7 @@ void Game::BattleKeys()
     {
         this->MenuDown();
         this->SelectNextRole();
-        battle.pressedScrollPart = kScrollDown;
+        battle.pressedScrollPart = BattleState::ScrollDown;
     }
 
     if (controls.At(Button::Left).press != 0 && Game::KeyRepeats(controls.At(Button::Left)))

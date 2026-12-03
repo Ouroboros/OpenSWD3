@@ -113,16 +113,11 @@ constexpr u16 kFurySound = 0xBC;
 // Regenerate: the gains show 6 frames apart.
 constexpr u16 kRegenerateDelay = 6;
 
-// UseAccessorySkill: the accessoryCommands bit of each accessory kind (RepeatAttack is BattleRole::RepeatAttack).
-constexpr u32 kAccessoryBit16 = 0x2;
-constexpr u32 kAccessoryBit18 = 0x8;
-constexpr u32 kAccessoryBit1A = 0x20;
-constexpr u32 kAccessoryBit1B = 0x40;
-constexpr u32 kAccessoryBit1E = 0x200;
-constexpr u16 kAccessoryStep = 5;  // the proficiency steps of an accessory command
-constexpr u16 kDrainStep = 0xC;    // the proficiency the life-drain accessory gains from a drain
-constexpr u8 kCountedUsers = 5;    // usableBy (low byte) bits 0 and 2
-constexpr u32 kCategory0 = 0x10;   // the kind bits of the list categories (BattleRole::CategoryKinds)
+// UseAccessorySkill: the proficiency steps of an accessory command.
+constexpr u16 kAccessoryStep = 5;
+constexpr u16 kDrainStep = 0xC;   // the proficiency the life-drain accessory gains from a drain
+constexpr u8 kCountedUsers = 5;   // usableBy (low byte) bits 0 and 2
+constexpr u32 kCategory0 = 0x10;  // the kind bits of the list categories (BattleRole::CategoryKinds)
 constexpr u32 kCategory1 = 0xC;
 constexpr u32 kCategory2 = 0x1001;
 constexpr u32 kCategory3 = 0x800;
@@ -1281,8 +1276,8 @@ void BattleRole::UseAccessorySkill(BattleServices& services, u16 kind)
     switch (static_cast<AccessoryKind>(kind))
     {
         case AccessoryKind::RepeatAttack:
-            this->accessoryCommands |= BattleRole::RepeatAttack;
-            this->commandA = 1;
+            this->accessoryCommands |= BattleUnit::RepeatAttackBit;
+            this->commandA = BattleUnit::AttackCommand;
             this->AccessoryProficiency(kind, proficiency);
             this->StepAccessoryCounters(proficiency, kAccessoryStep);
             this->extraAttacks = 1;
@@ -1290,7 +1285,7 @@ void BattleRole::UseAccessorySkill(BattleServices& services, u16 kind)
 
         case AccessoryKind::Unk16:
             this->commandA = 0;
-            this->accessoryCommands |= kAccessoryBit16;
+            this->accessoryCommands |= BattleUnit::AccessoryBit16;
             this->commandFlags = static_cast<u16>(this->commandFlags | BattleUnit::UnkCommandFlag400);
             this->commandB = kind;
             break;
@@ -1301,7 +1296,7 @@ void BattleRole::UseAccessorySkill(BattleServices& services, u16 kind)
             break;
 
         case AccessoryKind::Unk18:
-            this->accessoryCommands |= kAccessoryBit18;
+            this->accessoryCommands |= BattleUnit::AccessoryBit18;
             this->commandA = kind;
             this->AccessoryProficiency(kind, proficiency);
             break;
@@ -1315,12 +1310,12 @@ void BattleRole::UseAccessorySkill(BattleServices& services, u16 kind)
 
         case AccessoryKind::Unk1A:
             this->commandA = kind;
-            this->accessoryCommands |= kAccessoryBit1A;
+            this->accessoryCommands |= BattleUnit::AccessoryBit1A;
             break;
 
         case AccessoryKind::Unk1B:
             this->commandA = kind;
-            this->accessoryCommands |= kAccessoryBit1B;
+            this->accessoryCommands |= BattleUnit::AccessoryBit1B;
             break;
 
         case AccessoryKind::Unk1C:
@@ -1335,7 +1330,7 @@ void BattleRole::UseAccessorySkill(BattleServices& services, u16 kind)
 
         case AccessoryKind::Unk1E:
             this->commandA = kind;
-            this->accessoryCommands |= kAccessoryBit1E;
+            this->accessoryCommands |= BattleUnit::AccessoryBit1E;
             break;
 
         case AccessoryKind::Unk1F:
@@ -1410,10 +1405,10 @@ void BattleRole::RollCritical(BattleServices& services)
 }
 
 // swd32.exe 0x0046FFF0: the role's chosen command prepared. A UnkCommandFlag200 command takes command unk2F18 (a
-// walking one, UnkFlag8 / UnkFlag20, goes to command B with command A BattleState::WalkCommand). Otherwise the skill
+// walking one, UnkFlag8 / UnkFlag20, goes to command B with command A BattleUnit::WalkCommand). Otherwise the skill
 // name is cleared, the attack set from the battle record (not for Unk1B), the accessory command applied, the critical
 // rolled, the command loaded from skill 0 (a LifeDrain equipment drains life) and then from the weapon's skill: a
-// walking attack (command 1, Steal or Unk1A, not forced) goes to command B with command A BattleState::WalkCommand.
+// walking attack (command 1, Steal or Unk1A, not forced) goes to command B with command A BattleUnit::WalkCommand.
 void BattleRole::PrepareCommand(BattleServices& services, Database& database)
 {
     if (this->commandA == 0)
@@ -1424,7 +1419,7 @@ void BattleRole::PrepareCommand(BattleServices& services, Database& database)
     auto walk = [this]
     {
         this->commandB = this->commandA;
-        this->commandA = BattleState::WalkCommand;
+        this->commandA = BattleUnit::WalkCommand;
     };
 
     auto walksForward = [this]

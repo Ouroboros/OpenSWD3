@@ -66,7 +66,6 @@ constexpr i32 kGuardAction1 = 0x48;
 constexpr i32 kGuardAction2 = 0x49;
 constexpr i32 kGuardAction4 = 0x4A;
 constexpr i32 kGuardAction8 = 0x4B;
-constexpr u32 kOutlinedStatus = 0x2000000;
 constexpr u32 kWhiteColorPair = 0xFFFFFFFF;
 constexpr i32 kThrownSpark = 0x186A;
 constexpr i16 kGoldFont = 0x2354;
@@ -807,7 +806,7 @@ bool UnitFrame::IdleAdvance(BattleServices& services, int paused, IdleView& view
         return false;
     }
 
-    if (unit.commandA == 0 || unit.commandA == BattleUnit::UnkCommand1C)
+    if (unit.commandA == 0 || unit.commandA == BattleUnit::HideCommand)
     {
         if ((marks & BattleUnit::InvisibleMark) != 0)
         {
@@ -838,7 +837,7 @@ bool UnitFrame::IdleAdvance(BattleServices& services, int paused, IdleView& view
         view.shadowX = unit.placement.x - static_cast<i16>(unit.originX);
         view.shadowY = unit.placement.y;
         view.shadowTint = unit.autoControl == 1 ? kInvisibleShadowTint : BattleUnit::ShadowTint;
-        view.whiteOutline = (unit.status & kOutlinedStatus) != 0;
+        view.whiteOutline = (unit.status & BattleUnit::StaminaDrain) != 0;
         view.outline = unit.outline == 1;
         view.smear = invisible;
         view.alpha = (unit.drawFlags & ActState::Signal) == ActState::Signal ? act.signal : 0;
@@ -847,7 +846,7 @@ bool UnitFrame::IdleAdvance(BattleServices& services, int paused, IdleView& view
         view.held = (marks & BattleUnit::Held) != 0;
         view.flash = !invisible && (unit.status & BattleUnit::Barrier) != 0;
         view.gray = (marks & BattleUnit::UnkMark4) != 0;
-        view.red = unit.commandA == BattleUnit::UnkCommand2;
+        view.red = unit.commandA == BattleUnit::SpellCommand;
         view.gold = unit.goldGuard == 1 && unit.guardPose == 0;
         view.goldValue = services.party.variables[Party::Gold];
         view.goldX = unit.placement.x + kGoldLeft;
@@ -893,7 +892,7 @@ bool UnitFrame::IdleAdvance(BattleServices& services, int paused, IdleView& view
         act.view = 0;
     }
 
-    if (unit.commandA == BattleUnit::UnkCommand6 && unit.kind == 1)
+    if (unit.commandA == BattleUnit::AbsorbCommand && unit.kind == 1)
     {
         ActState& thrown = unit.recoilAct;
         thrown.action = 0;
@@ -3342,7 +3341,7 @@ int UnitFrame::DrawFadeInAdvance(BattleServices& services, const BattleUnit& anc
     }
 
     unit.unk2AAC = 1;
-    unit.recoilAct.action = unit.commandA == BattleUnit::UnkCommand1 ? kCommand1Action : BattleUnit::ShadowAction;
+    unit.recoilAct.action = unit.commandA == BattleUnit::AttackCommand ? kCommand1Action : BattleUnit::ShadowAction;
     unit.recoilAct.id = unit.actId;
     const u16 pose = unit.unk2A8C;
 

@@ -13,7 +13,6 @@ namespace
 {
 
 constexpr i32 kTurnsRunning = 1;  // BattleState::result while no side has lost
-constexpr i32 kTurnState = 3;
 
 }  // namespace
 
@@ -416,11 +415,6 @@ void Game::CheckBattleEnd()
 void Game::DrawBattlePrompt()
 {
     constexpr i32 kPromptFrames = 0x12C;
-    constexpr i32 kWaitState1 = 1;  // the battle states of the wait pointer
-    constexpr i32 kWaitState2 = 2;
-    constexpr i32 kWaitState4 = 4;
-    constexpr i32 kWaitState8 = 8;
-    constexpr i32 kWaitState1B = 0x1B;
     constexpr int kNoUnitPointer = 0x238C;
     constexpr int kUnitPointer = 0x238D;
     constexpr int kWaitPointer = 0x238E;
@@ -439,12 +433,12 @@ void Game::DrawBattlePrompt()
 
     switch (battle.result)
     {
-        case kWaitState1:
-        case kWaitState2:
-        case kWaitState4:
+        case BattleState::MenuState:
+        case BattleState::ListState2:
+        case BattleState::ListState4:
         case BattleState::WaitState5:
-        case kWaitState8:
-        case kWaitState1B:
+        case BattleState::SkillListState:
+        case BattleState::ListState1B:
         case BattleState::WaitState1E:
         {
             const smooth::Scene::Pointer following(this->battleServices);
@@ -452,7 +446,7 @@ void Game::DrawBattlePrompt()
             break;
         }
 
-        case kTurnState:
+        case BattleState::TargetState:
             if (battle.mouseMode == 1)
             {
                 const smooth::Scene::Pointer following(this->battleServices);
@@ -730,7 +724,7 @@ bool Game::AutoCombo(i32 unit)
         role.accessories.end(),
         [](const ObjectRecord& accessory)
         {
-            return accessory.data.actionKind == BattleState::AimedCommand15;
+            return accessory.data.actionKind == BattleUnit::AimedCommand15;
         }
     );
 
@@ -741,12 +735,12 @@ bool Game::AutoCombo(i32 unit)
             u8"auto combo of unit %d: wears=%d can=%d stamina=%d",
             unit,
             wears ? 1 : 0,
-            role.CanUseAccessory(BattleState::AimedCommand15),
+            role.CanUseAccessory(BattleUnit::AimedCommand15),
             static_cast<i32>(role.roleRecord->stamina)
         );
     }
 
-    return wears && role.CanUseAccessory(BattleState::AimedCommand15) == 1;
+    return wears && role.CanUseAccessory(BattleUnit::AimedCommand15) == 1;
 }
 
 // swd32.exe 0x0045D490: the auto battle takes the current role's turn (unless in battle state 3): with no remembered
@@ -755,17 +749,15 @@ bool Game::AutoCombo(i32 unit)
 // rebuild's auto combo attacks with 連擊 instead when it can (deviations.md).
 void Game::AutoBattleTurn()
 {
-    constexpr i32 kGuardOrder = 5;  // the order of a role that guards in the auto battle
-
     BattleState& battle = this->battleState;
 
-    if (battle.autoBattle != 1 || battle.currentUnit == 0 || battle.result == kTurnState)
+    if (battle.autoBattle != 1 || battle.currentUnit == 0 || battle.result == BattleState::TargetState)
     {
         return;
     }
 
-    battle.turnCommand = 1;
-    battle.turnTaken[static_cast<std::size_t>(battle.currentUnit)] = 1;
+    battle.turnCommand = BattleUnit::AttackCommand;
+    battle.turnTaken[static_cast<std::size_t>(battle.currentUnit)] = BattleUnit::AttackCommand;
 
     // Diagnostics (auto combo)
     LogDiagnostic(
@@ -781,13 +773,13 @@ void Game::AutoBattleTurn()
         // in battle state 3 takes the menu's command).
         if (this->AutoCombo(battle.currentUnit))
         {
-            battle.turnCommand = BattleState::AimedCommand15;
-            battle.turnTaken[static_cast<std::size_t>(battle.currentUnit)] = BattleState::AimedCommand15;
-            battle.menuCommand = BattleState::AimedCommand15;
+            battle.turnCommand = BattleUnit::AimedCommand15;
+            battle.turnTaken[static_cast<std::size_t>(battle.currentUnit)] = BattleUnit::AimedCommand15;
+            battle.menuCommand = BattleUnit::AimedCommand15;
         }
 
         battle.choiceReady = 1;
-        battle.result = kTurnState;
+        battle.result = BattleState::TargetState;
         return;
     }
 
@@ -803,8 +795,8 @@ void Game::AutoBattleTurn()
 
     if (role.MarkBit1() == 1)
     {
-        battle.turnCommand = kGuardOrder;
-        battle.turnTaken[static_cast<std::size_t>(battle.turnUnit)] = kGuardOrder;
+        battle.turnCommand = BattleUnit::GuardCommand;
+        battle.turnTaken[static_cast<std::size_t>(battle.turnUnit)] = BattleUnit::GuardCommand;
         role.ResetAfterGuard();
         role.SetTarget(1);
         battle.pendingOrders[static_cast<std::size_t>(battle.turnUnit - BattleState::FirstRoleUnit)].atParty = 1;
@@ -813,8 +805,8 @@ void Game::AutoBattleTurn()
 
     if (this->AutoCombo(battle.turnUnit))
     {
-        battle.turnCommand = BattleState::AimedCommand15;
-        battle.turnTaken[static_cast<std::size_t>(battle.turnUnit)] = BattleState::AimedCommand15;
+        battle.turnCommand = BattleUnit::AimedCommand15;
+        battle.turnTaken[static_cast<std::size_t>(battle.turnUnit)] = BattleUnit::AimedCommand15;
     }
 
     if (!this->battleEnemies[static_cast<std::size_t>(battle.aimTarget - 1)].IsDefeated())
@@ -1636,7 +1628,6 @@ void Game::BattleEndFrame()
 void Game::EndCheckFrame()
 {
     constexpr u8 kCraftFailed = 2;
-    constexpr i32 kRefineOrder = 0xE;
 
     BattleState& battle = this->battleState;
     BattleMessages& messages = this->battleMessages;
@@ -1705,9 +1696,9 @@ void Game::EndCheckFrame()
 
     battle.slotRecords.fill(BattleSlotRecord{});
     battle.ClearActing();
-    battle.turnCommand = kRefineOrder;
+    battle.turnCommand = BattleUnit::CatchCommand;
     battle.actingUnit = -1;
-    battle.turnTaken[row + static_cast<std::size_t>(BattleState::FirstRoleUnit)] = kRefineOrder;
+    battle.turnTaken[row + static_cast<std::size_t>(BattleState::FirstRoleUnit)] = BattleUnit::CatchCommand;
     role.Retarget(0);
     role.SetCommand(battle.turnCommand);
     battle.gathersParty = 1;

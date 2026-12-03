@@ -62,8 +62,6 @@ public:
     static constexpr std::size_t ExtraActs = 5;
     // The magic act is MagicActs entries after the unit's act (inferred: the second half of the 3000-entry archive).
     static constexpr i32 MagicActs = 1500;
-    static constexpr u32 RepeatAttack =
-        1;  // accessoryCommands bit 0: the attack repeats extraAttacks times (skill 0x15)
     static constexpr i32 AbsorbTint = 5;
     // SwarmSpellFrame: where the swarm acts start around the role, by their number (0x004A7C04, 0x004A7C14).
     static constexpr std::array<i16, 8> SwarmOffsetX = {0, 0, -120, 120, -70, 70, -70, 70};

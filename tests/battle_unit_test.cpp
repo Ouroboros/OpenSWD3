@@ -188,12 +188,12 @@ TEST_CASE("battle unit: construction, commands, turns and hits")
         )
     );
     CHECK_EQ(unit.colorPair, BattleUnit::DefaultColorPair);
-    CHECK_EQ(unit.SetCommand(BattleUnit::UnkCommand14), 1);
-    CHECK_EQ(unit.commandB, BattleUnit::UnkCommand14);
+    CHECK_EQ(unit.SetCommand(BattleUnit::CatchCommand), 1);
+    CHECK_EQ(unit.commandB, BattleUnit::CatchCommand);
     CHECK_EQ(unit.commandFlags, BattleUnit::UnkCommandFlag4000);
     unit.SetCommand(kOtherCommand);
     CHECK_EQ(unit.commandA, kOtherCommand);
-    unit.SetCommand(BattleUnit::UnkCommand6);
+    unit.SetCommand(BattleUnit::AbsorbCommand);
     CHECK_EQ(unit.commandA, 0);
     CHECK_EQ(unit.commandFlags, BattleUnit::UnkCommandFlag4000 | BattleUnit::UnkCommandFlag800);
     unit.gauge = static_cast<swd3::u16>(all.state.gaugeFull / 2);
@@ -640,7 +640,7 @@ TEST_CASE("battle unit: an enemy with nothing to use attacks")
     CHECK_EQ(enemy.ChooseCommand(all.services, database, act), 0);
     reference.Below(kIdleRoll);
     CHECK_EQ(all.random.Below(kCatchRoll), reference.Below(kCatchRoll));
-    CHECK_EQ(enemy.commandA, BattleUnit::UnkCommand1);
+    CHECK_EQ(enemy.commandA, BattleUnit::AttackCommand);
     CHECK_EQ(enemy.choicePhase, 1);
     CHECK_EQ(enemy.idleTurns, 1);
     CHECK_EQ(enemy.itemWait, 1);
@@ -674,7 +674,7 @@ TEST_CASE("battle unit: an enemy chooses its first skill")
         const bool first = reference.Below(kCatchRoll) <= kFirstSkillRoll;
         CHECK_EQ(enemy.ChooseCommand(all.services, database, act), 0);
         CHECK_EQ(enemy.choicePhase, 2);
-        CHECK_EQ(enemy.commandA, BattleUnit::UnkCommand1);
+        CHECK_EQ(enemy.commandA, BattleUnit::AttackCommand);
 
         if (first)
         {
@@ -706,7 +706,7 @@ TEST_CASE("battle unit: the damage of an enemy's hit")
     target.data = &targetData;
     swd3::Random reference;
 
-    attacker.commandA = BattleUnit::UnkCommand2;
+    attacker.commandA = BattleUnit::SpellCommand;
     all.random.Seed(kSeed);
     reference.Seed(kSeed);
     const swd3::u32 spread = reference.Below(kSpread);
@@ -715,7 +715,7 @@ TEST_CASE("battle unit: the damage of an enemy's hit")
     const int bonus = static_cast<int>(reference.Below(limit)) + 1;
     CHECK_EQ(attacker.EnemyHitDamage(all.services, target), kAttackValue + bonus);
 
-    attacker.commandA = BattleUnit::UnkCommand1;
+    attacker.commandA = BattleUnit::AttackCommand;
     all.random.Seed(kSeed);
     reference.Seed(kSeed);
     const int roll = static_cast<int>(reference.Below(kEnemyLevel / kLevelShare + kLevelRollBase)) + 1;

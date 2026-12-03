@@ -21,40 +21,20 @@ constexpr int kAllHitLeftX = 0xA0;  // HitAllFrame: the place of a picture witho
 constexpr int kAllHitRightX = 0x1E0;
 constexpr int kAllHitY = 0xEB;
 
-constexpr u16 kEnemyAttack = 1;  // EnemyActionFrame: the command A of the acting enemy
-constexpr u16 kEnemySpell = 2;
-constexpr u16 kEnemyDrain = 6;
-constexpr u16 kEnemyDefeatRole = 7;
-constexpr u16 kEnemyFadeOut = 0xA;
-constexpr u16 kEnemyFadeIn = 0xB;
-constexpr u16 kEnemyHide = 0xC;
-constexpr u16 kEnemyCall = 0xF;
-constexpr u16 kEnemyEscape = 0x11;
-constexpr u16 kEnemyDone = 100;
-constexpr u16 kEnemyWalk = 200;
-constexpr u16 kEnemyReturn = 300;
 constexpr i16 kDrainDark = -12;
 constexpr i32 kDefeatedUnitShift = 4;
 constexpr i16 kFadedWord = 8;
-constexpr int kAfterAttackCommand = 0x12C;
 constexpr u16 kCallStarted = 0x8000;
 constexpr u16 kCallCount = 0x7FFF;
 constexpr u16 kCallFrames = 0x19;
 constexpr i16 kCallX = 0xF0;
 constexpr i16 kCallY = 0xDC;
 constexpr i16 kSecondCallY = 0x15E;
-constexpr int kEnemySlotRecord = 2;
 constexpr int kOrderTargetShift = 8;  // BattleState::enemyOrders: the high byte holds the bits, the low the target
-constexpr u16 kOrderTarget = 0xFF;
-constexpr u16 kOrderDrain = 0x2000;
-constexpr int kRunCommand = 0x11;
 constexpr i16 kRunWord = 2;
 constexpr int kEnemySkillX = 0x118;
 constexpr i16 kEnemySkillFrames = 0x28;
-constexpr int kEnemySpellCommand = 2;
-constexpr int kEnemyDrainCommand = 6;
 constexpr i32 kLastAimedUnit = 8;
-constexpr u16 kNoAimedEnemy = 0xFFFF;
 
 }  // namespace
 
@@ -194,7 +174,7 @@ void Game::ShiftUnits(int shift)
 // swd32.exe 0x0045E7D0: the frame shown shaken by the quake step of quakePhase (QuakeSteps): odd steps move it down,
 // even ones up, the band left uncovered black (the frame's top rows are cleared for it); the original blits to the
 // primary surface instead of the plain copy. Every quakeStepFrames frames (counted in glowFrames, shared with the panel
-// glow) the phase steps on (between 0 and 1 for UnkPanel100); after 10 the quake ends.
+// glow) the phase steps on (between 0 and 1 for QuakePanel); after 10 the quake ends.
 void Game::QuakeFrame()
 {
     BattleState& battle = this->battleState;
@@ -233,7 +213,7 @@ void Game::QuakeFrame()
     {
         battle.glowFrames = 0;
 
-        if ((battle.panelFlags & BattleState::UnkPanel100) != 0)
+        if ((battle.panelFlags & BattleState::QuakePanel) != 0)
         {
             battle.quakePhase = (battle.quakePhase + 1) % 2;
         }
@@ -1366,10 +1346,10 @@ int Game::EnemyActionFrame(int enemy, int target)
 
     switch (unit.GetCommandA())
     {
-        case kEnemyAttack:
+        case BattleUnit::AttackCommand:
             return this->EnemyAttackAction(unit, target);
 
-        case kEnemySpell:
+        case BattleUnit::SpellCommand:
             if ((battle.spellStage & BattleState::SpellCast) == 0)
             {
                 battle.spellStage = static_cast<u16>(battle.spellStage | BattleState::SpellCast);
@@ -1408,7 +1388,7 @@ int Game::EnemyActionFrame(int enemy, int target)
             battle.undarkening = 1;
             return 1;
 
-        case kEnemyDrain:
+        case BattleUnit::AbsorbCommand:
         {
             BattleRole& role = this->battleRoles[at];
 
@@ -1440,7 +1420,7 @@ int Game::EnemyActionFrame(int enemy, int target)
             return 1;
         }
 
-        case kEnemyDefeatRole:
+        case BattleUnit::DefeatCommand:
         {
             BattleRole& role = this->battleRoles[at];
 
@@ -1472,11 +1452,11 @@ int Game::EnemyActionFrame(int enemy, int target)
             return 1;
         }
 
-        case kEnemyFadeOut:
+        case BattleUnit::EnemyFadeOutCommand:
             unit.FadeMainOut(services);
             return 0;
 
-        case kEnemyFadeIn:
+        case BattleUnit::FadeInCommand:
             if (unit.DrawFadeIn(services, unit) != 1)
             {
                 return 0;
@@ -1488,7 +1468,7 @@ int Game::EnemyActionFrame(int enemy, int target)
             battle.enemyFaded = 1;
             return 1;
 
-        case kEnemyHide:
+        case BattleUnit::FadeOutCommand:
             if (unit.DrawFadeOut(services) != 1)
             {
                 return 0;
@@ -1507,10 +1487,10 @@ int Game::EnemyActionFrame(int enemy, int target)
 
             return 1;
 
-        case kEnemyCall:
+        case BattleUnit::EscortCommand:
             return this->CallEnemies(unit);
 
-        case kEnemyEscape:
+        case BattleUnit::LeaveCommand:
             if (unit.RunAway(services) != 1)
             {
                 return 0;
@@ -1544,14 +1524,14 @@ int Game::EnemyActionFrame(int enemy, int target)
 
             return 1;
 
-        case kEnemyDone:
+        case BattleUnit::DoneCommand:
             return 1;
 
-        case kEnemyWalk:
+        case BattleUnit::WalkCommand:
             unit.WalkToTarget(services, this->battleRoles[at]);
             return 0;
 
-        case kEnemyReturn:
+        case BattleUnit::ReturnCommand:
             if (unit.ReturnHome(services, this->battleRoles[at], -1, 0) == 1)
             {
                 battle.darkenUnit = -1;
@@ -1592,7 +1572,7 @@ int Game::EnemyAttackAction(BattleEnemy& unit, int target)
 
             this->ClearHitDamage();
             battle.darkenUnit = -1;
-            unit.SetCommand(kAfterAttackCommand);
+            unit.SetCommand(BattleUnit::ReturnCommand);
         }
 
         return 0;
@@ -1703,7 +1683,7 @@ int Game::EnemyFrame(int enemy)
             if (unit.unk2AB0 == 0 && unit.AdvanceGauge(services, battle.enemyGaugeBoost) == 1 &&
                 battle.result != BattleState::BattleLostState)
             {
-                battle.AddSlotRecord(kEnemySlotRecord, enemy);
+                battle.AddSlotRecord(BattleState::EnemySlot, enemy);
             }
         }
 
@@ -1785,7 +1765,7 @@ int Game::EnemyFrame(int enemy)
         battle.unk502984[at] = -1;
         battle.slotDamage[at] = 0;
         battle.slotTargets[at] = -1;
-        battle.unk4A7626 = kNoAimedEnemy;
+        battle.unk4A7626 = BattleState::NoUnit;
         battle.enemyFaded = 1;
         battle.unk53BFDC = 0;
     }
@@ -1958,7 +1938,7 @@ void Game::EnemyChooseCommand(BattleEnemy& unit, int enemy)
 
     if ((order >> kOrderTargetShift) != 0)
     {
-        battle.enemyTarget = order & kOrderTarget;
+        battle.enemyTarget = order & BattleState::OrderTargetMask;
     }
 
     const u8 level = this->party.roles[static_cast<std::size_t>(battle.partyRoles[0])].level;
@@ -1966,7 +1946,7 @@ void Game::EnemyChooseCommand(BattleEnemy& unit, int enemy)
     if (unit.CatchRoll(this->battleServices, level) != 0)
     {
         unit.Retarget(0);
-        unit.SetCommand(kRunCommand);
+        unit.SetCommand(BattleUnit::LeaveCommand);
         unit.SetWord2A0A(kRunWord);
         return;
     }
@@ -1998,7 +1978,7 @@ void Game::EnemyChooseCommand(BattleEnemy& unit, int enemy)
         }
     };
 
-    if ((order & BattleState::OrderPrepared) == 0 && (order & (BattleState::OrderSpell | kOrderDrain)) == 0)
+    if ((order & BattleState::OrderPrepared) == 0 && (order & (BattleState::OrderSpell | BattleState::OrderDrain)) == 0)
     {
         u32 act = static_cast<u32>(battle.enemyHitAct);
         const int chosen = unit.ChooseCommand(this->battleServices, this->database, act);
@@ -2050,14 +2030,14 @@ void Game::EnemyChooseCommand(BattleEnemy& unit, int enemy)
 
     if ((order & BattleState::OrderSpell) != 0)
     {
-        unit.SetCommand(kEnemySpellCommand);
+        unit.SetCommand(BattleUnit::SpellCommand);
         battle.darkenUnit = static_cast<i16>(enemy);
         showName();
     }
 
-    if ((order & kOrderDrain) != 0)
+    if ((order & BattleState::OrderDrain) != 0)
     {
-        unit.SetCommand(kEnemyDrainCommand);
+        unit.SetCommand(BattleUnit::AbsorbCommand);
         battle.darkenUnit = static_cast<i16>(enemy);
     }
 

@@ -13,18 +13,6 @@ namespace swd3
 namespace
 {
 
-constexpr u16 kTalkEnd = 0xFFFF;  // FightTalkFrame: the commands of the battle talk
-constexpr u16 kTalkWait = 1;
-constexpr u16 kTalkWindow = 2;
-constexpr u16 kTalkStep = 3;
-constexpr u16 kTalkSetUnk4A7B54 = 4;
-constexpr u16 kTalkMove = 5;
-constexpr u16 kTalkPause = 6;
-constexpr u16 kTalkHitPoints = 8;
-constexpr u16 kTalkOrder = 9;
-constexpr u16 kCountdown = 0x8000;  // FightTalk::unk53CCDC and unk53CCD4: counting
-constexpr u16 kCountMask = 0x7FFF;
-constexpr u16 kWindowShown = 0x8000;  // the high word of FightTalk::windowFlags
 constexpr int kTextEndSearch = 0xFF;
 constexpr char kTextEscape = '%';
 constexpr char kTextEnd = 'Q';
@@ -32,90 +20,11 @@ constexpr u32 kNoTimeout = 0xFFFF;
 constexpr u16 kWindowSpeed = 2;
 constexpr i16 kTalkAction = 0x24;
 constexpr i32 kLastEnemy = 7;
-constexpr u16 kOrderForced = 0x8000;      // BattleState::enemyOrders
 constexpr std::size_t kTalkEnemies = 10;  // the enemies the original walks (two past the enemy array)
 constexpr u32 kLowWordMask = 0xFFFF;
 constexpr int kHighWordShift = 16;
-constexpr int kEscapeCommand = 0x11;
-constexpr int kAimSelfCommand = 0xB;
-constexpr int kHoldCommand = 0xC;
-constexpr i32 kLastPlayState = 0x61;
-constexpr i32 kEndLootState = 0x66;
 constexpr u16 kListEnd = 0xFFFF;
 constexpr std::size_t kListTail = 4;
-constexpr i32 kSpellOrder = 2;
-constexpr u16 kTalkDefeat = 0xA;
-constexpr u16 kTalkEscape = 0xB;
-constexpr u16 kTalkWin = 0xC;
-constexpr u16 kTalkLift = 0xD;
-constexpr u16 kTalkAllDone = 0xE;
-constexpr u16 kTalkSetMarks = 0xF;
-constexpr u16 kTalkRepeat = 0x10;
-constexpr u16 kTalkSkip = 0x11;
-constexpr u16 kTalkClearMarks = 0x12;
-constexpr u16 kTalkRandomJump = 0x13;
-constexpr u16 kTalkFace = 0x14;
-constexpr u16 kTalkAimSelf = 0x15;
-constexpr u16 kTalkShift = 0x16;
-constexpr u16 kTalkSkill = 0x17;
-constexpr u16 kTalkNextBattle = 0x18;
-constexpr u16 kTalkLoot = 0x19;
-constexpr u16 kTalkHold = 0x1A;
-constexpr u16 kTalkSetAction = 0x1B;
-constexpr u16 kTalkVitals = 0x1C;
-constexpr u16 kTalkToggle = 0x1D;
-constexpr u16 kTalkSound = 0x1E;
-constexpr u16 kTalkChoice = 0x1F;
-constexpr u16 kTalkHeadIn = 0x21;
-constexpr u16 kTalkHeadOut = 0x22;
-constexpr u16 kTalkFlagsA0 = 0x23;
-constexpr u16 kTalkLines = 0x24;
-constexpr u16 kTalkLinesMode = 0x25;
-constexpr u16 kTalkCurve = 0x27;
-constexpr u16 kTalkSlide = 0x28;
-constexpr u16 kTalkIntro = 0x29;
-constexpr u16 kTalkSpeaker = 0x2A;
-constexpr u16 kTalkQuietWin = 0x2B;
-constexpr u16 kTalkTimedWindow = 0x2C;
-constexpr u16 kTalkMirror = 0x2D;
-constexpr u16 kTalkSetFlag = 0x2E;
-constexpr u16 kTalkClearFlag = 0x2F;
-constexpr u16 kTalkFlagJump = 0x30;
-constexpr u16 kTalkPartyGone = 0x31;
-constexpr u16 kTalkJoinFirst = 0x32;
-constexpr u16 kTalkDefeatPose = 0x33;
-constexpr u16 kTalkAttributes = 0x34;
-constexpr u16 kTalkAddLoot = 0x35;
-constexpr u16 kTalkEnemyCommand = 0x36;
-constexpr u16 kTalkLearn = 0x37;
-constexpr u16 kTalkWords66 = 0x38;
-constexpr u16 kTalkBackgroundAgain = 0x39;
-constexpr u16 kTalkPartyOrder = 0x3A;
-constexpr u16 kTalkLineWindow = 0x3B;
-constexpr u16 kTalkMusic = 0x3C;
-constexpr u16 kTalkAllCounted = 0x3D;
-constexpr u16 kTalkFieldFade = 0x3E;
-constexpr u16 kTalkFadeWait = 0x3F;
-constexpr u16 kTalkPictureWait = 0x40;
-constexpr u16 kTalkHasObjects = 0x41;
-constexpr u16 kTalkTakeObjects = 0x42;
-constexpr u16 kTalkCritical = 0x43;
-constexpr u16 kTalkPlace = 0x44;
-constexpr u16 kTalkPanel8 = 0x45;
-constexpr u16 kTalkLevel = 0x46;
-constexpr u16 kTalkLose = 0x47;
-constexpr u16 kTalkBackground = 0x48;
-constexpr u16 kTalkSlideTo = 0x49;
-constexpr u16 kTalkResistances = 0x4A;
-constexpr u16 kTalkWords72 = 0x4B;
-constexpr u16 kTalkKill = 0x4C;
-constexpr u16 kTalkPanel40 = 0x4D;
-constexpr u16 kTalkCatch = 0x4E;
-constexpr u16 kTalkDamage = 0x4F;
-constexpr u16 kTalkReload = 0x50;
-constexpr u16 kTalkUsedItem = 0x51;
-constexpr u16 kTalkQuake = 0x52;
-constexpr u16 kTalkNoRetreat = 0x53;
 constexpr u32 kWindowFlagsA0 = TalkWindow::Overlay | TalkWindow::Skippable;  // command 0x23: for the next window
 constexpr std::u8string_view kErrorTitle = u8"錯誤";                         // 0x004A60B0
 constexpr std::u8string_view kWrongButtons = u8"按鈕個數不對!!";             // 0x004A7BAC
@@ -137,10 +46,6 @@ constexpr i32 kNoTalkTimeout = 0xFFFF;
 constexpr i32 kMirroredPanelSpan = 0x270;
 constexpr i32 kQuakeFrames = 2;
 constexpr u8 kNoRolesLeft = 0xFF;
-constexpr i32 kBackgroundPanel = 1;  // BattleState::panelFlags
-constexpr i32 kLostPanel = 0x10;
-constexpr i32 kNoFirstStrikePanel = 0x40;
-constexpr int kCatchCommand = 6;
 constexpr i16 kMaxVital = 0x270F;
 constexpr int kEnemyKillHeal = -100000;
 constexpr std::size_t kResistanceWords = 9;
@@ -156,12 +61,12 @@ bool Game::FightTalkPasses() const
 
     switch (talk.UnsignedWord(0))
     {
-        case kTalkWait:
-            return (talk.unk53CCDC & kCountdown) == 0 || (talk.unk53CCDC & kCountMask) == 0;
+        case FightTalk::Wait:
+            return (talk.unk53CCDC & FightTalk::Countdown) == 0 || (talk.unk53CCDC & FightTalk::CountMask) == 0;
 
-        case kTalkAllDone:
-        case kTalkRandomJump:
-        case kTalkSkip:
+        case FightTalk::AllDone:
+        case FightTalk::RandomJump:
+        case FightTalk::Skip:
             return true;
 
         default:
@@ -180,98 +85,98 @@ int Game::FightTalkFrame()
 
     switch (command)
     {
-        case kTalkEnd:
+        case FightTalk::End:
             this->FightTalkEnd();
             return 0;
 
-        case kTalkWait:
+        case FightTalk::Wait:
             return this->FightTalkWait();
 
-        case kTalkWindow:
+        case FightTalk::Window:
             return this->FightTalkWindow();
 
-        case kTalkStep:
+        case FightTalk::Step:
             talk.battleRuns = 0;
             this->BattleFrame();
             talk.cursor += sizeof(u16);
             talk.battleRuns = 1;
             return 1;
 
-        case kTalkSetUnk4A7B54:
+        case FightTalk::SetUnk4A7B54:
             talk.windowTimeout = talk.Word(1);
             this->BattleFrame();
             talk.cursor += 2 * sizeof(u16);
             return 1;
 
-        case kTalkMove:
+        case FightTalk::Move:
             return this->FightTalkMove();
 
-        case kTalkPause:
+        case FightTalk::Pause:
             return this->FightTalkPause();
 
-        case kTalkHitPoints:
+        case FightTalk::HitPoints:
             return this->FightTalkHitPoints();
 
-        case kTalkOrder:
+        case FightTalk::Order:
             return this->FightTalkOrder();
 
-        case kTalkDefeat:
+        case FightTalk::Defeat:
             return this->FightTalkDefeat();
 
-        case kTalkEscape:
-            return this->FightTalkCommand(kEscapeCommand);
+        case FightTalk::Escape:
+            return this->FightTalkCommand(BattleUnit::LeaveCommand);
 
-        case kTalkWin:
+        case FightTalk::Win:
             return this->FightTalkWin();
 
-        case kTalkLift:
+        case FightTalk::Lift:
             return this->FightTalkLift();
 
-        case kTalkAllDone:
+        case FightTalk::AllDone:
             return this->FightTalkAllDone();
 
-        case kTalkSetMarks:
+        case FightTalk::SetMarks:
             return this->FightTalkMarks(true);
 
-        case kTalkRepeat:
+        case FightTalk::Repeat:
             return this->FightTalkRepeat();
 
-        case kTalkSkip:
+        case FightTalk::Skip:
             talk.cursor += sizeof(u16);
             return 1;
 
-        case kTalkClearMarks:
+        case FightTalk::ClearMarks:
             return this->FightTalkMarks(false);
 
-        case kTalkRandomJump:
+        case FightTalk::RandomJump:
             return this->FightTalkRandomJump();
 
-        case kTalkFace:
+        case FightTalk::Face:
             this->SetTalkCommandUnit(talk.UnsignedWord(1));
             this->TalkUnit(this->TalkCommandUnit()).SetFacing(1);  // 0x0046B978: jbe, the unit unsigned
             talk.cursor += 2 * sizeof(u16);
             return 1;
 
-        case kTalkAimSelf:
-            return this->FightTalkCommand(kAimSelfCommand);
+        case FightTalk::AimSelf:
+            return this->FightTalkCommand(BattleUnit::FadeInCommand);
 
-        case kTalkShift:
+        case FightTalk::Shift:
             return this->FightTalkShift();
 
-        case kTalkSkill:
+        case FightTalk::Skill:
             return this->FightTalkSkill();
 
-        case kTalkNextBattle:
+        case FightTalk::NextBattle:
             return this->FightTalkNextBattle();
 
-        case kTalkLoot:
+        case FightTalk::Loot:
             return this->FightTalkLoot();
 
-        case kTalkHold:
-            return this->FightTalkCommand(kHoldCommand);
+        case FightTalk::Hold:
+            return this->FightTalkCommand(BattleUnit::FadeOutCommand);
 
         default:
-            if (command >= kTalkSetAction && command <= kTalkLinesMode)
+            if (command >= FightTalk::SetAction && command <= FightTalk::LinesMode)
             {
                 return this->FightTalkUnits(command);
             }
@@ -308,14 +213,14 @@ int Game::FightTalkWait()
 {
     FightTalk& talk = this->fightTalk;
 
-    if ((talk.unk53CCDC & kCountdown) == 0)
+    if ((talk.unk53CCDC & FightTalk::Countdown) == 0)
     {
         talk.unk53CCE4 = talk.UnsignedWord(1);
-        talk.unk53CCDC = static_cast<u16>(talk.unk53CCE4 | kCountdown);
+        talk.unk53CCDC = static_cast<u16>(talk.unk53CCE4 | FightTalk::Countdown);
         return 1;
     }
 
-    if ((talk.unk53CCDC & kCountMask) == 0)
+    if ((talk.unk53CCDC & FightTalk::CountMask) == 0)
     {
         talk.unk53CCDC = 0;
         talk.cursor += 2 * sizeof(u16);
@@ -367,7 +272,7 @@ int Game::FightTalkWindow()
         );
     };
 
-    if ((high() & kWindowShown) == 0)
+    if ((high() & FightTalk::WindowShown) == 0)
     {
         setHigh(talk.UnsignedWord(1));
         talk.textAt = talk.cursor + sizeof(u16);
@@ -412,7 +317,7 @@ int Game::FightTalkWindow()
         talk.windowFlags = static_cast<i32>(static_cast<u32>(talk.windowFlags) & ~kLowWordMask);
         talk.window->fromX = x;
         talk.window->fromY = y;
-        setHigh(static_cast<u16>(high() | kWindowShown));
+        setHigh(static_cast<u16>(high() | FightTalk::WindowShown));
         battle.unk53BFC0 = 1;
         battle.result = 0;
     }
@@ -505,14 +410,14 @@ int Game::FightTalkPause()
     FightTalk& talk = this->fightTalk;
     talk.battleRuns = 0;
 
-    if ((talk.unk53CCD4 & kCountdown) == 0)
+    if ((talk.unk53CCD4 & FightTalk::Countdown) == 0)
     {
-        talk.unk53CCD4 = talk.Word(1) | kCountdown;
+        talk.unk53CCD4 = talk.Word(1) | FightTalk::Countdown;
         this->BattleFrame();
         return 1;
     }
 
-    if ((talk.unk53CCD4 & kCountMask) != 0)
+    if ((talk.unk53CCD4 & FightTalk::CountMask) != 0)
     {
         --talk.unk53CCD4;
     }
@@ -615,7 +520,7 @@ int Game::FightTalkOrder()
             battle.enemyTargetPicked = 1;
         }
 
-        order = static_cast<u16>(order | kOrderForced);
+        order = static_cast<u16>(order | BattleState::OrderPrepared);
         battle.InsertSlotRecord(BattleState::EnemySlot, unit, 0);
     }
 
@@ -656,7 +561,7 @@ void Game::SetTalkCommandUnit(u16 unit)
 // battle runs a frame.
 int Game::TalkCommandStarted()
 {
-    this->SetTalkCommandUnit(static_cast<u16>(this->TalkCommandUnit() | kWindowShown));
+    this->SetTalkCommandUnit(static_cast<u16>(this->TalkCommandUnit() | FightTalk::WindowShown));
     this->battleState.enemyFaded = 0;
     this->fightTalk.battleRuns = 1;
     this->BattleFrame();
@@ -670,7 +575,7 @@ int Game::FightTalkDefeat()
     BattleState& battle = this->battleState;
     FightTalk& talk = this->fightTalk;
 
-    if ((this->TalkCommandUnit() & kWindowShown) == 0)
+    if ((this->TalkCommandUnit() & FightTalk::WindowShown) == 0)
     {
         const u16 unit = talk.UnsignedWord(1);
         this->SetTalkCommandUnit(unit);
@@ -693,7 +598,7 @@ int Game::FightTalkDefeat()
             battle.enemyFaded = 0;
         }
 
-        this->SetTalkCommandUnit(static_cast<u16>(unit | kWindowShown));
+        this->SetTalkCommandUnit(static_cast<u16>(unit | FightTalk::WindowShown));
     }
 
     this->BattleFrame();
@@ -713,11 +618,11 @@ int Game::FightTalkCommand(int command)
     BattleState& battle = this->battleState;
     FightTalk& talk = this->fightTalk;
 
-    if ((this->TalkCommandUnit() & kWindowShown) != 0)
+    if ((this->TalkCommandUnit() & FightTalk::WindowShown) != 0)
     {
         if (battle.enemyFaded != 1)
         {
-            if (command == kEscapeCommand)
+            if (command == BattleUnit::LeaveCommand)
             {
                 talk.battleRuns = 1;
             }
@@ -730,12 +635,12 @@ int Game::FightTalkCommand(int command)
         this->SetTalkCommandUnit(0);
         battle.unk53BFC0 = 0;
 
-        if (command == kAimSelfCommand)
+        if (command == BattleUnit::FadeInCommand)
         {
             talk.battleRuns = 0;
             this->BattleFrame();
         }
-        else if (command == kHoldCommand)
+        else if (command == BattleUnit::FadeOutCommand)
         {
             talk.battleRuns = 0;
         }
@@ -753,7 +658,7 @@ int Game::FightTalkCommand(int command)
         battle.aimTarget = unit - (BattleState::FirstRoleUnit - 1);
     }
 
-    if (command != kAimSelfCommand)
+    if (command != BattleUnit::FadeInCommand)
     {
         actor.Retarget(0);
     }
@@ -765,11 +670,11 @@ int Game::FightTalkCommand(int command)
     actor.SetCommand(command);
     actor.SetWord2A0A(talk.Word(2));
 
-    if (command == kEscapeCommand)
+    if (command == BattleUnit::LeaveCommand)
     {
         battle.InsertSlotRecord(unit <= kLastEnemy ? BattleState::EnemySlot : 1, unit, 0);
     }
-    else if (command == kAimSelfCommand)
+    else if (command == BattleUnit::FadeInCommand)
     {
         if (unit <= kLastEnemy)
         {
@@ -809,7 +714,7 @@ int Game::FightTalkWin()
         battle.enemiesGone = static_cast<u8>(battle.enemyCount);
         battle.unk53BF02 = 0;
 
-        if (battle.result <= kLastPlayState)
+        if (battle.result <= BattleState::LastPlayState)
         {
             battle.autoBattle = 0;
             battle.result = BattleState::EndCheckState;
@@ -1018,12 +923,12 @@ int Game::FightTalkRepeat()
         talk.unk53CE90 = static_cast<i32>((static_cast<u32>(talk.unk53CE90) & ~kLowWordMask) | value);
     };
 
-    if ((low() & kCountdown) == 0)
+    if ((low() & FightTalk::Countdown) == 0)
     {
-        setLow(static_cast<u16>((talk.UnsignedWord(1) | kCountdown) - 1));
+        setLow(static_cast<u16>((talk.UnsignedWord(1) | FightTalk::Countdown) - 1));
     }
 
-    if ((low() & kCountMask) != 0)
+    if ((low() & FightTalk::CountMask) != 0)
     {
         const i16 place = talk.Word(2);
         talk.Seek(place);
@@ -1195,8 +1100,8 @@ int Game::FightTalkSkill()
             battle.unk53BF88 = 1;
         }
 
-        battle.turnCommand = kSpellOrder;
-        battle.turnTaken[static_cast<std::size_t>(battle.turnUnit)] = kSpellOrder;
+        battle.turnCommand = BattleUnit::SpellCommand;
+        battle.turnTaken[static_cast<std::size_t>(battle.turnUnit)] = BattleUnit::SpellCommand;
     }
 
     talk.battleRuns = 0;
@@ -1267,7 +1172,7 @@ int Game::FightTalkLoot()
     }
     else
     {
-        battle.result = kEndLootState;
+        battle.result = BattleState::EndLoot;
     }
 
     talk.wonByTalk = 1;
@@ -1293,13 +1198,13 @@ int Game::FightTalkUnits(u16 command)
 
     switch (command)
     {
-        case kTalkSetAction:
+        case FightTalk::SetAction:
             this->SetTalkCommandUnit(talk.UnsignedWord(1));
             this->TalkUnit(this->TalkCommandUnit()).SetAction(talk.Word(2));
             talk.cursor += 3 * sizeof(u16);
             return 1;
 
-        case kTalkVitals:
+        case FightTalk::Vitals:
         {
             const u16 unit = talk.UnsignedWord(1);
             this->SetTalkCommandUnit(unit);
@@ -1320,7 +1225,7 @@ int Game::FightTalkUnits(u16 command)
             return 1;
         }
 
-        case kTalkToggle:
+        case FightTalk::Toggle:
         {
             const u16 unit = talk.UnsignedWord(1);
             this->SetTalkCommandUnit(unit);
@@ -1336,7 +1241,7 @@ int Game::FightTalkUnits(u16 command)
             return 1;
         }
 
-        case kTalkSound:
+        case FightTalk::Sound:
             talk.battleRuns = 0;
             this->audio.PlaySound(talk.UnsignedWord(1), this->config.soundVolume);
             this->BattleFrame();
@@ -1344,10 +1249,10 @@ int Game::FightTalkUnits(u16 command)
             talk.battleRuns = 1;
             return 1;
 
-        case kTalkChoice:
+        case FightTalk::Choice:
             return this->FightTalkChoice();
 
-        case kTalkHeadIn:
+        case FightTalk::HeadIn:
         {
             auto sprite = std::make_unique<ScriptSprite>();
             ResetPlayback(sprite->act);
@@ -1369,7 +1274,7 @@ int Game::FightTalkUnits(u16 command)
             return 1;
         }
 
-        case kTalkHeadOut:
+        case FightTalk::HeadOut:
         {
             const u16 id = talk.UnsignedWord(1);
             const u16 action = talk.UnsignedWord(2);
@@ -1393,15 +1298,15 @@ int Game::FightTalkUnits(u16 command)
             return 1;
         }
 
-        case kTalkFlagsA0:
+        case FightTalk::FlagsA0:
             talk.windowFlags = static_cast<i32>(static_cast<u32>(talk.windowFlags) | kWindowFlagsA0);
             talk.cursor += sizeof(u16);
             return 1;
 
-        case kTalkLines:
+        case FightTalk::Lines:
             return this->FightTalkLines();
 
-        case kTalkLinesMode:
+        case FightTalk::LinesMode:
             return this->FightTalkLinesMode();
 
         default:
@@ -1639,7 +1544,7 @@ int Game::FightTalkCurve()
     FightTalk& talk = this->fightTalk;
     u16 span = talk.unk53CE76;
 
-    if ((this->TalkCommandUnit() & kWindowShown) != 0)
+    if ((this->TalkCommandUnit() & FightTalk::WindowShown) != 0)
     {
         if (span >= kCurveSpans)
         {
@@ -1654,10 +1559,10 @@ int Game::FightTalkCurve()
     }
     else
     {
-        this->SetTalkCommandUnit(static_cast<u16>(talk.UnsignedWord(1) | kWindowShown));
+        this->SetTalkCommandUnit(static_cast<u16>(talk.UnsignedWord(1) | FightTalk::WindowShown));
         u16 x = 0;
         u16 y = 0;
-        this->TalkUnit(this->TalkCommandUnit() & kCountMask).GetPosition(x, y);
+        this->TalkUnit(this->TalkCommandUnit() & FightTalk::CountMask).GetPosition(x, y);
         talk.unk53CCE8 = static_cast<i32>((static_cast<u32>(talk.unk53CCE8) & ~kLowWordMask) | x);
         talk.unk53CCEC = static_cast<i32>((static_cast<u32>(talk.unk53CCEC) & ~kLowWordMask) | y);
         talk.curve[0] = {static_cast<i16>(x), static_cast<i16>(y)};
@@ -1681,7 +1586,7 @@ int Game::FightTalkCurve()
     const std::array<std::array<i16, 2>, 4> points =
         {talk.curve[span], talk.curve[span + 1u], talk.curve[span + 2u], talk.curve[span + 3u]};
     TalkCurvePoint(static_cast<float>(static_cast<i16>(talk.commandValue)), talk.unk53CCE8, talk.unk53CCEC, points);
-    this->TalkUnit(this->TalkCommandUnit() & kCountMask)
+    this->TalkUnit(this->TalkCommandUnit() & FightTalk::CountMask)
         .SetPosition(static_cast<i16>(talk.unk53CCE8), static_cast<i16>(talk.unk53CCEC));
 
     if (++talk.commandValue > kCurveSteps)
@@ -2015,7 +1920,7 @@ int Game::FightTalkEnemyCommand()
     const int loaded = this->battleEnemies[static_cast<std::size_t>(talk.unk53CCEC)]
                            .LoadEnemyCommand(this->database, talk.unk53CCE8, act);
     battle.enemyHitAct = static_cast<i32>(act);
-    order = static_cast<u16>(order | (loaded == 1 ? kOrderForced : BattleState::OrderSpell));
+    order = static_cast<u16>(order | (loaded == 1 ? BattleState::OrderPrepared : BattleState::OrderSpell));
     battle.InsertSlotRecord(BattleState::EnemySlot, talk.unk53CCEC, 0);
     talk.battleRuns = 0;
     this->BattleFrame();
@@ -2034,7 +1939,7 @@ int Game::FightTalkLineWindow()
     BattleState& battle = this->battleState;
     FightTalk& talk = this->fightTalk;
 
-    if ((this->TalkCommandUnit() & kWindowShown) == 0)
+    if ((this->TalkCommandUnit() & FightTalk::WindowShown) == 0)
     {
         const u16 unit = talk.UnsignedWord(1);
         this->SetTalkCommandUnit(unit);
@@ -2079,7 +1984,7 @@ int Game::FightTalkLineWindow()
         talk.windowFlags = static_cast<i32>(static_cast<u32>(talk.windowFlags) & ~kLowWordMask);
         talk.window->fromX = x;
         talk.window->fromY = y;
-        this->SetTalkCommandUnit(static_cast<u16>(this->TalkCommandUnit() | kWindowShown));
+        this->SetTalkCommandUnit(static_cast<u16>(this->TalkCommandUnit() | FightTalk::WindowShown));
         battle.unk53BFC0 = 1;
         battle.result = 0;
     }
@@ -2259,11 +2164,11 @@ int Game::FightTalkCatch()
 
         battle.currentUnit = 0;
         role.Retarget(static_cast<i16>(battle.aimTarget - 1));
-        role.SetCommand(kCatchCommand);
-        battle.turnCommand = kCatchCommand;
+        role.SetCommand(BattleUnit::AbsorbCommand);
+        battle.turnCommand = BattleUnit::AbsorbCommand;
         battle.roleOrder.fill(0);
         battle.slotRecords.fill(BattleSlotRecord{});
-        battle.turnTaken[unit] = kCatchCommand;
+        battle.turnTaken[unit] = BattleUnit::AbsorbCommand;
         battle.unk53BF74 = 1;
         battle.unk53BFC0 = 1;
         battle.retargeted = 1;
@@ -2340,14 +2245,14 @@ int Game::FightTalkMisc(u16 command)
 
     switch (command)
     {
-        case kTalkIntro:
+        case FightTalk::Intro:
             talk.drawMovedAtOnce = 0;
             this->BattleIntro(talk.UnsignedWord(1));
             talk.drawMovedAtOnce = 1;
             talk.cursor += 2 * sizeof(u16);
             return 1;
 
-        case kTalkQuietWin:
+        case FightTalk::QuietWin:
             battle.enemiesGone = static_cast<u8>(battle.enemyCount);
             battle.unk53BF02 = 0;
             battle.victoryWithoutPanel = 1;
@@ -2359,17 +2264,17 @@ int Game::FightTalkMisc(u16 command)
             talk.cursor += sizeof(u16);
             return 1;
 
-        case kTalkSetFlag:
+        case FightTalk::SetFlag:
             this->state.SetGameFlag(talk.Word(1));
             talk.cursor += 2 * sizeof(u16);
             return 1;
 
-        case kTalkClearFlag:
+        case FightTalk::ClearFlag:
             this->state.ClearGameFlag(talk.Word(1));
             talk.cursor += 2 * sizeof(u16);
             return 1;
 
-        case kTalkFlagJump:
+        case FightTalk::FlagJump:
             talk.unk53CCE8 = talk.Word(1);
 
             if (this->state.GameFlag(talk.unk53CCE8))
@@ -2382,14 +2287,14 @@ int Game::FightTalkMisc(u16 command)
             talk.cursor += 4 * sizeof(u16);
             return 1;
 
-        case kTalkPartyGone:
+        case FightTalk::PartyGone:
             battle.defeatedRoles = kNoRolesLeft;
             battle.roleCount = 0;
             this->MeasureUnits();
             talk.cursor += sizeof(u16);
             return 1;
 
-        case kTalkJoinFirst:
+        case FightTalk::JoinFirst:
         {
             const auto joined = static_cast<std::size_t>(talk.Word(1));
 
@@ -2415,7 +2320,7 @@ int Game::FightTalkMisc(u16 command)
             return 1;
         }
 
-        case kTalkDefeatPose:
+        case FightTalk::DefeatPose:
             // An enemy past the enemies is written past them by the original.
             if (static_cast<std::size_t>(talk.Word(1)) < this->battleEnemies.size())
             {
@@ -2427,52 +2332,52 @@ int Game::FightTalkMisc(u16 command)
             talk.cursor += 3 * sizeof(u16);
             return 1;
 
-        case kTalkAttributes:
+        case FightTalk::Attributes:
             this->SetTalkCommandUnit(talk.UnsignedWord(1));
             this->TalkUnit(this->TalkCommandUnit()).SetAttributes(talk.Word(2), talk.Word(3), talk.Word(4));
             talk.cursor += 5 * sizeof(u16);
             return 1;
 
-        case kTalkAddLoot:
+        case FightTalk::AddLoot:
             return this->FightTalkAddLoot();
 
-        case kTalkAllCounted:
+        case FightTalk::AllCounted:
             return this->FightTalkCounters();
 
-        case kTalkCurve:
+        case FightTalk::Curve:
             return this->FightTalkCurve();
 
-        case kTalkSlide:
+        case FightTalk::Slide:
             return this->FightTalkSlide();
 
-        case kTalkSpeaker:
+        case FightTalk::Speaker:
             return this->FightTalkSpeaker();
 
-        case kTalkTimedWindow:
+        case FightTalk::TimedWindow:
             return this->FightTalkTimedWindow();
 
-        case kTalkMirror:
+        case FightTalk::Mirror:
             return this->FightTalkMirror();
 
-        case kTalkLineWindow:
+        case FightTalk::LineWindow:
             return this->FightTalkLineWindow();
 
-        case kTalkFieldFade:
+        case FightTalk::FieldFade:
             return this->FightTalkFieldFade();
 
-        case kTalkHasObjects:
+        case FightTalk::HasObjects:
             return this->FightTalkObjects(false);
 
-        case kTalkTakeObjects:
+        case FightTalk::TakeObjects:
             return this->FightTalkObjects(true);
 
-        case kTalkSlideTo:
+        case FightTalk::SlideTo:
             return this->FightTalkSlideTo();
 
-        case kTalkEnemyCommand:
+        case FightTalk::EnemyCommand:
             return this->FightTalkEnemyCommand();
 
-        case kTalkLearn:
+        case FightTalk::Learn:
             talk.unk53CCE8 = talk.Word(1);
             talk.unk53CCEC = talk.UnsignedWord(2);
 
@@ -2493,7 +2398,7 @@ int Game::FightTalkMisc(u16 command)
             talk.cursor += 3 * sizeof(u16);
             return 1;
 
-        case kTalkWords66:
+        case FightTalk::Words66:
             this->SetTalkCommandUnit(talk.UnsignedWord(1));
 
             // 0x0046CEEA: always an enemy (0x525508 + 0x2B28 x unit); a unit past them is written past the enemies.
@@ -2506,8 +2411,8 @@ int Game::FightTalkMisc(u16 command)
             talk.cursor += 8 * sizeof(u16);
             return 1;
 
-        case kTalkBackgroundAgain:
-            battle.panelFlags |= kBackgroundPanel;
+        case FightTalk::BackgroundAgain:
+            battle.panelFlags |= BattleState::BackgroundPanel;
             this->LoadBattleBackground(
                 battle.formation.background,
                 battle.formation.animation,
@@ -2518,7 +2423,7 @@ int Game::FightTalkMisc(u16 command)
             talk.cursor += sizeof(u16);
             return 1;
 
-        case kTalkPartyOrder:
+        case FightTalk::PartyOrder:
             if (talk.Word(1) <= kLastEnemy)
             {
                 // The original tests the addresses of BattleUnit::Unk2B04 and Unk2B00 (never zero): an enemy is
@@ -2546,10 +2451,10 @@ int Game::FightTalkMisc(u16 command)
             talk.cursor += 2 * sizeof(u16);
             return 1;
 
-        case kTalkMusic:
+        case FightTalk::Music:
             return this->FightTalkMusic();
 
-        case kTalkFadeWait:
+        case FightTalk::FadeWait:
             if (battle.fieldFade.frames <= 0)
             {
                 talk.cursor += sizeof(u16);
@@ -2560,7 +2465,7 @@ int Game::FightTalkMisc(u16 command)
             talk.battleRuns = 1;
             return 1;
 
-        case kTalkPictureWait:
+        case FightTalk::PictureWait:
         {
             const u16 unit = talk.UnsignedWord(1);
             this->SetTalkCommandUnit(unit);
@@ -2579,13 +2484,13 @@ int Game::FightTalkMisc(u16 command)
             return 1;
         }
 
-        case kTalkCritical:
+        case FightTalk::Critical:
             battle.criticalAttack = 1;
             talk.cursor += sizeof(u16);
             this->BattleFrame();
             return 1;
 
-        case kTalkPlace:
+        case FightTalk::Place:
             talk.unk53CCE8 = talk.Word(1);
             talk.unk53CE98 = talk.UnsignedWord(2);
             talk.unk53CE9A = talk.UnsignedWord(3);
@@ -2600,12 +2505,12 @@ int Game::FightTalkMisc(u16 command)
             talk.cursor += 4 * sizeof(u16);
             return 1;
 
-        case kTalkPanel8:
+        case FightTalk::Panel8:
             talk.cursor += sizeof(u16);
             battle.panelFlags |= BattleState::UnkPanel8;
             return 1;
 
-        case kTalkLevel:
+        case FightTalk::Level:
             this->SetTalkCommandUnit(talk.UnsignedWord(1));
 
             // 0x0046BF4B: always an enemy, as command 0x38.
@@ -2617,19 +2522,19 @@ int Game::FightTalkMisc(u16 command)
             talk.cursor += 3 * sizeof(u16);
             return 1;
 
-        case kTalkLose:
+        case FightTalk::Lose:
             talk.cursor += sizeof(u16);
             battle.defeatedRoles = static_cast<u8>(battle.roleCount);
-            battle.panelFlags |= kLostPanel;
+            battle.panelFlags |= BattleState::LostPanel;
             battle.result = BattleState::BattleLostState;
             return 1;
 
-        case kTalkBackground:
+        case FightTalk::Background:
             this->LoadBattleBackground(talk.Word(1), talk.UnsignedWord(2), talk.Word(3), talk.Word(4), 1);
             talk.cursor += 5 * sizeof(u16);
             return 1;
 
-        case kTalkResistances:
+        case FightTalk::Resistances:
         {
             this->SetTalkCommandUnit(talk.UnsignedWord(1));
             std::array<i16, kResistanceWords> values = {};
@@ -2649,7 +2554,7 @@ int Game::FightTalkMisc(u16 command)
             return 1;
         }
 
-        case kTalkWords72:
+        case FightTalk::Words72:
             this->SetTalkCommandUnit(talk.UnsignedWord(1));
 
             // 0x0046CF43: always an enemy, as command 0x38.
@@ -2662,7 +2567,7 @@ int Game::FightTalkMisc(u16 command)
             talk.cursor += 6 * sizeof(u16);
             return 1;
 
-        case kTalkKill:
+        case FightTalk::Kill:
         {
             const u16 unit = talk.UnsignedWord(1);
             this->SetTalkCommandUnit(unit);
@@ -2680,18 +2585,18 @@ int Game::FightTalkMisc(u16 command)
             return 1;
         }
 
-        case kTalkPanel40:
+        case FightTalk::Panel40:
             talk.cursor += sizeof(u16);
-            battle.panelFlags |= kNoFirstStrikePanel;
+            battle.panelFlags |= BattleState::NoFirstStrikePanel;
             return 1;
 
-        case kTalkCatch:
+        case FightTalk::Catch:
             return this->FightTalkCatch();
 
-        case kTalkDamage:
+        case FightTalk::Damage:
             return this->FightTalkDamage();
 
-        case kTalkReload:
+        case FightTalk::Reload:
             this->SetTalkCommandUnit(talk.UnsignedWord(1));
             talk.unk53CCE8 = talk.Word(2);
 
@@ -2704,7 +2609,7 @@ int Game::FightTalkMisc(u16 command)
             talk.cursor += 3 * sizeof(u16);
             return 1;
 
-        case kTalkUsedItem:
+        case FightTalk::UsedItem:
             this->SetTalkCommandUnit(talk.UnsignedWord(1));
 
             if (battle.usedUpItem == this->TalkCommandUnit())
@@ -2719,24 +2624,24 @@ int Game::FightTalkMisc(u16 command)
             talk.cursor += 4 * sizeof(u16);
             return 1;
 
-        case kTalkQuake:
+        case FightTalk::Quake:
             battle.quakeStepFrames = kQuakeFrames;
             this->SetTalkCommandUnit(talk.UnsignedWord(1));
 
             if (talk.UnsignedWord(1) == 1)
             {
-                battle.panelFlags |= BattleState::UnkPanel100;
+                battle.panelFlags |= BattleState::QuakePanel;
             }
             else
             {
-                battle.panelFlags &= ~BattleState::UnkPanel100;
+                battle.panelFlags &= ~BattleState::QuakePanel;
                 battle.quakeStepFrames = 0;
             }
 
             talk.cursor += 2 * sizeof(u16);
             return 1;
 
-        case kTalkNoRetreat:
+        case FightTalk::NoRetreat:
             battle.panelFlags |= BattleState::NoRetreat;
             talk.cursor += sizeof(u16);
             return 1;

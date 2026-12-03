@@ -665,24 +665,24 @@ void Game::MenuCancel()
 
             switch (battle.menuCommand)
             {
-                case BattleState::SpellCommand:
+                case BattleUnit::SpellCommand:
                     battle.unk53BF94 = 0;
                     list = BattleState::ListState2;
                     break;
 
-                case BattleState::ItemCommand:
+                case BattleUnit::ItemCommand:
                     list = BattleState::ListState4;
                     break;
 
-                case BattleState::ListState1B:
+                case BattleUnit::DirectCommand:
                     list = BattleState::ListState1B;
                     break;
 
-                case BattleState::WaitState1E:
+                case BattleUnit::RefineCommand:
                     list = BattleState::WaitState1E;
                     break;
 
-                case BattleState::SkillCommand:
+                case BattleUnit::SkillCommand:
                     list = BattleState::SkillListState;
                     break;
 
@@ -1673,7 +1673,7 @@ void Game::DrawAimPointers()
             enemy.GetOffset(battle.unk53BF4A, battle.unk53BF4E);
             battle.aimTarget = battle.actingEnemy + 1;
 
-            if (battle.menuCommand == BattleState::RefineMenuCommand)
+            if (battle.menuCommand == BattleUnit::AbsorbCommand)
             {
                 battle.turnPointer = enemy.IsSmallMachine() ? 1 : 0;
             }

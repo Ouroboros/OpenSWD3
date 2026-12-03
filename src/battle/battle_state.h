@@ -75,31 +75,91 @@ public:
     static constexpr int Guests = 8;
     static constexpr std::size_t LootSlots = 10;  // as BattleMessages::LootSlots
     static constexpr std::size_t TextBytes = 64;
+
+    // BattleState::state / result state machine values.
+    enum State : i32
+    {
+        MenuState = 1,
+        ListState2 = 2,
+        TargetState = 3,
+        ListState4 = 4,
+        WaitState5 = 5,
+        LeaveState = 6,
+        TalkState = 7,
+        SkillListState = 8,
+        ListState1B = 0x1B,
+        WaitState1E = 0x1E,
+        LastPlayState = 0x61,
+        EndCraft = 0x62,
+        EndCheckState = 0x63,
+        EndVictory = 0x64,
+        EndLevelUps = 0x65,
+        EndLoot = 0x66,
+        BattleLostState = 0x67,
+        LostQuietly = 0x68,  // retreated / ends with frameResult 0
+        EndStats = 0x6E,
+        EndNewSpell = 0x6F,
+        EndSpecials = 0x70,
+        EndMastery = 0x71,
+        CloseMenuState = 0xC8,
+    };
+
+    // BattleState::enemyOrders bits (high byte: flags, low byte: target).
+    enum EnemyOrderFlag : u16
+    {
+        OrderTargetMask = 0xFF,
+        OrderDrain = 0x2000,
+        OrderSpell = 0x4000,
+        OrderPrepared = 0x8000,
+    };
+
+    // BattleState::unk53BF1C retreat bits.
+    enum RetreatFlag : u16
+    {
+        RetreatMark = 0x4000,
+        RetreatRolesMask = 0x7FFF,
+        Retreating = 0x8000,
+    };
+
+    // BattleState::hoverScrollPart / pressedScrollPart scroll bar parts.
+    enum ScrollPart : i32
+    {
+        ScrollUp = 1,
+        ScrollDown = 2,
+        ScrollAbove = 3,
+        ScrollBelow = 4,
+        ScrollThumb = 5,
+    };
+
+    // BattleState::timingPress bits (TimingCommand).
+    enum TimingFlag : i32
+    {
+        TimingPressed = 1,
+        TimingKept = 0xFFF,
+        TimingTaken = 0x8000,
+    };
+
+    // BattleState::timerAttack bits (TimerCommand).
+    enum TimerAttackFlag : i32
+    {
+        TimerPressed = 1,
+        TimerStarted = static_cast<i32>(0x80000000u),
+    };
+
     static constexpr u16 DefaultTimingWindow = 0x3C;
     static constexpr u16 TimingDone = 0x8000;
     static constexpr u16 NoUnit = 0xFFFF;
-    static constexpr u16 OrderPrepared = 0x8000;  // BattleState::enemyOrders
-    static constexpr u16 OrderSpell = 0x4000;
-    static constexpr i32 EndCheckState = 0x63;
-    static constexpr i32 BattleLostState = 0x67;
-    static constexpr i32 AttackCommand = 1;
-    static constexpr i32 SpellCommand = 2;
-    static constexpr i32 ItemCommand = 3;
-    static constexpr i32 GuardCommand = 5;
-    static constexpr i32 LeaveCommand = 0x11;
-    static constexpr u16 WalkCommand = 0xC8;  // command A of a walking attack
     static constexpr i32 MaxHitDamage = 0x270F;
     static constexpr i32 AnswersStart = 2;
     static constexpr i32 HealPage = 2;
     static constexpr int EnemySlot = 2;
     static constexpr int HangDraws = 0x10000;  // random draws cap against infinite loops of the original
     static constexpr int RippleGrid = 0xC8;
-    static constexpr i32 FacingPanel = 0x80;
     static constexpr u16 TalkCountdown = 0x7FFF;
     static constexpr std::size_t ClearedTurnUnits = 8;
     static constexpr u16 ThrownObject = 0x300;
     static constexpr int FillFury = -1;
-    // Battle turn menu, lists and victory settlement constants shared with smooth::TurnFrame.
+    // Battle turn menu, lists and victory settlement layout constants shared with smooth::TurnFrame.
     static constexpr i32 MenuColumn = 4;  // commands per column
     static constexpr i32 ListPages = 3;
     static constexpr std::size_t FixedCommands = 5;     // the commands of the menu before the accessory ones
@@ -113,7 +173,6 @@ public:
     static constexpr int RefineRows = 5;
     static constexpr int RefineColumnWidth = 0x70;
     static constexpr int SpecialRowHeight = 0x16;
-    static constexpr u16 ControlCommand = 0x19;
     static constexpr int ControlObjects = 3;
     static constexpr int ControlSkills = 2;
     static constexpr u16 VictorySound = 0x12C;
@@ -122,30 +181,6 @@ public:
     static constexpr u16 ShowNow = 0x64;  // BattleState::levelUpFrames: the new values show at once
     static constexpr u16 RollStart = 0x1E;
     static constexpr i32 MenuOpened = 6;  // the confirm key of the menu
-    // Turn state machine, menu navigation and end-of-battle states shared across battle_turn*.cpp.
-    static constexpr i32 MenuState = 1;
-    static constexpr i32 ListState2 = 2;
-    static constexpr i32 TargetState = 3;
-    static constexpr i32 ListState4 = 4;
-    static constexpr i32 WaitState5 = 5;
-    static constexpr i32 LeaveState = 6;
-    static constexpr i32 TalkState = 7;
-    static constexpr i32 SkillListState = 8;
-    static constexpr i32 ListState1B = 0x1B;
-    static constexpr i32 WaitState1E = 0x1E;
-    static constexpr i32 EndCraft = 0x62;
-    static constexpr i32 EndVictory = 0x64;
-    static constexpr i32 EndLevelUps = 0x65;
-    static constexpr i32 EndLoot = 0x66;
-    static constexpr i32 LostQuietly = 0x68;  // ends with frameResult 0
-    static constexpr i32 EndStats = 0x6E;
-    static constexpr i32 EndNewSpell = 0x6F;
-    static constexpr i32 EndSpecials = 0x70;
-    static constexpr i32 EndMastery = 0x71;
-    static constexpr i32 SkillCommand = 4;
-    static constexpr i32 RefineMenuCommand = 6;
-    static constexpr i32 AimedCommand15 = 0x15;
-    static constexpr i32 TalkOrder = 0x63;
     static constexpr i32 MenuFixedCommands = 5;
     static constexpr i32 MenuStepMost = 10;
     static constexpr i32 ListRows = 5;
@@ -153,7 +188,6 @@ public:
     static constexpr i32 OpenListRows = 4;
     static constexpr int TurnPointer = 0x238F;
     static constexpr int NoTurnPointer = 0x2393;
-    static constexpr u16 RetreatMark = 0x4000;
     static constexpr int RefusalMessageX = 0x118;
     static constexpr int RefusalMessageY = 0xA;
     static constexpr int RefusalMessageFlags = BattleMessage::BlackBar | BattleMessage::Centered;
@@ -195,12 +229,16 @@ public:
     // BattleState::panelFlags bits.
     enum PanelFlag : i32
     {
-        UnkPanel2 = 2,        // set when game flag 0xC9 is on at the battle start
-        UnkPanel4 = 4,        // an escort was sent back (ConfirmEscort)
-        UnkPanel8 = 8,        // the battle ends with frameResult 0 even when lost (CheckBattleEnd)
-        UnkPanel100 = 0x100,  // the screen quakes all the time (QuakeFrame)
+        BackgroundPanel = 1,
+        UnkPanel2 = 2,  // set when game flag 0xC9 is on at the battle start
+        UnkPanel4 = 4,  // an escort was sent back (ConfirmEscort) / no escort comes on
+        UnkPanel8 = 8,  // the battle ends with frameResult 0 even when lost (CheckBattleEnd)
+        LostPanel = 0x10,
         ResistancePanel = 0x20,
-        NoRetreat = 0x200,  // the party cannot retreat
+        NoFirstStrikePanel = 0x40,
+        FacingPanel = 0x80,
+        QuakePanel = 0x100,  // the screen quakes all the time (QuakeFrame)
+        NoRetreat = 0x200,   // the party cannot retreat
     };
 
     // Bits of spellStage.
